@@ -64,6 +64,7 @@ import org.sparcs.soap.app.features.timetable.components.CompactTimetableSelecto
 import org.sparcs.soap.app.features.timetable.components.LectureList
 import org.sparcs.soap.app.features.timetable.components.TimetableAddButton
 import org.sparcs.soap.app.features.timetable.components.TimetableCreditGraph
+import org.sparcs.soap.app.features.timetable.components.TimetableFriendsButton
 import org.sparcs.soap.app.features.timetable.components.TimetableGrid
 import org.sparcs.soap.app.features.timetable.components.TimetableOfflineStatus
 import org.sparcs.soap.app.features.timetable.components.TimetableOnboardingTips
@@ -170,6 +171,7 @@ fun TimetableView(
                         isButtonEnabled = isEditable,
                         onClick = openLectureSearch,
                         onActivityClick = openActivityCreation,
+                        onFriendsClick = { navController.navigate(Channel.FriendsList.name) },
                         scrollBehavior = topBarScrollBehavior
                     )
                 }
@@ -312,7 +314,8 @@ private fun TimetableLandscapeLayout(
                     onShareClick = onShareClick,
                     onDialogVisibilityChange = onSelectorDialogChange,
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                TimetableFriendsButton(onClick = { navController.navigate(Channel.FriendsList.name) })
                 TimetableAddButton(
                     enabled = isEditable, onAddClass = onAddClick, onAddActivity = onActivityClick
                 )
