@@ -27,7 +27,7 @@ import org.sparcs.soap.app.domain.error.auth.AuthenticationServiceError
 import org.sparcs.soap.app.domain.helpers.TokenRefreshCoordinator
 import org.sparcs.soap.app.domain.helpers.TokenStorageProtocol
 import org.sparcs.soap.app.domain.repositories.ara.AraUserRepositoryProtocol
-import org.sparcs.soap.app.domain.repositories.feed.FeedUserRepositoryProtocol
+import org.sparcs.soap.app.domain.repositories.AuthRepositoryProtocol
 import org.sparcs.soap.app.domain.repositories.otl.OTLUserRepositoryProtocol
 import org.sparcs.soap.app.domain.services.AuthenticationService
 import org.sparcs.soap.app.domain.services.AuthenticationServiceProtocol
@@ -60,9 +60,9 @@ interface AuthUseCaseProtocol {
 @Singleton
 class AuthUseCase @Inject constructor(
     private val authenticationService: AuthenticationServiceProtocol,
+    private val authRepository: AuthRepositoryProtocol,
     val tokenStorage: TokenStorageProtocol,
     private val araUserRepository: AraUserRepositoryProtocol,
-    private val feedUserRepository: FeedUserRepositoryProtocol,
     private val otlUserRepository: OTLUserRepositoryProtocol,
     private val fcmUseCase: FCMUseCaseProtocol,
     private val widgetSyncHelper: WidgetSyncHelper,
@@ -220,6 +220,10 @@ class AuthUseCase @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                lastRefreshFailure = System.currentTimeMillis()
+                if ((e as? HttpException)?.code() == 401 || (e as? HttpException)?.code() == 400 || e is AuthenticationServiceError) {
+                    signOut()
+                }
                 Timber.e(e, "Post-refresh side effect failed")
             }
         }
@@ -248,7 +252,6 @@ class AuthUseCase @Inject constructor(
                             Timber.e("Failed to Sign in. agreeTOS failed: ${e.message}")
                         }
                     }
-                    launch { feedUserRepository.register(ssoInfo = tokenResponse.ssoInfo) }
                     launch { otlUserRepository.register(ssoInfo = tokenResponse.ssoInfo) }
                     launch { syncFcmTokenIfAuthenticated() }
                 }
@@ -291,6 +294,14 @@ class AuthUseCase @Inject constructor(
 
     private suspend fun clearSession(expectedRevision: Long? = null) {
         withContext(Dispatchers.IO + NonCancellable) {
+            val currentRefreshToken = tokenStorage.getRefreshToken()
+            if (!currentRefreshToken.isNullOrEmpty()) {
+                try {
+                    authRepository.logout(currentRefreshToken)
+                } catch (e: Exception) {
+                    Timber.e(e, "Logout request failed")
+                }
+            }
             synchronized(sessionLock) {
                 if (expectedRevision != null && sessionRevision != expectedRevision) return@withContext
                 sessionRevision++
@@ -298,7 +309,7 @@ class AuthUseCase @Inject constructor(
                 _isAuthenticated.value = false
             }
             scheduledRefreshJob?.cancel()
-            widgetSyncHelper.clearAllWidgets()
+            widgetSyncHelper.refreshAllWidgets()
             ChannelManager.clearIdentity()
             timetableCache.clear()
         }
