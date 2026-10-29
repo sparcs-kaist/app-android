@@ -888,4 +888,9 @@
     <string name="taxi_me">Me</string>
     <string name="taxi_arrival_before_departure">You can mark your arrival only before the ride departs.</string>
     <string name="taxi_route">%1$s → %2$s</string>
+
+    <plurals name="taxi_unread_count">
+        <item quantity="one">%d unread chat</item>
+        <item quantity="other">%d unread chats</item>
+    </plurals>
 </resources>
