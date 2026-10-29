@@ -1,27 +1,42 @@
 package org.sparcs.soap.app.features.settings.notification
 
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import org.sparcs.soap.R
-import org.sparcs.soap.app.domain.helpers.FeatureType
+import org.sparcs.soap.app.domain.helpers.NotificationCategory
 import org.sparcs.soap.app.domain.usecases.MockFCMUseCase
-import org.sparcs.soap.app.features.settings.components.ServiceLogo
 import org.sparcs.soap.app.features.settings.components.SettingsGroup
+import org.sparcs.soap.app.features.settings.components.SettingsNavigationItem
 import org.sparcs.soap.app.features.settings.components.SettingsSectionHeader
 import org.sparcs.soap.app.features.settings.components.SettingsSwitchItem
 import org.sparcs.soap.app.features.settings.components.SettingsViewNavigationBar
@@ -29,6 +44,7 @@ import org.sparcs.soap.app.shared.extensions.analyticsScreen
 import org.sparcs.soap.app.shared.extensions.hideTopBarOnScroll
 import org.sparcs.soap.app.shared.extensions.onlyBottom
 import org.sparcs.soap.app.shared.extensions.withoutBottom
+import org.sparcs.soap.app.shared.views.contentViews.ErrorView
 import org.sparcs.soap.app.shared.views.contentViews.GlobalAlertDialog
 import org.sparcs.soap.app.theme.ui.Theme
 
@@ -38,8 +54,14 @@ fun NotificationSettingsView(
     navController: NavController,
     viewModel: NotificationSettingsViewModel = hiltViewModel(),
 ) {
-    LaunchedEffect(Unit) {
-        viewModel.loadSettings()
+    val context = LocalContext.current
+    val state by viewModel.state.collectAsState()
+
+    // Notifications may have been allowed in Android's settings while Buddy was in the background.
+    LifecycleResumeEffect(Unit) {
+        viewModel.updateSystemPermission(NotificationManagerCompat.from(context).areNotificationsEnabled())
+        viewModel.load()
+        onPauseOrDispose { }
     }
 
     val topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -59,23 +81,87 @@ fun NotificationSettingsView(
             .hideTopBarOnScroll(topBarScrollBehavior)
             .analyticsScreen("Notification Settings")
     ) { innerPadding ->
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding.withoutBottom()),
-            contentPadding = innerPadding.onlyBottom()
+            contentAlignment = Alignment.TopCenter
         ) {
-            item { SettingsSectionHeader(stringResource(R.string.services)) }
+            when (val current = state) {
+                is NotificationSettingsViewModel.ViewState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
 
-            item {
-                SettingsGroup {
-                    FeatureType.entries.forEach { type ->
-                        row {
-                            SettingsSwitchItem(
-                                text = stringResource(type.prettyStringRes),
-                                checked = viewModel.toggleState[type] ?: true,
-                                onCheckedChange = { isActive -> viewModel.toggle(type, isActive) },
-                                leadingContent = { ServiceLogo(type.iconRes) }
+                is NotificationSettingsViewModel.ViewState.Error -> {
+                    ErrorView(error = current.error, onRetry = viewModel::load)
+                }
+
+                is NotificationSettingsViewModel.ViewState.Loaded -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .widthIn(max = 600.dp),
+                        contentPadding = innerPadding.onlyBottom()
+                    ) {
+                        if (!viewModel.isAllowedBySystem) {
+                            item {
+                                SettingsGroup {
+                                    row {
+                                        SettingsNavigationItem(
+                                            text = stringResource(R.string.notification_settings_turn_on_in_settings),
+                                            supportingText = stringResource(R.string.notification_settings_blocked_by_system),
+                                            leadingContent = {
+                                                Icon(Icons.Outlined.NotificationsOff, contentDescription = null)
+                                            },
+                                            onClick = {
+                                                context.startActivity(
+                                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                                )
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        item { SettingsSectionHeader(stringResource(R.string.feed)) }
+                        item {
+                            SettingsGroup {
+                                row { PreferenceSwitch(viewModel, NotificationCategory.FEED_COMMENT, R.string.notification_settings_feed_comments) }
+                                row { PreferenceSwitch(viewModel, NotificationCategory.FEED_REPLY, R.string.notification_settings_feed_replies) }
+                            }
+                        }
+
+                        item { SettingsSectionHeader(stringResource(R.string.taxi)) }
+                        item {
+                            SettingsGroup {
+                                row { PreferenceSwitch(viewModel, NotificationCategory.TAXI_CHAT, R.string.notification_settings_taxi_chats) }
+                                row {
+                                    PreferenceSwitch(
+                                        viewModel,
+                                        NotificationCategory.TAXI_EVENT,
+                                        R.string.notification_settings_ride_updates,
+                                        supportingText = stringResource(R.string.notification_settings_ride_updates_description)
+                                    )
+                                }
+                            }
+                        }
+
+                        item { SettingsSectionHeader(stringResource(R.string.notification_settings_other_services)) }
+                        item {
+                            SettingsGroup {
+                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA, R.string.ara) }
+                                row { PreferenceSwitch(viewModel, NotificationCategory.TIMETABLE, R.string.timetable) }
+                            }
+                        }
+
+                        item {
+                            Text(
+                                text = stringResource(R.string.notification_settings_this_device_only),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp)
                             )
                         }
                     }
@@ -91,21 +177,29 @@ fun NotificationSettingsView(
     )
 }
 
+@Composable
+private fun PreferenceSwitch(
+    viewModel: NotificationSettingsViewModel,
+    category: NotificationCategory,
+    titleResId: Int,
+    supportingText: String? = null,
+) {
+    SettingsSwitchItem(
+        text = stringResource(titleResId),
+        checked = viewModel.preferences[category] ?: true,
+        onCheckedChange = { enabled -> viewModel.setNotifications(category, enabled) },
+        supportingText = supportingText,
+    )
+}
+
 @Preview
 @Composable
 private fun Preview() {
     Theme {
-        val context = LocalContext.current
-
         val mockViewModel = remember {
-            NotificationSettingsViewModel(
-                context = context,
-                fcmUseCase = MockFCMUseCase()
-            ).apply {
-                loadSettings()
-            }
+            NotificationSettingsViewModel(fcmUseCase = MockFCMUseCase())
         }
-
+        LaunchedEffect(Unit) { mockViewModel.load() }
         NotificationSettingsView(rememberNavController(), mockViewModel)
     }
 }
