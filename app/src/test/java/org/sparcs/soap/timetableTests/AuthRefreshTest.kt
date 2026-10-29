@@ -30,8 +30,10 @@ import org.sparcs.soap.app.domain.helpers.TokenStorageProtocol
 import org.sparcs.soap.app.domain.models.otl.CreditSummarySnapshot
 import org.sparcs.soap.app.domain.repositories.AuthRepositoryProtocol
 import org.sparcs.soap.app.domain.services.AuthenticationServiceProtocol
+import org.sparcs.soap.app.domain.helpers.NotificationCategory
 import org.sparcs.soap.app.domain.usecases.AuthUseCase
 import org.sparcs.soap.app.networking.responseDTO.auth.SignInResponseDTO
+import org.sparcs.soap.app.domain.usecases.FCMUseCaseProtocol
 import org.sparcs.soap.app.networking.responseDTO.auth.TokenResponseDTO
 import org.sparcs.soap.testSupport.MainDispatcherRule
 import org.sparcs.soap.wearable.WearableDataManager
@@ -51,6 +53,7 @@ class AuthRefreshTest {
     private val storage = Storage()
     private val service = Service()
     private val authRepository = Repository()
+    private val fcm = Fcm()
 
     // Sign-out clears the widgets, which schedules a WorkManager sync.
     @Before fun initWorkManager() {
@@ -69,7 +72,7 @@ class AuthRefreshTest {
             override suspend fun clear() = Unit
         }
         return AuthUseCase(
-            service, authRepository, storage, unused(), unused(), unused(), unused(),
+            service, authRepository, storage, unused(), unused(), unused(), fcm,
             WidgetSyncHelper(context, TimetableWidgetSyncManager(context), UpComingWidgetSyncManager(context),
                 CreditSummarySyncManager(context, CreditSummarySnapshotStore(context), storage, WearableDataManager(context))),
             TimetableCache(dao),
@@ -148,6 +151,14 @@ class AuthRefreshTest {
         assertEquals(0, storage.clears)
         assertEquals(0, service.calls)
         assertFalse(model.isAuthenticatedFlow.first())
+    }
+
+    @Test fun rejectedRefreshForgetsThisDevicesRegistration() = runTest {
+        val model = useCase()
+        service.failure = HttpException(Response.error<Any>(401, "Unauthorized".toResponseBody()))
+        assertTrue(runCatching { model.refreshAccessToken(force = true) }.isFailure)
+        // So whoever signs in next registers this device rather than skipping it as unchanged.
+        assertEquals(1, fcm.forgotten)
     }
 
     @Test fun missingRefreshTokenClearsCreditSnapshot() = runTest {
@@ -245,4 +256,13 @@ class AuthRefreshTest {
     private inline fun <reified T> unused(): T = Proxy.newProxyInstance(
         T::class.java.classLoader, arrayOf(T::class.java),
     ) { _, method, _ -> error("Unexpected call: ${method.name}") } as T
+
+    private class Fcm : FCMUseCaseProtocol {
+        var forgotten = 0
+        override suspend fun register(fcmToken: String) = Unit
+        override suspend fun unregister() = Unit
+        override fun forgetRegistration() { forgotten += 1 }
+        override suspend fun notificationPreferences(): Map<NotificationCategory, Boolean> = emptyMap()
+        override suspend fun setNotifications(category: NotificationCategory, enabled: Boolean) = Unit
+    }
 }
