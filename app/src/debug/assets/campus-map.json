@@ -1,0 +1,4473 @@
+{
+  "places": [
+    {
+      "id": "E1",
+      "name": "정문",
+      "nameEn": "Main Gate",
+      "category": "Gate",
+      "latitude": 36.365596,
+      "longitude": 127.363944,
+      "code": "E1",
+      "buildingCode": null,
+      "keywords": [
+        "Main Gate",
+        "정문"
+      ],
+      "description": "The main entrance on Daehak-ro, with the taxi rank and the OLEV Main Gate stop just inside.",
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N0",
+      "name": "동문",
+      "nameEn": "East Gate",
+      "category": "Gate",
+      "latitude": 36.373608,
+      "longitude": 127.366637,
+      "code": "N0",
+      "buildingCode": null,
+      "keywords": [],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "E14",
+      "name": "본관",
+      "nameEn": "Main Administration Building",
+      "category": "Building",
+      "latitude": 36.370518,
+      "longitude": 127.361264,
+      "code": "E14",
+      "buildingCode": null,
+      "keywords": [
+        "본관",
+        "Admin"
+      ],
+      "description": "Home to the President's Office and most central administration offices.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "E11",
+      "name": "창의학습관",
+      "nameEn": "Creative Learning Building",
+      "category": "AcademicBuilding",
+      "latitude": 36.370344,
+      "longitude": 127.362555,
+      "code": "E11",
+      "buildingCode": null,
+      "keywords": [
+        "창학",
+        "창습관",
+        "창의관",
+        "입학처",
+        "Office of Admissions"
+      ],
+      "description": "Lecture halls used by most first-year courses, plus the Office of Admissions and Student Affairs.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 420,
+              "closes": 1380
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "B1–5F"
+    },
+    {
+      "id": "E3",
+      "name": "정보전자공학동",
+      "nameEn": "Information & Electronics Building",
+      "category": "Building",
+      "latitude": 36.368002,
+      "longitude": 127.365033,
+      "code": "E3",
+      "buildingCode": null,
+      "keywords": [
+        "EE",
+        "전자과",
+        "전산"
+      ],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "E9",
+      "name": "학술문화관",
+      "nameEn": "Academic Cultural Complex",
+      "category": "Library",
+      "latitude": 36.369367,
+      "longitude": 127.362721,
+      "code": "E9",
+      "buildingCode": null,
+      "keywords": [
+        "도서관",
+        "문화관",
+        "Main Library",
+        "Cultural Building"
+      ],
+      "description": "The main library: open stacks, group study rooms you can book online and a 24-hour reading room on 1F.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1020
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1020
+            }
+          ]
+        }
+      ],
+      "hoursNote": "24-hour reading room open every day",
+      "phone": null,
+      "floor": "B1–5F"
+    },
+    {
+      "id": "E15",
+      "name": "대강당",
+      "nameEn": "Auditorium",
+      "category": "Theater",
+      "latitude": 36.372062,
+      "longitude": 127.362911,
+      "code": "E15",
+      "buildingCode": null,
+      "keywords": [],
+      "description": "The campus's largest hall, used for convocation, concerts and the spring festival.",
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "E17",
+      "name": "운동장",
+      "nameEn": "Stadium",
+      "category": "SportsField",
+      "latitude": 36.369583,
+      "longitude": 127.368515,
+      "code": "E17",
+      "buildingCode": null,
+      "keywords": [],
+      "description": "Running track and football pitch, open to everyone outside reserved hours.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1380
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "E21",
+      "name": "KAIST 클리닉-파팔라도 센터",
+      "nameEn": "KAIST Clinic-Papalardo Center",
+      "category": "Hospital",
+      "latitude": 36.369386,
+      "longitude": 127.369829,
+      "code": "E21",
+      "buildingCode": null,
+      "keywords": [
+        "약국",
+        "Pharmacy",
+        "병원"
+      ],
+      "description": "Primary care, dental and mental health clinics for students and staff, with a pharmacy on 1F.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 720
+            },
+            {
+              "opens": 780,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 720
+            },
+            {
+              "opens": 780,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 720
+            },
+            {
+              "opens": 780,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 720
+            },
+            {
+              "opens": 780,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 720
+            },
+            {
+              "opens": 780,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 780
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": "Closed on public holidays",
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N3",
+      "name": "류근철 스포츠컴플렉스",
+      "nameEn": "RyuGeunChul Sports Complex",
+      "category": "SportsField",
+      "latitude": 36.372511,
+      "longitude": 127.361584,
+      "code": "N3",
+      "buildingCode": null,
+      "keywords": [
+        "헬스장",
+        "Gym",
+        "Swimming pool",
+        "수영장"
+      ],
+      "description": "Gym, swimming pool and indoor courts. Bring your student ID.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N10",
+      "name": "교양분관",
+      "nameEn": "Undergraduate Branch Library",
+      "category": "Library",
+      "latitude": 36.374206,
+      "longitude": 127.360406,
+      "code": "N10",
+      "buildingCode": null,
+      "keywords": [
+        "교분",
+        "자전거"
+      ],
+      "description": "Study spaces close to the north dorms; quieter than the main library during exams.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N13",
+      "name": "태울관",
+      "nameEn": "Tae Wul Gwan",
+      "category": "Building",
+      "latitude": 36.373185,
+      "longitude": 127.359878,
+      "code": "N13",
+      "buildingCode": null,
+      "keywords": [
+        "태울",
+        "동아리"
+      ],
+      "description": "Student clubs and a row of small restaurants on the ground floor.",
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N14",
+      "name": "사랑관",
+      "nameEn": "Sarang Hall",
+      "category": "Dormitory",
+      "latitude": 36.373702,
+      "longitude": 127.358345,
+      "code": "N14",
+      "buildingCode": null,
+      "keywords": [],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "W4-4",
+      "name": "희망관",
+      "nameEn": "Heemang Hall",
+      "category": "Dormitory",
+      "latitude": 36.368471,
+      "longitude": 127.356758,
+      "code": "W4-4",
+      "buildingCode": null,
+      "keywords": [],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "W6",
+      "name": "미르/나래관",
+      "nameEn": "Mir and Narae Hall",
+      "category": "Dormitory",
+      "latitude": 36.370568,
+      "longitude": 127.3557255,
+      "code": "W6",
+      "buildingCode": null,
+      "keywords": [
+        "미르관",
+        "나래관"
+      ],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "W2",
+      "name": "학생회관 - 1",
+      "nameEn": "Student Center - 1",
+      "category": "Building",
+      "latitude": 36.367194,
+      "longitude": 127.360935,
+      "code": "W2",
+      "buildingCode": null,
+      "keywords": [],
+      "description": "West-campus student centre with a convenience store, pizza and lunch boxes.",
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "W9",
+      "name": "노천극장",
+      "nameEn": "Outdoor Theater",
+      "category": "Theater",
+      "latitude": 36.370744,
+      "longitude": 127.357965,
+      "code": "W9",
+      "buildingCode": null,
+      "keywords": [],
+      "description": null,
+      "hours": [],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "W-sports",
+      "name": "서측 체육관",
+      "nameEn": "West Sports Complex",
+      "category": "SportsField",
+      "latitude": 36.367086,
+      "longitude": 127.360688,
+      "code": null,
+      "buildingCode": null,
+      "keywords": [
+        "농구",
+        "배구",
+        "라켓볼",
+        "탁구",
+        "Basketball",
+        "Volleyball",
+        "Racquetball",
+        "Table Tennis"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 360,
+              "closes": 1440
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "N11",
+      "name": "학생식당",
+      "nameEn": "Cafeteria",
+      "category": "Cafeteria",
+      "latitude": 36.373643,
+      "longitude": 127.359197,
+      "code": "N11",
+      "buildingCode": null,
+      "keywords": [
+        "카이마루",
+        "카마",
+        "Kaimaru",
+        "학식",
+        "북측식당"
+      ],
+      "description": "Kaimaru — the north-campus food court. The student cafeteria serves three meals a day, surrounded by a dozen independent counters.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 540
+            },
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        }
+      ],
+      "hoursNote": "Breakfast is weekdays only",
+      "phone": null,
+      "floor": "1F"
+    },
+    {
+      "id": "E-cafeteria",
+      "name": "동맛골",
+      "nameEn": "East-Campus Cafeteria",
+      "category": "Cafeteria",
+      "latitude": 36.369021,
+      "longitude": 127.363794,
+      "code": null,
+      "buildingCode": null,
+      "keywords": [
+        "동맛골",
+        "학식"
+      ],
+      "description": "Two counters on the east side of campus: a set menu and a rotating special.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": "Closed on weekends and public holidays",
+      "phone": null,
+      "floor": "B1"
+    },
+    {
+      "id": "E5",
+      "name": "교직원회관",
+      "nameEn": "Facility Club",
+      "category": "Cafeteria",
+      "latitude": 36.369263,
+      "longitude": 127.363563,
+      "code": "E5",
+      "buildingCode": null,
+      "keywords": [
+        "패컬티클럽"
+      ],
+      "description": "Staff dining hall that welcomes students. A quieter lunch with a weekly special.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "2F"
+    },
+    {
+      "id": "N6",
+      "name": "교수회관",
+      "nameEn": "Faculty Hall",
+      "category": "Cafeteria",
+      "latitude": 36.374612,
+      "longitude": 127.364759,
+      "code": "N6",
+      "buildingCode": null,
+      "keywords": [],
+      "description": "Buffet-style lunch and a lighter dinner menu.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 810
+            },
+            {
+              "opens": 1050,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "wellchai",
+      "name": "웰차이",
+      "nameEn": "Wellchai",
+      "category": "Restaurant",
+      "latitude": 36.373662,
+      "longitude": 127.3594,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "Chinese",
+        "중식",
+        "짜장면"
+      ],
+      "description": "Chinese comfort food. The jjajangmyeon is the late-night favourite.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1260
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "rolling-pasta",
+      "name": "롤링파스타",
+      "nameEn": "Rolling Pasta",
+      "category": "Restaurant",
+      "latitude": 36.373762,
+      "longitude": 127.359406,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "Pasta",
+        "파스타"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1230
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "little-hanoi",
+      "name": "리틀하노이",
+      "nameEn": "Little HANOI",
+      "category": "Restaurant",
+      "latitude": 36.373625,
+      "longitude": 127.358998,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "Vietnamese",
+        "쌀국수",
+        "Pho"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "bears-taco",
+      "name": "베어스타코",
+      "nameEn": "BEARS TACO",
+      "category": "Restaurant",
+      "latitude": 36.3738,
+      "longitude": 127.359406,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "Mexican",
+        "타코"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "onigiri",
+      "name": "오니기리와 이규동",
+      "nameEn": "Onigiri & Gyudon",
+      "category": "Restaurant",
+      "latitude": 36.373714,
+      "longitude": 127.3594,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "Japanese",
+        "규동"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 630,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "pulbitmaru",
+      "name": "풀빛마루",
+      "nameEn": "PULBITMARU",
+      "category": "Restaurant",
+      "latitude": 36.37428,
+      "longitude": 127.359883,
+      "code": null,
+      "buildingCode": "N12",
+      "keywords": [
+        "풀마",
+        "Buffet"
+      ],
+      "description": "Weighed salad-and-rice buffet; pay by the plate.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 840
+            },
+            {
+              "opens": 1020,
+              "closes": 1170
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 840
+            },
+            {
+              "opens": 1020,
+              "closes": 1170
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 840
+            },
+            {
+              "opens": 1020,
+              "closes": 1170
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 840
+            },
+            {
+              "opens": 1020,
+              "closes": 1170
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 690,
+              "closes": 840
+            },
+            {
+              "opens": 1020,
+              "closes": 1170
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N12 2F"
+    },
+    {
+      "id": "insaeng",
+      "name": "인생설렁탕",
+      "nameEn": "Insaeng Seolleongtang",
+      "category": "Restaurant",
+      "latitude": 36.373101,
+      "longitude": 127.360036,
+      "code": null,
+      "buildingCode": "N13",
+      "keywords": [
+        "설렁탕",
+        "Korean"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1260
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N13 1F"
+    },
+    {
+      "id": "yukjeon",
+      "name": "역전우동",
+      "nameEn": "Yukjeon Udon",
+      "category": "Restaurant",
+      "latitude": 36.372988,
+      "longitude": 127.360036,
+      "code": null,
+      "buildingCode": "N13",
+      "keywords": [
+        "우동",
+        "Udon"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1440
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N13 1F"
+    },
+    {
+      "id": "subway",
+      "name": "SUBWAY",
+      "nameEn": "SUBWAY",
+      "category": "Restaurant",
+      "latitude": 36.371271,
+      "longitude": 127.362037,
+      "code": null,
+      "buildingCode": "E16",
+      "keywords": [
+        "써브웨이",
+        "Sandwich"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "E16 1F"
+    },
+    {
+      "id": "dddn-pizza",
+      "name": "대덕동네피자",
+      "nameEn": "DDDN Pizza",
+      "category": "Restaurant",
+      "latitude": 36.367212,
+      "longitude": 127.360828,
+      "code": null,
+      "buildingCode": "W2",
+      "keywords": [
+        "피자",
+        "pizza"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 660,
+              "closes": 1380
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "W2 1F"
+    },
+    {
+      "id": "big-dosirak",
+      "name": "더큰도시락",
+      "nameEn": "The Big Dosirak",
+      "category": "Restaurant",
+      "latitude": 36.366893,
+      "longitude": 127.360467,
+      "code": null,
+      "buildingCode": "W2",
+      "keywords": [
+        "도시락"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "W2 1F"
+    },
+    {
+      "id": "tom-n-toms",
+      "name": "탐앤탐스",
+      "nameEn": "Tom and Toms",
+      "category": "Cafe",
+      "latitude": 36.374096,
+      "longitude": 127.365323,
+      "code": null,
+      "buildingCode": "N1",
+      "keywords": [
+        "카페",
+        "Cafe"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1440
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N1 1F"
+    },
+    {
+      "id": "angelinus",
+      "name": "엔젤리너스",
+      "nameEn": "Angel-in-us",
+      "category": "Cafe",
+      "latitude": 36.372991,
+      "longitude": 127.360471,
+      "code": null,
+      "buildingCode": "N13-1",
+      "keywords": [
+        "카페",
+        "Cafe"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1320
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N13-1 1F"
+    },
+    {
+      "id": "grazie",
+      "name": "그라지에",
+      "nameEn": "Grazie",
+      "category": "Cafe",
+      "latitude": 36.3682,
+      "longitude": 127.363571,
+      "code": null,
+      "buildingCode": "E4",
+      "keywords": [
+        "카페",
+        "Cafe"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "E4 1F"
+    },
+    {
+      "id": "pascucci",
+      "name": "파스쿠찌",
+      "nameEn": "Caffè Pascucci",
+      "category": "Cafe",
+      "latitude": 36.368621,
+      "longitude": 127.364585,
+      "code": null,
+      "buildingCode": "E3",
+      "keywords": [
+        "카페",
+        "Cafe"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "E3 1F"
+    },
+    {
+      "id": "california",
+      "name": "캘리포니아 베이커리&카페",
+      "nameEn": "California bakery&cafe",
+      "category": "Cafe",
+      "latitude": 36.370077,
+      "longitude": 127.363687,
+      "code": null,
+      "buildingCode": "E6-5",
+      "keywords": [
+        "카페",
+        "Cafe",
+        "빵"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 450,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 450,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 450,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 450,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 450,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "E6-5 1F"
+    },
+    {
+      "id": "droptop",
+      "name": "카페 드롭탑",
+      "nameEn": "Cafe Droptop",
+      "category": "Cafe",
+      "latitude": 36.370053,
+      "longitude": 127.359902,
+      "code": null,
+      "buildingCode": "W8",
+      "keywords": [
+        "Cafe",
+        "카페"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 480,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "W8 1F"
+    },
+    {
+      "id": "juiceking",
+      "name": "쥬스킹",
+      "nameEn": "JUICEKING",
+      "category": "Cafe",
+      "latitude": 36.373574,
+      "longitude": 127.359001,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "주스",
+        "Juice"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1260
+            }
+          ]
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "cvs-n12",
+      "name": "매점",
+      "nameEn": "Convenience Store",
+      "category": "Store",
+      "latitude": 36.374224,
+      "longitude": 127.359867,
+      "code": null,
+      "buildingCode": "N12",
+      "keywords": [
+        "CVS",
+        "편의점"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 0,
+              "closes": 1440
+            }
+          ]
+        }
+      ],
+      "hoursNote": "Open 24 hours (unmanned overnight)",
+      "phone": null,
+      "floor": "N12 1F"
+    },
+    {
+      "id": "cvs-e5",
+      "name": "매점",
+      "nameEn": "Convenience Store",
+      "category": "Store",
+      "latitude": 36.369205,
+      "longitude": 127.36377,
+      "code": null,
+      "buildingCode": "E5",
+      "keywords": [
+        "CVS",
+        "편의점"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1140
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": "Closed on weekends and public holidays",
+      "phone": null,
+      "floor": "E5 1F"
+    },
+    {
+      "id": "general-store",
+      "name": "잡화점",
+      "nameEn": "General store",
+      "category": "Store",
+      "latitude": 36.373286,
+      "longitude": 127.360181,
+      "code": null,
+      "buildingCode": "N13",
+      "keywords": [
+        "안경점",
+        "CVS",
+        "매점"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1200
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1020
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": null,
+      "phone": null,
+      "floor": "N13 1F"
+    },
+    {
+      "id": "brand-shop",
+      "name": "KAIST 브랜드 샵",
+      "nameEn": "KAIST Brand Shop",
+      "category": "Store",
+      "latitude": 36.36974,
+      "longitude": 127.362238,
+      "code": null,
+      "buildingCode": "E14",
+      "keywords": [
+        "굿즈",
+        "Merch"
+      ],
+      "description": "Hoodies, notebooks and Nupjuk plushies.",
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 600,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": [
+            {
+              "opens": 720,
+              "closes": 1020
+            }
+          ]
+        },
+        {
+          "day": 7,
+          "intervals": [
+            {
+              "opens": 720,
+              "closes": 1020
+            }
+          ]
+        }
+      ],
+      "hoursNote": "Closed on public holidays",
+      "phone": null,
+      "floor": null
+    },
+    {
+      "id": "print-e9",
+      "name": "오비기획",
+      "nameEn": "Print Shop",
+      "category": "PrintShop",
+      "latitude": 36.369045,
+      "longitude": 127.363043,
+      "code": null,
+      "buildingCode": "E9",
+      "keywords": [
+        "인쇄",
+        "Print"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": "Closed on weekends and public holidays",
+      "phone": null,
+      "floor": "E9 B1"
+    },
+    {
+      "id": "post-office",
+      "name": "한국과학기술원우편취급국",
+      "nameEn": "KAIST Post Office",
+      "category": "PostOffice",
+      "latitude": 36.373986,
+      "longitude": 127.359701,
+      "code": null,
+      "buildingCode": "N11",
+      "keywords": [
+        "우체국",
+        "Post"
+      ],
+      "description": null,
+      "hours": [
+        {
+          "day": 1,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 2,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 3,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 4,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 5,
+          "intervals": [
+            {
+              "opens": 540,
+              "closes": 1080
+            }
+          ]
+        },
+        {
+          "day": 6,
+          "intervals": []
+        },
+        {
+          "day": 7,
+          "intervals": []
+        }
+      ],
+      "hoursNote": "Closed on weekends and public holidays",
+      "phone": null,
+      "floor": "N11 1F"
+    },
+    {
+      "id": "OV1",
+      "name": "북측식당 정류장",
+      "nameEn": "Cafeteria Stop",
+      "category": "OlevStop",
+      "latitude": 36.373438,
+      "longitude": 127.358923,
+      "code": "OV1",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV2",
+      "name": "스포츠컴플렉스 정류장",
+      "nameEn": "Sports Complex Stop",
+      "category": "OlevStop",
+      "latitude": 36.372623,
+      "longitude": 127.362131,
+      "code": "OV2",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV3",
+      "name": "창의학습관 정류장",
+      "nameEn": "Creative Learning Building Stop",
+      "category": "OlevStop",
+      "latitude": 36.370736,
+      "longitude": 127.362783,
+      "code": "OV3",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV4",
+      "name": "의과학연구센터 정류장",
+      "nameEn": "Biomedical Research Center Stop",
+      "category": "OlevStop",
+      "latitude": 36.370278,
+      "longitude": 127.365945,
+      "code": "OV4",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV5",
+      "name": "KAIST 클리닉 정류장",
+      "nameEn": "KAIST Clinic Stop",
+      "category": "OlevStop",
+      "latitude": 36.369522,
+      "longitude": 127.369456,
+      "code": "OV5",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV6",
+      "name": "나노종합기술원 정류장",
+      "nameEn": "NNFC Stop",
+      "category": "OlevStop",
+      "latitude": 36.367611,
+      "longitude": 127.366825,
+      "code": "OV6",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV7",
+      "name": "정문 정류장",
+      "nameEn": "Main Gate Stop",
+      "category": "OlevStop",
+      "latitude": 36.366276,
+      "longitude": 127.363606,
+      "code": "OV7",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV8",
+      "name": "신소재공학동 정류장",
+      "nameEn": "Materials Science and Engineering Building Stop",
+      "category": "OlevStop",
+      "latitude": 36.364954,
+      "longitude": 127.361704,
+      "code": "OV8",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV9",
+      "name": "KISTI 정류장",
+      "nameEn": "KISTI Stop",
+      "category": "OlevStop",
+      "latitude": 36.364647,
+      "longitude": 127.358604,
+      "code": "OV9",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV10",
+      "name": "희망·다솜관 정류장",
+      "nameEn": "W4 Dormitory Stop",
+      "category": "OlevStop",
+      "latitude": 36.36814,
+      "longitude": 127.356324,
+      "code": "OV10",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    },
+    {
+      "id": "OV11",
+      "name": "외국인교수아파트 정류장",
+      "nameEn": "International Faculty APT Stop",
+      "category": "OlevStop",
+      "latitude": 36.371418,
+      "longitude": 127.355635,
+      "code": "OV11",
+      "buildingCode": null,
+      "keywords": [
+        "OLEV",
+        "올레브",
+        "셔틀",
+        "버스",
+        "Shuttle",
+        "Bus"
+      ],
+      "description": "캠퍼스를 순환하는 무료 셔틀 정류장이에요.",
+      "hours": [],
+      "hoursNote": "평일 운행 · 시간표 예시",
+      "phone": "042-350-2316",
+      "floor": null
+    }
+  ],
+  "origin": {
+    "latitude": 36.37225,
+    "longitude": 127.36045
+  },
+  "pinnedIds": [
+    "N11",
+    "OV3",
+    "wellchai",
+    "tom-n-toms"
+  ],
+  "menus": [
+    {
+      "placeId": "N11",
+      "cafeteria": true,
+      "sections": [
+        {
+          "title": "아침",
+          "serving": "08:00–09:00",
+          "items": [
+            {
+              "name": "Korean",
+              "description": "백미밥 · 콩나물국 · 계란말이 · 김구이 · 배추김치",
+              "price": 1000,
+              "popular": false,
+              "calories": 640
+            },
+            {
+              "name": "Takeaway",
+              "description": "햄치즈 토스트 · 바나나 · 우유",
+              "price": 2500,
+              "popular": false,
+              "calories": 520
+            }
+          ]
+        },
+        {
+          "title": "점심",
+          "serving": "11:30–13:30",
+          "items": [
+            {
+              "name": "Korean",
+              "description": "흑미밥 · 된장찌개 · 제육볶음 · 숙주나물 · 깍두기",
+              "price": 5000,
+              "popular": false,
+              "calories": 890
+            },
+            {
+              "name": "Special",
+              "description": "돈까스 카레 · 양배추 샐러드 · 단무지 · 요구르트",
+              "price": 6000,
+              "popular": false,
+              "calories": 1020
+            },
+            {
+              "name": "Noodles",
+              "description": "얼큰 짬뽕 · 군만두 · 단무지",
+              "price": 5500,
+              "popular": false,
+              "calories": 870
+            }
+          ]
+        },
+        {
+          "title": "저녁",
+          "serving": "17:30–19:00",
+          "items": [
+            {
+              "name": "Korean",
+              "description": "백미밥 · 김치찌개 · 고등어구이 · 시금치나물 · 배추김치",
+              "price": 5000,
+              "popular": false,
+              "calories": 830
+            },
+            {
+              "name": "Rice bowl",
+              "description": "치킨마요 덮밥 · 미소된장국 · 단무지",
+              "price": 5500,
+              "popular": false,
+              "calories": 940
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "E-cafeteria",
+      "cafeteria": true,
+      "sections": [
+        {
+          "title": "점심",
+          "serving": "11:30–13:30",
+          "items": [
+            {
+              "name": "Set menu",
+              "description": "잡곡밥 · 순두부찌개 · 닭갈비 · 무생채 · 배추김치",
+              "price": 5500,
+              "popular": false,
+              "calories": 910
+            },
+            {
+              "name": "Special",
+              "description": "수제 함박스테이크 · 볶음밥 · 콘샐러드 · 음료",
+              "price": 6500,
+              "popular": false,
+              "calories": 1080
+            }
+          ]
+        },
+        {
+          "title": "저녁",
+          "serving": "17:30–19:00",
+          "items": [
+            {
+              "name": "Set menu",
+              "description": "백미밥 · 부대찌개 · 어묵볶음 · 배추김치",
+              "price": 5500,
+              "popular": false,
+              "calories": 860
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "E5",
+      "cafeteria": true,
+      "sections": [
+        {
+          "title": "점심",
+          "serving": "11:30–13:30",
+          "items": [
+            {
+              "name": "Weekly special",
+              "description": "소불고기 전골 · 현미밥 · 잡채 · 샐러드바",
+              "price": 7000,
+              "popular": false,
+              "calories": 950
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "N6",
+      "cafeteria": true,
+      "sections": [
+        {
+          "title": "점심",
+          "serving": "11:30–13:30",
+          "items": [
+            {
+              "name": "Buffet",
+              "description": "오늘의 뷔페 · 샐러드바 · 디저트",
+              "price": 7500,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        },
+        {
+          "title": "저녁",
+          "serving": "17:30–19:00",
+          "items": [
+            {
+              "name": "Light",
+              "description": "비빔밥 · 미역국 · 배추김치",
+              "price": 6000,
+              "popular": false,
+              "calories": 720
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "wellchai",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Noodles",
+          "serving": null,
+          "items": [
+            {
+              "name": "짜장면",
+              "description": "Jjajangmyeon",
+              "price": 6000,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "짬뽕",
+              "description": "Spicy seafood noodles",
+              "price": 7500,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "간짜장",
+              "description": "Dry-fried black bean sauce",
+              "price": 7000,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        },
+        {
+          "title": "Rice",
+          "serving": null,
+          "items": [
+            {
+              "name": "볶음밥",
+              "description": "Fried rice",
+              "price": 7000,
+              "popular": false,
+              "calories": null
+            },
+            {
+              "name": "마파두부밥",
+              "description": "Mapo tofu rice",
+              "price": 7500,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        },
+        {
+          "title": "To share",
+          "serving": null,
+          "items": [
+            {
+              "name": "탕수육 (소)",
+              "description": "Sweet and sour pork, small",
+              "price": 15000,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "군만두",
+              "description": "Fried dumplings",
+              "price": 5000,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "rolling-pasta",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Pasta",
+          "serving": null,
+          "items": [
+            {
+              "name": "토마토 파스타",
+              "description": "Tomato",
+              "price": 7900,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "크림 파스타",
+              "description": "Cream and bacon",
+              "price": 8900,
+              "popular": false,
+              "calories": null
+            },
+            {
+              "name": "로제 파스타",
+              "description": "Rosé",
+              "price": 8900,
+              "popular": true,
+              "calories": null
+            }
+          ]
+        },
+        {
+          "title": "Sides",
+          "serving": null,
+          "items": [
+            {
+              "name": "갈릭 브레드",
+              "description": "Garlic bread",
+              "price": 3000,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "little-hanoi",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Pho",
+          "serving": null,
+          "items": [
+            {
+              "name": "소고기 쌀국수",
+              "description": "Beef pho",
+              "price": 8500,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "분짜",
+              "description": "Bún chả",
+              "price": 9500,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        },
+        {
+          "title": "Rice",
+          "serving": null,
+          "items": [
+            {
+              "name": "파인애플 볶음밥",
+              "description": "Pineapple fried rice",
+              "price": 8500,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "bears-taco",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Tacos",
+          "serving": null,
+          "items": [
+            {
+              "name": "Chicken taco (2)",
+              "description": null,
+              "price": 6500,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "Beef burrito",
+              "description": null,
+              "price": 8900,
+              "popular": false,
+              "calories": null
+            },
+            {
+              "name": "Quesadilla",
+              "description": null,
+              "price": 7900,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "subway",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "15 cm",
+          "serving": null,
+          "items": [
+            {
+              "name": "Italian B.M.T.",
+              "description": null,
+              "price": 6900,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "Egg Mayo",
+              "description": null,
+              "price": 5500,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "Steak & Cheese",
+              "description": null,
+              "price": 7900,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "insaeng",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Soup",
+          "serving": null,
+          "items": [
+            {
+              "name": "설렁탕",
+              "description": "Ox bone soup",
+              "price": 9000,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "도가니탕",
+              "description": "Knee bone soup",
+              "price": 12000,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "yukjeon",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Udon",
+          "serving": null,
+          "items": [
+            {
+              "name": "옛날우동",
+              "description": "Classic udon",
+              "price": 4500,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "냉모밀",
+              "description": "Cold soba",
+              "price": 6000,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "pulbitmaru",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Buffet",
+          "serving": null,
+          "items": [
+            {
+              "name": "Salad & rice plate",
+              "description": "Per 100 g",
+              "price": 1700,
+              "popular": true,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "placeId": "dddn-pizza",
+      "cafeteria": false,
+      "sections": [
+        {
+          "title": "Pizza",
+          "serving": null,
+          "items": [
+            {
+              "name": "Pepperoni (L)",
+              "description": null,
+              "price": 18900,
+              "popular": true,
+              "calories": null
+            },
+            {
+              "name": "Potato bacon (L)",
+              "description": null,
+              "price": 20900,
+              "popular": false,
+              "calories": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "id": "sample-n11",
+      "placeId": "N11",
+      "author": "미리보기 사용자",
+      "rating": 4,
+      "text": "메뉴를 한눈에 확인할 수 있어요. 리뷰 화면 확인을 위한 예시입니다.",
+      "photos": [],
+      "upvotes": 3,
+      "isUpvoted": false,
+      "isMine": false
+    }
+  ],
+  "timetable": {
+    "departures": [
+      520,
+      535,
+      555,
+      575,
+      595,
+      610,
+      625,
+      645,
+      665,
+      685,
+      705,
+      760,
+      775,
+      795,
+      815,
+      835,
+      850,
+      865,
+      885,
+      905,
+      925,
+      940,
+      955,
+      975,
+      995,
+      1015
+    ],
+    "stops": [
+      {
+        "placeId": "OV1",
+        "offset": 0,
+        "path": [
+          {
+            "latitude": 36.373453,
+            "longitude": 127.358923
+          },
+          {
+            "latitude": 36.373448,
+            "longitude": 127.359493
+          },
+          {
+            "latitude": 36.373499,
+            "longitude": 127.359885
+          },
+          {
+            "latitude": 36.37349,
+            "longitude": 127.361086
+          },
+          {
+            "latitude": 36.372619,
+            "longitude": 127.362159
+          }
+        ]
+      },
+      {
+        "placeId": "OV2",
+        "offset": 2,
+        "path": [
+          {
+            "latitude": 36.372619,
+            "longitude": 127.362159
+          },
+          {
+            "latitude": 36.372125,
+            "longitude": 127.362176
+          },
+          {
+            "latitude": 36.371873,
+            "longitude": 127.361729
+          },
+          {
+            "latitude": 36.371621,
+            "longitude": 127.361282
+          },
+          {
+            "latitude": 36.371178,
+            "longitude": 127.361896
+          },
+          {
+            "latitude": 36.371071,
+            "longitude": 127.362054
+          },
+          {
+            "latitude": 36.370928,
+            "longitude": 127.362337
+          },
+          {
+            "latitude": 36.370819,
+            "longitude": 127.362587
+          },
+          {
+            "latitude": 36.370778,
+            "longitude": 127.362796
+          }
+        ]
+      },
+      {
+        "placeId": "OV3",
+        "offset": 4,
+        "path": [
+          {
+            "latitude": 36.370778,
+            "longitude": 127.362796
+          },
+          {
+            "latitude": 36.370707,
+            "longitude": 127.363144
+          },
+          {
+            "latitude": 36.370697,
+            "longitude": 127.363481
+          },
+          {
+            "latitude": 36.370724,
+            "longitude": 127.363839
+          },
+          {
+            "latitude": 36.370809,
+            "longitude": 127.364202
+          },
+          {
+            "latitude": 36.370865,
+            "longitude": 127.364391
+          },
+          {
+            "latitude": 36.371055,
+            "longitude": 127.364753
+          },
+          {
+            "latitude": 36.371116,
+            "longitude": 127.364892
+          },
+          {
+            "latitude": 36.37115,
+            "longitude": 127.365027
+          },
+          {
+            "latitude": 36.371138,
+            "longitude": 127.365219
+          },
+          {
+            "latitude": 36.371024,
+            "longitude": 127.365375
+          },
+          {
+            "latitude": 36.370953,
+            "longitude": 127.365433
+          },
+          {
+            "latitude": 36.370291,
+            "longitude": 127.36597
+          }
+        ]
+      },
+      {
+        "placeId": "OV4",
+        "offset": 6,
+        "path": [
+          {
+            "latitude": 36.370291,
+            "longitude": 127.36597
+          },
+          {
+            "latitude": 36.369915,
+            "longitude": 127.366278
+          },
+          {
+            "latitude": 36.370058,
+            "longitude": 127.36656
+          },
+          {
+            "latitude": 36.370802,
+            "longitude": 127.367964
+          },
+          {
+            "latitude": 36.370466,
+            "longitude": 127.368473
+          },
+          {
+            "latitude": 36.370088,
+            "longitude": 127.369044
+          },
+          {
+            "latitude": 36.369676,
+            "longitude": 127.369391
+          },
+          {
+            "latitude": 36.369521,
+            "longitude": 127.36945
+          }
+        ]
+      },
+      {
+        "placeId": "OV5",
+        "offset": 8,
+        "path": [
+          {
+            "latitude": 36.369521,
+            "longitude": 127.36945
+          },
+          {
+            "latitude": 36.369319,
+            "longitude": 127.369474
+          },
+          {
+            "latitude": 36.369124,
+            "longitude": 127.369399
+          },
+          {
+            "latitude": 36.368993,
+            "longitude": 127.369299
+          },
+          {
+            "latitude": 36.368878,
+            "longitude": 127.369182
+          },
+          {
+            "latitude": 36.368801,
+            "longitude": 127.369075
+          },
+          {
+            "latitude": 36.368714,
+            "longitude": 127.368874
+          },
+          {
+            "latitude": 36.368675,
+            "longitude": 127.368761
+          },
+          {
+            "latitude": 36.368664,
+            "longitude": 127.368656
+          },
+          {
+            "latitude": 36.368702,
+            "longitude": 127.368271
+          },
+          {
+            "latitude": 36.368737,
+            "longitude": 127.368148
+          },
+          {
+            "latitude": 36.368969,
+            "longitude": 127.36795
+          },
+          {
+            "latitude": 36.369123,
+            "longitude": 127.367819
+          },
+          {
+            "latitude": 36.369133,
+            "longitude": 127.367781
+          },
+          {
+            "latitude": 36.369112,
+            "longitude": 127.367709
+          },
+          {
+            "latitude": 36.369035,
+            "longitude": 127.367557
+          },
+          {
+            "latitude": 36.368831,
+            "longitude": 127.367157
+          },
+          {
+            "latitude": 36.368656,
+            "longitude": 127.367274
+          },
+          {
+            "latitude": 36.368521,
+            "longitude": 127.367333
+          },
+          {
+            "latitude": 36.368347,
+            "longitude": 127.367373
+          },
+          {
+            "latitude": 36.368196,
+            "longitude": 127.367366
+          },
+          {
+            "latitude": 36.368039,
+            "longitude": 127.367327
+          },
+          {
+            "latitude": 36.367892,
+            "longitude": 127.367257
+          },
+          {
+            "latitude": 36.367726,
+            "longitude": 127.367102
+          },
+          {
+            "latitude": 36.367581,
+            "longitude": 127.366852
+          }
+        ]
+      },
+      {
+        "placeId": "OV6",
+        "offset": 10,
+        "path": [
+          {
+            "latitude": 36.367581,
+            "longitude": 127.366852
+          },
+          {
+            "latitude": 36.367411,
+            "longitude": 127.366534
+          },
+          {
+            "latitude": 36.36691,
+            "longitude": 127.36557
+          },
+          {
+            "latitude": 36.366562,
+            "longitude": 127.364946
+          },
+          {
+            "latitude": 36.366488,
+            "longitude": 127.364785
+          },
+          {
+            "latitude": 36.366438,
+            "longitude": 127.364658
+          },
+          {
+            "latitude": 36.366409,
+            "longitude": 127.364505
+          },
+          {
+            "latitude": 36.366381,
+            "longitude": 127.364016
+          },
+          {
+            "latitude": 36.366344,
+            "longitude": 127.363837
+          },
+          {
+            "latitude": 36.366255,
+            "longitude": 127.363621
+          }
+        ]
+      },
+      {
+        "placeId": "OV7",
+        "offset": 12,
+        "path": [
+          {
+            "latitude": 36.366255,
+            "longitude": 127.363621
+          },
+          {
+            "latitude": 36.36619,
+            "longitude": 127.36348
+          },
+          {
+            "latitude": 36.365982,
+            "longitude": 127.36318
+          },
+          {
+            "latitude": 36.365866,
+            "longitude": 127.363059
+          },
+          {
+            "latitude": 36.365568,
+            "longitude": 127.362851
+          },
+          {
+            "latitude": 36.365444,
+            "longitude": 127.362711
+          },
+          {
+            "latitude": 36.364929,
+            "longitude": 127.361724
+          }
+        ]
+      },
+      {
+        "placeId": "OV8",
+        "offset": 14,
+        "path": [
+          {
+            "latitude": 36.364929,
+            "longitude": 127.361724
+          },
+          {
+            "latitude": 36.364735,
+            "longitude": 127.36136
+          },
+          {
+            "latitude": 36.364363,
+            "longitude": 127.360707
+          },
+          {
+            "latitude": 36.364059,
+            "longitude": 127.360443
+          },
+          {
+            "latitude": 36.364003,
+            "longitude": 127.360371
+          },
+          {
+            "latitude": 36.363884,
+            "longitude": 127.360139
+          },
+          {
+            "latitude": 36.363524,
+            "longitude": 127.359433
+          },
+          {
+            "latitude": 36.363863,
+            "longitude": 127.359167
+          },
+          {
+            "latitude": 36.364275,
+            "longitude": 127.358799
+          },
+          {
+            "latitude": 36.364631,
+            "longitude": 127.358565
+          }
+        ]
+      },
+      {
+        "placeId": "OV9",
+        "offset": 16,
+        "path": [
+          {
+            "latitude": 36.364631,
+            "longitude": 127.358565
+          },
+          {
+            "latitude": 36.367318,
+            "longitude": 127.356808
+          },
+          {
+            "latitude": 36.368122,
+            "longitude": 127.356282
+          }
+        ]
+      },
+      {
+        "placeId": "OV10",
+        "offset": 18,
+        "path": [
+          {
+            "latitude": 36.368122,
+            "longitude": 127.356282
+          },
+          {
+            "latitude": 36.36932,
+            "longitude": 127.35551
+          },
+          {
+            "latitude": 36.369492,
+            "longitude": 127.355378
+          },
+          {
+            "latitude": 36.369727,
+            "longitude": 127.355263
+          },
+          {
+            "latitude": 36.370146,
+            "longitude": 127.355227
+          },
+          {
+            "latitude": 36.370997,
+            "longitude": 127.35523
+          },
+          {
+            "latitude": 36.371284,
+            "longitude": 127.355247
+          },
+          {
+            "latitude": 36.371418,
+            "longitude": 127.355293
+          },
+          {
+            "latitude": 36.371461,
+            "longitude": 127.355348
+          },
+          {
+            "latitude": 36.371474,
+            "longitude": 127.355408
+          },
+          {
+            "latitude": 36.371469,
+            "longitude": 127.355637
+          }
+        ]
+      },
+      {
+        "placeId": "OV11",
+        "offset": 20,
+        "path": [
+          {
+            "latitude": 36.371469,
+            "longitude": 127.355637
+          },
+          {
+            "latitude": 36.371456,
+            "longitude": 127.356194
+          },
+          {
+            "latitude": 36.371479,
+            "longitude": 127.356502
+          },
+          {
+            "latitude": 36.371585,
+            "longitude": 127.356919
+          },
+          {
+            "latitude": 36.371677,
+            "longitude": 127.357047
+          },
+          {
+            "latitude": 36.371783,
+            "longitude": 127.357142
+          },
+          {
+            "latitude": 36.371974,
+            "longitude": 127.356867
+          },
+          {
+            "latitude": 36.372195,
+            "longitude": 127.356628
+          },
+          {
+            "latitude": 36.372774,
+            "longitude": 127.356348
+          },
+          {
+            "latitude": 36.372938,
+            "longitude": 127.356297
+          },
+          {
+            "latitude": 36.373191,
+            "longitude": 127.356261
+          },
+          {
+            "latitude": 36.373341,
+            "longitude": 127.356259
+          },
+          {
+            "latitude": 36.373396,
+            "longitude": 127.356278
+          },
+          {
+            "latitude": 36.373466,
+            "longitude": 127.356323
+          },
+          {
+            "latitude": 36.37346,
+            "longitude": 127.357583
+          },
+          {
+            "latitude": 36.373453,
+            "longitude": 127.358923
+          }
+        ]
+      }
+    ]
+  },
+  "isPreview": true
+}
