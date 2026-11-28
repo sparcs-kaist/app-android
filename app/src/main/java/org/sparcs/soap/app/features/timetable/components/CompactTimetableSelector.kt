@@ -99,21 +99,32 @@ fun CompactTimetableSelector(
         Row(
             modifier = if (isWide) Modifier.fillMaxWidth() else Modifier,
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (isWide) Arrangement.SpaceBetween else Arrangement.spacedBy(8.dp)
+            // A gap the two always keep, even when a long name such as "Academic Timetable"
+            // takes up the rest of a wide row.
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SemesterSelector(viewModel = viewModel)
 
-            TableSelector(
-                viewModel = viewModel,
-                displayName = timetableName,
-                onRenameClick = {
-                    renameText = timetableName
-                    showRenameDialog = true
-                },
-                onDeleteClick = { showDeleteDialog = true },
-                onShareClick = sharesWithTip,
-                isLoading = !isTableKnown
-            )
+            val tableSelector = @Composable {
+                TableSelector(
+                    viewModel = viewModel,
+                    displayName = timetableName,
+                    onRenameClick = {
+                        renameText = timetableName
+                        showRenameDialog = true
+                    },
+                    onDeleteClick = { showDeleteDialog = true },
+                    onShareClick = sharesWithTip,
+                    isLoading = !isTableKnown
+                )
+            }
+            if (isWide) {
+                // At the row's end, given only what's left after the gap, so its name truncates
+                // there rather than reaching the semester selector.
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { tableSelector() }
+            } else {
+                tableSelector()
+            }
         }
 
         TipView(
