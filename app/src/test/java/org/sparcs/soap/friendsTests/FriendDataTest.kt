@@ -16,7 +16,11 @@ import org.junit.Test
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.error.otl.FriendUseCaseError
 import org.sparcs.soap.app.domain.helpers.FriendCode
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
 import org.sparcs.soap.app.domain.models.otl.Friend
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
 import org.sparcs.soap.app.domain.repositories.otl.OTLFriendRepository
 import org.sparcs.soap.app.domain.repositories.otl.OTLFriendRepositoryProtocol
 import org.sparcs.soap.app.domain.models.otl.FriendList
@@ -84,6 +88,48 @@ class FriendDataTest {
         assertEquals(mapOf("isFavorite" to true), requests[3].jsonBody())
     }
 
+    @Test fun `a friend's shared semesters come newest first`() = runTest {
+        val requests = mutableListOf<Request>()
+        val terms = repositoryAnswering("""{"semesters":[{"year":2025,"semester":3},{"year":2026,"semester":1}]}""") { requests += it }
+            .fetchSharedTimetableTerms(7)
+        assertEquals("GET /api/v2/friends/7/timetables/shared/semesters", requests.single().line())
+        assertEquals(listOf(FriendTimetableTerm(2026, SemesterType.SPRING), FriendTimetableTerm(2025, SemesterType.AUTUMN)), terms)
+    }
+
+    @Test fun `a friend's shared timetable says where it comes from`() = runTest {
+        val requests = mutableListOf<Request>()
+        val term = FriendTimetableTerm(2026, SemesterType.AUTUMN)
+        val shared = repositoryAnswering(
+            """{"timetableType":"timetable","timetableId":9,"name":"Plan B","year":2026,"semester":3,"lectures":[],
+            |"customBlocks":[{"id":3,"block_name":"Gym","place":"","day":0,"begin":540,"end":600}]}""".trimMargin()
+        ) { requests += it }.fetchSharedTimetable(7, term)
+        assertEquals("GET /api/v2/friends/7/timetables/shared?year=2026&semester=3", requests.single().line())
+        assertEquals(FriendTimetable.Source.Shared("Plan B"), shared.source)
+        assertEquals(term, shared.term)
+        assertEquals("friend-7-2026-3", shared.timetable.id)
+        assertEquals(1, shared.timetable.activities.size)
+
+        val enrolled = repositoryAnswering("""{"timetableType":"scholar","timetableId":null,"name":"","lectures":[],"customBlocks":[]}""")
+            .fetchSharedTimetable(7, term)
+        assertEquals(FriendTimetable.Source.Enrolment, enrolled.source)
+    }
+
+    @Test fun `friends in a lecture are read from its overlaps`() = runTest {
+        val requests = mutableListOf<Request>()
+        val friends = repositoryAnswering(
+            """{"sameLecture":[{"id":1,"name":"Sujin","isFavorite":true,"timetable":{"id":null,"year":2026,"semester":3}}],
+            |"sameCourseOtherSemester":[{"id":2,"name":"Minho","isFavorite":false,"timetable":{"id":5,"year":2025,"semester":1}}]}""".trimMargin()
+        ) { requests += it }.fetchLectureFriends(11)
+        assertEquals("GET /api/v2/friends/lectures/11/overlaps", requests.single().line())
+        assertEquals("Sujin", friends.sameLecture.single().friend.name)
+        assertTrue(friends.sameLecture.single().friend.isFavorite)
+        assertEquals(FriendTimetableTerm(2025, SemesterType.SPRING), friends.sameCourse.single().term)
+    }
+
+    @Test fun `no overlaps is empty`() = runTest {
+        assertTrue(repositoryAnswering("{}").fetchLectureFriends(11).isEmpty)
+    }
+
     @Test fun `repository reads my code`() = runTest {
         assertEquals("ACD347", repository(200).fetchMyCode())
     }
@@ -134,6 +180,24 @@ class FriendDataTest {
         return gson.fromJson(buffer.readUtf8(), Map::class.java)
     }
 
+    private fun Request.line() = "$method ${url.encodedPath}${url.encodedQuery?.let { "?$it" }.orEmpty()}"
+
+    private fun repositoryAnswering(body: String, onRequest: (Request) -> Unit = {}): OTLFriendRepository {
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            onRequest(chain.request())
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("Test response")
+                .body(body.toResponseBody("application/json".toMediaType()))
+                .build()
+        }.build()
+        val retrofit = Retrofit.Builder().baseUrl("https://example.test/")
+            .client(client).addConverterFactory(GsonConverterFactory.create(gson)).build()
+        return OTLFriendRepository(NetworkModule.provideOTLFriendApi(retrofit), gson)
+    }
+
     private fun repository(status: Int, onRequest: (Request) -> Unit = {}): OTLFriendRepository {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             onRequest(chain.request())
@@ -162,5 +226,8 @@ class FriendDataTest {
         override suspend fun deleteFriend(id: Int) = throw error
         override suspend fun setFavorite(id: Int, isFavorite: Boolean) = throw error
         override suspend fun fetchMyCode(): String = throw error
+        override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> = throw error
+        override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable = throw error
+        override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends = throw error
     }
 }

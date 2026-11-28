@@ -5,6 +5,9 @@ import org.sparcs.soap.app.domain.error.CrashContext
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.error.otl.FriendUseCaseError
 import org.sparcs.soap.app.domain.models.otl.FriendList
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
 import org.sparcs.soap.app.domain.repositories.otl.OTLFriendRepositoryProtocol
 import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
 import javax.inject.Inject
@@ -15,6 +18,12 @@ interface FriendUseCaseProtocol {
     suspend fun deleteFriend(id: Int)
     suspend fun setFavorite(id: Int, isFavorite: Boolean)
     suspend fun fetchMyCode(): String
+    /** The semesters a friend shows a timetable for, newest first. */
+    suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm>
+    /** The timetable a friend shares for [term], or their enrolled lectures. */
+    suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable
+    /** Friends taking a lecture, and friends who took its course in another semester. */
+    suspend fun fetchLectureFriends(lectureID: Int): LectureFriends
 }
 
 class FriendUseCase @Inject constructor(
@@ -49,6 +58,21 @@ class FriendUseCase @Inject constructor(
     override suspend fun fetchMyCode(): String = execute("fetchMyCode") {
         friendRepository.fetchMyCode()
     }
+
+    override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> =
+        execute("fetchSharedTimetableTerms", "friendID" to friendID.toString()) {
+            friendRepository.fetchSharedTimetableTerms(friendID)
+        }
+
+    override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable =
+        execute("fetchSharedTimetable", "friendID" to friendID.toString(), "term" to term.id) {
+            friendRepository.fetchSharedTimetable(friendID, term)
+        }
+
+    override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends =
+        execute("fetchLectureFriends", "lectureID" to lectureID.toString()) {
+            friendRepository.fetchLectureFriends(lectureID)
+        }
 
     // MARK: - Private Helper
     private suspend fun <T> execute(

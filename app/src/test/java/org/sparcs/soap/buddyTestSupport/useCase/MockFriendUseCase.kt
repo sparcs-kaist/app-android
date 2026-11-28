@@ -2,6 +2,10 @@ package org.sparcs.soap.buddyTestSupport.useCase
 
 import org.sparcs.soap.app.domain.models.otl.Friend
 import org.sparcs.soap.app.domain.models.otl.FriendList
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
+import org.sparcs.soap.app.domain.models.otl.Timetable
 import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
 import org.sparcs.soap.app.shared.mocks.otl.mockList
 
@@ -13,6 +17,9 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     var deleteFriendResult: Result<Unit> = Result.success(Unit)
     var setFavoriteResult: Result<Unit> = Result.success(Unit)
     var fetchMyCodeResult: Result<String> = Result.success("ACD347")
+    var fetchSharedTimetableTermsResult: Result<List<FriendTimetableTerm>> = Result.success(emptyList())
+    var fetchSharedTimetableResult: Result<FriendTimetable>? = null
+    var fetchLectureFriendsResult: Result<LectureFriends> = Result.success(LectureFriends(emptyList(), emptyList()))
 
     var fetchFriendsCallCount = 0
     var fetchMyCodeCallCount = 0
@@ -44,4 +51,14 @@ class MockFriendUseCase : FriendUseCaseProtocol {
         fetchMyCodeCallCount += 1
         return fetchMyCodeResult.getOrThrow()
     }
+
+    override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> =
+        fetchSharedTimetableTermsResult.getOrThrow()
+
+    override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable =
+        fetchSharedTimetableResult?.getOrThrow()
+            ?: FriendTimetable(term, FriendTimetable.Source.Enrolment, Timetable("friend-$friendID-${term.id}", emptyList()))
+
+    override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends =
+        fetchLectureFriendsResult.getOrThrow()
 }

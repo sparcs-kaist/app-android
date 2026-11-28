@@ -1,14 +1,19 @@
 package org.sparcs.soap.app.domain.repositories.otl
 
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.models.otl.ActivityConflictException
 import org.sparcs.soap.app.domain.models.otl.ActivityDraft
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.models.otl.Semester
 import org.sparcs.soap.app.domain.models.otl.Timetable
 import org.sparcs.soap.app.domain.models.otl.TimetableCreation
 import org.sparcs.soap.app.domain.models.otl.TimetableItemChange
+import org.sparcs.soap.app.domain.models.otl.TimetableSharing
 import org.sparcs.soap.app.domain.models.otl.TimetableSummary
 import org.sparcs.soap.app.networking.requestDTO.otl.TimetableItemsRequestDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.TimetableDTO
@@ -45,6 +50,17 @@ interface OTLTimetableRepositoryProtocol {
         updateItems(timetableID, listOf(TimetableItemChange.RemoveLecture(lectureID)))
     suspend fun getSemesters(): List<Semester>
     suspend fun getCurrentSemester(): Semester
+
+    /** Which of a semester's timetables friends see. */
+    suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing
+    /** What friends see for a semester. */
+    suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable
+    /** The semesters the user shares a timetable or enrolled lectures in, newest first. */
+    suspend fun getSharedSemesters(): List<FriendTimetableTerm>
+    /** The semesters the user has timetables in. */
+    suspend fun getTimetableSemesters(): List<FriendTimetableTerm>
+    /** Shares [timetableID] with every friend, or the enrolled lectures when it's `null`. */
+    suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit
 }
 
 class OTLTimetableRepository @Inject constructor(
@@ -105,4 +121,33 @@ class OTLTimetableRepository @Inject constructor(
     override suspend fun getCurrentSemester(): Semester = safeApiCall(gson) {
         api.fetchCurrentSemester()
     }.toModel()
+
+    override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = safeApiCall(gson) {
+        api.fetchSharing(year, semester.intValue)
+    }.toModel()
+
+    override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = safeApiCall(gson) {
+        api.fetchSharedTimetable(year, semester.intValue)
+    }.toTimetable(id = "shared-$year-${semester.intValue}")
+
+    override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = safeApiCall(gson) {
+        api.fetchSharedSemesters()
+    }.toModel()
+
+    override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = safeApiCall(gson) {
+        api.fetchTablesBySemester()
+    }.toModel()
+
+    override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?) {
+        // `null` is how the server is told to share the enrolled lectures, so it must be sent.
+        val body = nullKeepingGson.toJson(SetSharedTimetableRequest(year, semester.intValue, timetableID))
+            .toRequestBody("application/json".toMediaType())
+        safeApiCall(gson) { api.setSharedTimetable(body) }.close()
+    }
+
+    private data class SetSharedTimetableRequest(val year: Int, val semester: Int, val timetableId: Int?)
+
+    private companion object {
+        val nullKeepingGson: Gson = GsonBuilder().serializeNulls().create()
+    }
 }

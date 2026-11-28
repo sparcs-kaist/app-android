@@ -2,6 +2,9 @@ package org.sparcs.soap.app.domain.repositories.otl
 
 import com.google.gson.Gson
 import org.sparcs.soap.app.domain.models.otl.FriendList
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
 import org.sparcs.soap.app.networking.requestDTO.otl.AddFriendRequestDTO
 import org.sparcs.soap.app.networking.requestDTO.otl.SetFriendFavoriteRequestDTO
 import org.sparcs.soap.app.networking.responseDTO.safeApiCall
@@ -14,6 +17,10 @@ interface OTLFriendRepositoryProtocol {
     suspend fun deleteFriend(id: Int)
     suspend fun setFavorite(id: Int, isFavorite: Boolean)
     suspend fun fetchMyCode(): String
+    /** The semesters a friend shows a timetable for, newest first. */
+    suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm>
+    suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable
+    suspend fun fetchLectureFriends(lectureID: Int): LectureFriends
 }
 
 class OTLFriendRepository @Inject constructor(
@@ -40,4 +47,16 @@ class OTLFriendRepository @Inject constructor(
     override suspend fun fetchMyCode(): String = safeApiCall(gson) {
         api.fetchMyCode()
     }.code
+
+    override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> = safeApiCall(gson) {
+        api.fetchSharedSemesters(friendID)
+    }.toModel()
+
+    override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable = safeApiCall(gson) {
+        api.fetchSharedTimetable(friendID, term.year, term.semester.intValue)
+    }.toModel(friendID, term)
+
+    override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends = safeApiCall(gson) {
+        api.fetchLectureFriends(lectureID)
+    }.toModel()
 }

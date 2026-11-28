@@ -4,12 +4,16 @@ import org.sparcs.soap.app.networking.requestDTO.otl.AddFriendRequestDTO
 import org.sparcs.soap.app.networking.requestDTO.otl.SetFriendFavoriteRequestDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.FriendCodeResponseDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.FriendListResponseDTO
+import org.sparcs.soap.app.networking.responseDTO.otl.LectureFriendsDTO
+import org.sparcs.soap.app.networking.responseDTO.otl.SharedSemestersDTO
+import org.sparcs.soap.app.networking.responseDTO.otl.SharedTimetableDTO
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface OTLFriendApi {
     @GET("api/v2/friends")
@@ -29,4 +33,20 @@ interface OTLFriendApi {
 
     @GET("api/v2/friends/code")
     suspend fun fetchMyCode(): FriendCodeResponseDTO
+
+    /** The semesters a friend shares a timetable, or their enrolled lectures, in. */
+    @GET("api/v2/friends/{friendId}/timetables/shared/semesters")
+    suspend fun fetchSharedSemesters(@Path("friendId") friendID: Int): SharedSemestersDTO
+
+    /** The timetable a friend shares for a semester, or their enrolled lectures. */
+    @GET("api/v2/friends/{friendId}/timetables/shared")
+    suspend fun fetchSharedTimetable(
+        @Path("friendId") friendID: Int,
+        @Query("year") year: Int,
+        @Query("semester") semester: Int,
+    ): SharedTimetableDTO
+
+    /** Friends taking a lecture, and friends who took its course in another semester. */
+    @GET("api/v2/friends/lectures/{lectureId}/overlaps")
+    suspend fun fetchLectureFriends(@Path("lectureId") lectureID: Int): LectureFriendsDTO
 }

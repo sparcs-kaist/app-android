@@ -1,5 +1,7 @@
 package org.sparcs.soap.timetableTests
 
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.TimetableSharing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -107,5 +109,10 @@ class BackgroundTimetableTest {
         override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? = error("Unexpected call")
         override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable? = error("Unexpected call")
         override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("Unexpected call")
+        override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = error("unused")
+        override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = error("unused")
+        override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit = error("unused")
     }
 }

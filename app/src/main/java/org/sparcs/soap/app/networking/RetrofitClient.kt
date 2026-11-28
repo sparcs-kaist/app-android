@@ -133,6 +133,8 @@ import org.sparcs.soap.app.domain.usecases.otl.ReviewUseCaseProtocol
 import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCase
 import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCaseBackground
 import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCaseBackgroundProtocol
+import org.sparcs.soap.app.domain.usecases.otl.TimetableSharingUseCase
+import org.sparcs.soap.app.domain.usecases.otl.TimetableSharingUseCaseProtocol
 import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCaseProtocol
 import org.sparcs.soap.app.domain.usecases.reviewDigest.ReviewDigestUseCase
 import org.sparcs.soap.app.domain.usecases.reviewDigest.ReviewDigestUseCaseProtocol
@@ -723,6 +725,10 @@ abstract class UseCaseModule {
     @Binds
     @Singleton
     abstract fun bindTimetableUseCase(impl: TimetableUseCase): TimetableUseCaseProtocol
+
+    @Binds
+    @Singleton
+    abstract fun bindTimetableSharingUseCase(impl: TimetableSharingUseCase): TimetableSharingUseCaseProtocol
 
     @Binds
     @Singleton

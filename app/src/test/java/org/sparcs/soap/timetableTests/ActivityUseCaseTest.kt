@@ -132,5 +132,10 @@ class ActivityUseCaseTest {
         override suspend fun getSemesters() = emptyList<Semester>()
         override suspend fun getCurrentSemester(): Semester = error("unused")
         override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("unused")
+        override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = error("unused")
+        override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = error("unused")
+        override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit = error("unused")
     }
 }
