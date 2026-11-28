@@ -1,5 +1,27 @@
 package org.sparcs.soap.app.features.friends
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.ListItemShapes
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import org.sparcs.soap.app.features.settings.components.SettingsSectionHeader
+import org.sparcs.soap.app.features.settings.components.SettingsSegmentRow
+import org.sparcs.soap.app.features.settings.components.settingsSegmentedColors
+import org.sparcs.soap.app.shared.extensions.PullToRefreshHapticHandler
+import org.sparcs.soap.app.shared.views.contentViews.ExpressiveMenu
+import org.sparcs.soap.app.shared.views.contentViews.MenuGroup
+import org.sparcs.soap.app.shared.views.contentViews.menuItemShape
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -80,7 +102,7 @@ import org.sparcs.soap.app.theme.ui.Theme
 import org.sparcs.soap.app.theme.ui.isDark
 import org.sparcs.soap.buddyPreviewSupport.friends.PreviewFriendsListViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FriendsListView(
     viewModel: FriendsListViewModelProtocol = hiltViewModel<FriendsListViewModel>(),
@@ -91,6 +113,8 @@ fun FriendsListView(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     var friendToDelete by remember { mutableStateOf<Friend?>(null) }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val pullState = rememberPullToRefreshState()
+    PullToRefreshHapticHandler(pullState, isRefreshing)
 
     LaunchedEffect(Unit) {
         viewModel.load()
@@ -99,10 +123,10 @@ fun FriendsListView(
 
     Scaffold(
         topBar = {
-            MediumTopAppBar(
+            MediumFlexibleTopAppBar(
                 title = { Text(stringResource(R.string.friends_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.popBackStack() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back)
@@ -110,7 +134,10 @@ fun FriendsListView(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { navController.navigate(Channel.TimetableSharing.name) }) {
+                    IconButton(
+                        onClick = { navController.navigate(Channel.TimetableSharing.name) },
+                        shapes = IconButtonDefaults.shapes()
+                    ) {
                         Icon(
                             Icons.Rounded.Visibility,
                             contentDescription = stringResource(R.string.timetable_sharing_title)
@@ -142,7 +169,7 @@ fun FriendsListView(
                 .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
-                FriendsListViewModel.ViewState.Loading -> CircularProgressIndicator(
+                FriendsListViewModel.ViewState.Loading -> LoadingIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
 
@@ -158,7 +185,7 @@ fun FriendsListView(
                     message = current.error.localizedMessage
                         ?: stringResource(R.string.error_unknown_try_again),
                     action = {
-                        Button(onClick = viewModel::load) {
+                        Button(onClick = viewModel::load, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.friends_try_again))
                         }
                     }
@@ -167,22 +194,39 @@ fun FriendsListView(
                 is FriendsListViewModel.ViewState.Loaded -> PullToRefreshBox(
                     isRefreshing = isRefreshing,
                     onRefresh = viewModel::refresh,
+                    state = pullState,
+                    indicator = {
+                        PullToRefreshDefaults.LoadingIndicator(
+                            state = pullState,
+                            isRefreshing = isRefreshing,
+                            modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    },
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    // Favourites first, as their own group, as on iOS.
+                    val (favorites, others) = current.friends.partition { it.isFavorite }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         // Room for the FAB so the last row can scroll clear of it.
                         contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 88.dp)
                     ) {
-                        items(current.friends, key = { it.id }) { friend ->
-                            FriendRow(
-                                friend = friend,
-                                onClick = { navController.navigateToFriendTimetable(friend) },
-                                onToggleFavorite = { viewModel.toggleFavorite(friend) },
-                                onDelete = { friendToDelete = friend },
-                                modifier = Modifier.animateItem()
-                            )
-                        }
+                        friendGroup(
+                            key = "favorites",
+                            title = R.string.friends_section_favorites,
+                            friends = favorites,
+                            navController = navController,
+                            viewModel = viewModel,
+                            onDelete = { friendToDelete = it },
+                        )
+                        friendGroup(
+                            key = "others",
+                            title = R.string.friends_title,
+                            friends = others,
+                            navController = navController,
+                            viewModel = viewModel,
+                            onDelete = { friendToDelete = it },
+                        )
                     }
                 }
             }
@@ -195,15 +239,18 @@ fun FriendsListView(
             title = { Text(stringResource(R.string.friends_delete_title)) },
             text = { Text(stringResource(R.string.friends_delete_message, friend.name)) },
             confirmButton = {
-                TextButton(onClick = {
-                    friendToDelete = null
-                    viewModel.delete(friend)
-                }) {
+                TextButton(
+                    onClick = {
+                        friendToDelete = null
+                        viewModel.delete(friend)
+                    },
+                    shapes = ButtonDefaults.shapes()
+                ) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { friendToDelete = null }) {
+                TextButton(onClick = { friendToDelete = null }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.cancel))
                 }
             }
@@ -217,21 +264,49 @@ fun FriendsListView(
     )
 }
 
+/** A titled group of friends as one segmented card; nothing at all when [friends] is empty. */
+private fun LazyListScope.friendGroup(
+    key: String,
+    @StringRes title: Int,
+    friends: List<Friend>,
+    navController: NavController,
+    viewModel: FriendsListViewModelProtocol,
+    onDelete: (Friend) -> Unit,
+) {
+    if (friends.isEmpty()) return
+    item(key = "$key-header") {
+        SettingsSectionHeader(text = stringResource(title), modifier = Modifier.animateItem())
+    }
+    itemsIndexed(friends, key = { _, friend -> friend.id }) { index, friend ->
+        SettingsSegmentRow(index = index, count = friends.size, modifier = Modifier.animateItem()) {
+            FriendRow(
+                friend = friend,
+                shapes = ListItemDefaults.segmentedShapes(index, friends.size),
+                onClick = { navController.navigateToFriendTimetable(friend) },
+                onToggleFavorite = { viewModel.toggleFavorite(friend) },
+                onDelete = { onDelete(friend) },
+            )
+        }
+    }
+}
+
 /**
  * Swipe right to (un)favourite, swipe left to delete; the same actions live in
  * the overflow menu and on long press for anyone who doesn't discover swipes.
+ * [shapes] are the row's corners in its segmented group, kept while it's swiped.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FriendRow(
     friend: Friend,
+    shapes: ListItemShapes,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     var isMenuExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             when (value) {
@@ -253,57 +328,49 @@ private fun FriendRow(
 
     SwipeToDismissBox(
         state = dismissState,
-        modifier = modifier,
+        modifier = Modifier.clip(shapes.shape),
         backgroundContent = {
             SwipeBackground(direction = dismissState.dismissDirection, isFavorite = friend.isFavorite)
         }
     ) {
-        ListItem(
-            headlineContent = {
-                Text(friend.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        SegmentedListItem(
+            onClick = onClick,
+            onLongClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                isMenuExpanded = true
             },
+            shapes = shapes,
+            colors = settingsSegmentedColors(),
+            leadingContent = { FriendAvatar(friend) },
             supportingContent = if (friend.hasScheduleNow) {
                 { Text(stringResource(R.string.friends_in_class_now)) }
             } else {
                 null
             },
-            leadingContent = { FriendAvatar(friend) },
             trailingContent = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (friend.isFavorite) {
+                Box {
+                    IconButton(onClick = { isMenuExpanded = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
-                            Icons.Rounded.Star,
-                            contentDescription = stringResource(R.string.friends_favorite_badge),
-                            tint = FavoriteColor,
-                            modifier = Modifier.size(20.dp)
+                            Icons.Rounded.MoreVert,
+                            contentDescription = stringResource(R.string.friends_more_options)
                         )
                     }
-                    Box {
-                        IconButton(onClick = { isMenuExpanded = true }) {
-                            Icon(
-                                Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(R.string.friends_more_options)
-                            )
-                        }
-                        FriendMenu(
-                            expanded = isMenuExpanded,
-                            isFavorite = friend.isFavorite,
-                            onDismiss = { isMenuExpanded = false },
-                            onToggleFavorite = onToggleFavorite,
-                            onDelete = onDelete
-                        )
-                    }
+                    FriendMenu(
+                        expanded = isMenuExpanded,
+                        isFavorite = friend.isFavorite,
+                        onDismiss = { isMenuExpanded = false },
+                        onToggleFavorite = onToggleFavorite,
+                        onDelete = onDelete
+                    )
                 }
             },
-            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-            modifier = Modifier.combinedClickable(
-                onClick = onClick,
-                onLongClick = { isMenuExpanded = true }
-            )
-        )
+        ) {
+            Text(friend.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
+/** Favouriting in one group, deleting apart in its own, as the app's other menus split destructive actions. */
 @Composable
 private fun FriendMenu(
     expanded: Boolean,
@@ -312,27 +379,33 @@ private fun FriendMenu(
     onToggleFavorite: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = {
-                Text(stringResource(if (isFavorite) R.string.friends_unfavorite else R.string.friends_favorite))
-            },
-            leadingIcon = {
-                Icon(if (isFavorite) Icons.Rounded.StarOutline else Icons.Rounded.Star, contentDescription = null)
-            },
-            onClick = {
-                onDismiss()
-                onToggleFavorite()
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.delete)) },
-            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-            onClick = {
-                onDismiss()
-                onDelete()
-            }
-        )
+    ExpressiveMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        MenuGroup(index = 0, count = 2) {
+            DropdownMenuItem(
+                text = {
+                    Text(stringResource(if (isFavorite) R.string.friends_unfavorite else R.string.friends_favorite))
+                },
+                leadingIcon = {
+                    Icon(if (isFavorite) Icons.Rounded.StarOutline else Icons.Rounded.Star, contentDescription = null)
+                },
+                onClick = {
+                    onDismiss()
+                    onToggleFavorite()
+                },
+                shape = menuItemShape(0, 1),
+            )
+        }
+        MenuGroup(index = 1, count = 2) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                onClick = {
+                    onDismiss()
+                    onDelete()
+                },
+                shape = menuItemShape(0, 1),
+            )
+        }
     }
 }
 
@@ -384,7 +457,7 @@ private fun FriendAvatar(friend: Friend) {
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .size(12.dp)
-                    .border(2.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                    .border(2.dp, MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                     .padding(2.dp)
                     .background(inClassColor(), CircleShape)
             )

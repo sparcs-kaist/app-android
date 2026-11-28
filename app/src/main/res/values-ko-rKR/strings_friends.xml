@@ -2,6 +2,7 @@
 <resources>
     <!-- Friends list -->
     <string name="friends_title">친구</string>
+    <string name="friends_section_favorites">즐겨찾기</string>
     <string name="friends_add_friend">친구 추가</string>
     <string name="friends_empty_title">아직 친구가 없어요</string>
     <string name="friends_empty_message">친구 코드로 친구를 추가하면 여기에 표시돼요.</string>

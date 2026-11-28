@@ -1,5 +1,18 @@
 package org.sparcs.soap.app.features.friends
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.LaunchedEffect
+import org.sparcs.soap.app.shared.extensions.PullToRefreshHapticHandler
+import org.sparcs.soap.app.shared.views.contentViews.ExpressiveMenu
+import org.sparcs.soap.app.shared.views.contentViews.MenuGroup
+import org.sparcs.soap.app.shared.views.contentViews.selectableMenuItemColors
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -78,7 +91,7 @@ import org.sparcs.soap.buddyPreviewSupport.friends.PreviewFriendTimetableViewMod
  * A friend's timetable for one semester at a time: the one they share, or their enrolled
  * lectures when they share none. Nothing here changes; tapping a lecture shows its details.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FriendTimetableView(
     viewModel: FriendTimetableViewModelProtocol,
@@ -89,13 +102,19 @@ fun FriendTimetableView(
     val selectedTerm by viewModel.selectedTerm.collectAsState()
     val isLoadingTimetable by viewModel.isLoadingTimetable.collectAsState()
     val sharedLectureIDs by viewModel.sharedLectureIDs.collectAsState()
+    val pullState = rememberPullToRefreshState()
+    // A pull's reload, as opposed to a semester switch, which the semester menu shows.
+    var isPullRefreshing by remember { mutableStateOf(false) }
+    // Done once the table has reloaded, or once the reload has failed before reaching it.
+    LaunchedEffect(isLoadingTimetable, state) { if (!isLoadingTimetable) isPullRefreshing = false }
+    PullToRefreshHapticHandler(pullState, isPullRefreshing)
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(viewModel.friendName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.popBackStack() }, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
@@ -120,7 +139,7 @@ fun FriendTimetableView(
                 .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
-                FriendTimetableViewModel.ViewState.Loading -> CircularProgressIndicator(
+                FriendTimetableViewModel.ViewState.Loading -> LoadingIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
 
@@ -135,14 +154,26 @@ fun FriendTimetableView(
                     title = stringResource(R.string.friend_timetable_error_title),
                     message = current.error.localizedMessage ?: stringResource(R.string.error_unknown_try_again),
                     action = {
-                        Button(onClick = viewModel::load) { Text(stringResource(R.string.friends_try_again)) }
+                        Button(onClick = viewModel::load, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.friends_try_again))
+                        }
                     }
                 )
 
                 is FriendTimetableViewModel.ViewState.Loaded -> PullToRefreshBox(
-                    // The semester menu shows a switch in progress; this shows only a pull.
-                    isRefreshing = false,
-                    onRefresh = viewModel::load,
+                    isRefreshing = isPullRefreshing,
+                    onRefresh = {
+                        isPullRefreshing = true
+                        viewModel.load()
+                    },
+                    state = pullState,
+                    indicator = {
+                        PullToRefreshDefaults.LoadingIndicator(
+                            state = pullState,
+                            isRefreshing = isPullRefreshing,
+                            modifier = Modifier.align(Alignment.TopCenter)
+                        )
+                    },
                     modifier = Modifier.fillMaxSize()
                 ) {
                     // Crossfade from one semester's table to the next.
@@ -252,6 +283,7 @@ private fun SharedCount(count: Int) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SemesterMenu(
     terms: List<FriendTimetableTerm>,
@@ -261,28 +293,31 @@ private fun SemesterMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { expanded = true }) {
+        TextButton(onClick = { expanded = true }, shapes = ButtonDefaults.shapes()) {
             if (isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                LoadingIndicator(modifier = Modifier.size(24.dp))
             } else {
                 Text(selected?.let { termLabel(it) } ?: stringResource(R.string.semester))
             }
             Icon(Icons.Rounded.ArrowDropDown, contentDescription = stringResource(R.string.friend_timetable_choose_semester))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            terms.forEach { term ->
-                DropdownMenuItem(
-                    text = { Text(termLabel(term)) },
-                    // Every row keeps the check's room, so the semesters line up.
-                    leadingIcon = {
-                        if (term == selected) Icon(Icons.Rounded.Check, contentDescription = null)
-                        else Spacer(Modifier.size(24.dp))
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(term)
-                    },
-                )
+        ExpressiveMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            MenuGroup(index = 0, count = 1, maxHeight = 400.dp) {
+                terms.forEachIndexed { index, term ->
+                    SelectableDropdownMenuItem(
+                        selected = term == selected,
+                        onClick = {
+                            expanded = false
+                            onSelect(term)
+                        },
+                        text = { Text(termLabel(term)) },
+                        shapes = MenuDefaults.itemShape(index, terms.size),
+                        colors = selectableMenuItemColors(),
+                        selectedLeadingIcon = {
+                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(MenuDefaults.LeadingIconSize))
+                        },
+                    )
+                }
             }
         }
     }

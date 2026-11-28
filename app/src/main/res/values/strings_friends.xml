@@ -2,6 +2,7 @@
 <resources>
     <!-- Friends list -->
     <string name="friends_title">Friends</string>
+    <string name="friends_section_favorites">Favorites</string>
     <string name="friends_add_friend">Add friend</string>
     <string name="friends_empty_title">No friends yet</string>
     <string name="friends_empty_message">Add a friend with their code to see them here.</string>
