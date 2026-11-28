@@ -167,11 +167,7 @@ fun FriendsListView(
                         items(current.friends, key = { it.id }) { friend ->
                             FriendRow(
                                 friend = friend,
-                                onClick = {
-                                    navController.navigate(
-                                        "${Channel.FriendTimetable.name}/${friend.id}?name=${android.net.Uri.encode(friend.name)}"
-                                    )
-                                },
+                                onClick = { navController.navigateToFriendTimetable(friend) },
                                 onToggleFavorite = { viewModel.toggleFavorite(friend) },
                                 onDelete = { friendToDelete = friend },
                                 modifier = Modifier.animateItem()

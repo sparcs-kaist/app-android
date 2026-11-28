@@ -42,6 +42,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import org.sparcs.soap.R
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
+import org.sparcs.soap.app.features.friends.navigateToFriendTimetable
+import org.sparcs.soap.app.features.lectureDetail.components.LectureFriendsSection
 import org.sparcs.soap.app.domain.models.otl.Lecture
 import org.sparcs.soap.app.features.lectureDetail.components.LectureDetailNavigationBar
 import org.sparcs.soap.app.features.lectureDetail.components.LectureInformation
@@ -242,7 +245,7 @@ private fun LectureLandscapeLayout(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             header()
-            LectureSummaryAndInfoSection(lecture, navController, conflicts, isContained)
+            LectureSummaryAndInfoSection(lecture, navController, conflicts, isContained, viewModel.friends.collectAsState().value)
         }
 
         Column(
@@ -284,7 +287,7 @@ private fun LecturePortraitLayout(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         header()
-        LectureSummaryAndInfoSection(lecture, navController, conflicts, isContained)
+        LectureSummaryAndInfoSection(lecture, navController, conflicts, isContained, viewModel.friends.collectAsState().value)
         Spacer(modifier = Modifier.height(32.dp))
         LectureReviewSection(state, lecture, viewModel, navController, canWriteReview)
         Spacer(modifier = Modifier.height(40.dp))
@@ -292,13 +295,27 @@ private fun LecturePortraitLayout(
 }
 
 @Composable
-private fun LectureSummaryAndInfoSection(lecture: Lecture, navController: NavController, conflicts: List<String>, isContained: Boolean) {
+private fun LectureSummaryAndInfoSection(
+    lecture: Lecture,
+    navController: NavController,
+    conflicts: List<String>,
+    isContained: Boolean,
+    friends: LectureFriends?,
+) {
     LectureSummary(lecture)
     Spacer(modifier = Modifier.height(24.dp))
     if (isContained || conflicts.isNotEmpty()) {
         LectureStatusPill(isContained, conflicts, Modifier.padding(bottom = 8.dp))
     }
     LectureInformation(lecture, navController)
+    // Hidden when no friend matches, or when they couldn't be loaded.
+    if (friends != null && !friends.isEmpty) {
+        Spacer(modifier = Modifier.height(24.dp))
+        LectureFriendsSection(
+            friends = friends,
+            onFriendSelected = { navController.navigateToFriendTimetable(it.friend, it.term) },
+        )
+    }
 }
 
 /** Says the lecture is in the selected timetable, or which lectures it would clash with. */

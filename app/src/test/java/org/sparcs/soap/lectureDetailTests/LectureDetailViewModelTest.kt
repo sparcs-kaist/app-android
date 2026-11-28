@@ -6,6 +6,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -13,7 +14,12 @@ import org.junit.Test
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.helpers.NetworkErrorMapper
 import org.sparcs.soap.app.domain.models.otl.Course
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.models.otl.Friend
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.models.otl.Lecture
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
+import org.sparcs.soap.buddyTestSupport.useCase.MockFriendUseCase
 import org.sparcs.soap.app.domain.models.otl.LectureReview
 import org.sparcs.soap.app.domain.models.otl.LectureReviewPage
 import org.sparcs.soap.app.domain.models.otl.Semester
@@ -45,6 +51,7 @@ class LectureDetailViewModelTest {
     private lateinit var mockReviewUseCase: MockReviewUseCase
     private lateinit var mockTimetableUseCase: MockTimetableUseCase
     private lateinit var mockUserUseCase: MockUserUseCase
+    private lateinit var mockFriendUseCase: MockFriendUseCase
     private lateinit var viewModel: LectureDetailViewModel
 
     @Before
@@ -53,6 +60,7 @@ class LectureDetailViewModelTest {
         mockReviewUseCase = MockReviewUseCase()
         mockTimetableUseCase = MockTimetableUseCase()
         mockUserUseCase = MockUserUseCase()
+        mockFriendUseCase = MockFriendUseCase()
     }
 
     private fun createViewModel(
@@ -66,6 +74,7 @@ class LectureDetailViewModelTest {
             reviewUseCase = mockReviewUseCase,
             timetableUseCase = timetables,
             userUseCase = users,
+            friendUseCase = mockFriendUseCase,
             crashlyticsService = MockCrashlyticsService(),
             analyticsService = MockAnalyticsService(),
             textProcessingDelegate = TextProcessingDelegate(
@@ -83,6 +92,36 @@ class LectureDetailViewModelTest {
             ),
             savedStateHandle = savedStateHandle,
         )
+    }
+
+    @Test
+    fun `init loads the friends sharing the lecture`() = runTest {
+        val lecture = Lecture.mock()
+        val friends = LectureFriends(
+            sameLecture = listOf(
+                LectureFriends.Entry(Friend(1, "Sujin", isFavorite = true, hasScheduleNow = false), FriendTimetableTerm(2026, SemesterType.AUTUMN))
+            ),
+            sameCourse = emptyList(),
+        )
+        mockFriendUseCase.fetchLectureFriendsResult = Result.success(friends)
+
+        createViewModel(lecture)
+
+        assertEquals(friends, viewModel.friends.value)
+        assertEquals(listOf(lecture.id), mockFriendUseCase.fetchedLectureFriendIDs)
+    }
+
+    @Test
+    fun `friends that can't be loaded leave the section out and reviews still load`() = runTest {
+        mockFriendUseCase.fetchLectureFriendsResult = Result.failure(NetworkError.NoConnection())
+        mockReviewUseCase.fetchReviewsResult =
+            Result.success(LectureReviewPage.mock().copy(reviews = LectureReview.mockList()))
+        mockReviewUseCase.writtenReviewsResult = Result.success(emptyList())
+
+        createViewModel()
+
+        assertNull(viewModel.friends.value)
+        assertEquals(LectureDetailViewModel.ViewState.Loaded, viewModel.state.value)
     }
 
     @Test

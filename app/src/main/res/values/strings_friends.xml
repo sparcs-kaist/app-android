@@ -21,6 +21,9 @@
     <string name="friend_timetable_shared">Shared timetable</string>
     <string name="friend_timetable_enrolled">Enrolled lectures</string>
     <string name="friend_timetable_choose_semester">Choose semester</string>
+    <string name="lecture_friends_same_lecture">Taking this class</string>
+    <string name="lecture_friends_same_course">Took this course</string>
+    <string name="lecture_friends_open_timetable">Show timetable</string>
 
     <!-- Add friends -->
     <string name="add_friends_title">Add friends</string>

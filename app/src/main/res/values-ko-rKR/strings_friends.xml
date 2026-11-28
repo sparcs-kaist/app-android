@@ -21,6 +21,9 @@
     <string name="friend_timetable_shared">공유된 시간표</string>
     <string name="friend_timetable_enrolled">수강 중인 과목</string>
     <string name="friend_timetable_choose_semester">학기 선택</string>
+    <string name="lecture_friends_same_lecture">이 수업을 같이 듣는 친구</string>
+    <string name="lecture_friends_same_course">이 과목을 수강한 친구</string>
+    <string name="lecture_friends_open_timetable">시간표 보기</string>
 
     <!-- Add friends -->
     <string name="add_friends_title">친구 추가</string>

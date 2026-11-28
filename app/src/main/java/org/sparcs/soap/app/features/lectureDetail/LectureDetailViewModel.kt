@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.helpers.AlertState
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
+import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
 import org.sparcs.soap.app.domain.models.otl.Course
 import org.sparcs.soap.app.domain.models.otl.Lecture
 import org.sparcs.soap.app.domain.models.otl.LectureHistory
@@ -44,6 +46,9 @@ interface LectureDetailViewModelProtocol : TextProcessingProtocol {
     val reviews: StateFlow<List<LectureReview>>
 
     val writtenReview: StateFlow<LectureReview?>
+
+    /** Friends sharing this lecture or its course; `null` until loaded, or when it couldn't be. */
+    val friends: StateFlow<LectureFriends?>
     val canWriteReview: StateFlow<Boolean>
 
     val alertState: AlertState?
@@ -64,6 +69,7 @@ class LectureDetailViewModel @Inject constructor(
     private val reviewUseCase: ReviewUseCaseProtocol,
     private val timetableUseCase: TimetableUseCaseProtocol,
     private val userUseCase: UserUseCaseProtocol,
+    private val friendUseCase: FriendUseCaseProtocol,
     private val crashlyticsService: CrashlyticsServiceProtocol,
     private val analyticsService: AnalyticsServiceProtocol,
     private val textProcessingDelegate: TextProcessingProtocol,
@@ -99,6 +105,9 @@ class LectureDetailViewModel @Inject constructor(
     override val writtenReview: StateFlow<LectureReview?> = _writtenReview.asStateFlow()
 
     private val _canWriteReview = MutableStateFlow(false)
+
+    private val _friends = MutableStateFlow<LectureFriends?>(null)
+    override val friends: StateFlow<LectureFriends?> = _friends.asStateFlow()
     override val canWriteReview: StateFlow<Boolean> = _canWriteReview.asStateFlow()
 
     override var alertState: AlertState? by mutableStateOf(null)
@@ -109,6 +118,20 @@ class LectureDetailViewModel @Inject constructor(
     init {
         fetchReviews(initialLecture)
         fetchCourse(initialLecture.courseID)
+        fetchFriends(initialLecture.id)
+    }
+
+    /** Not worth an error on screen: without it the detail simply has no Friends section. */
+    private fun fetchFriends(lectureID: Int) {
+        viewModelScope.launch {
+            try {
+                _friends.value = friendUseCase.fetchLectureFriends(lectureID)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                crashlyticsService.recordException(e)
+            }
+        }
     }
 
     override fun fetchCourse(courseID: Int) {
