@@ -51,6 +51,8 @@ class SignInViewModel @Inject constructor(
                 )
             } catch (e: Exception) {
                 val authError = e as? AuthUseCaseError
+                // The user closed the SSO page; leave them on the sign-in screen without an alert.
+                if (authError?.isUserCancellation == true) return@launch
                 alertState = e.toAlertState(
                     authError?.messageRes ?: R.string.unexpected_error
                 )

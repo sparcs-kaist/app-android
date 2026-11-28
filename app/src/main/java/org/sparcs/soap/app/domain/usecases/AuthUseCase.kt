@@ -24,11 +24,13 @@ import org.sparcs.soap.app.ChannelManager
 import org.sparcs.soap.app.cache.TimetableCache
 import org.sparcs.soap.app.domain.error.auth.AuthUseCaseError
 import org.sparcs.soap.app.domain.error.auth.AuthenticationServiceError
+import org.sparcs.soap.app.domain.error.auth.SignInStep
 import org.sparcs.soap.app.domain.helpers.TokenRefreshCoordinator
 import org.sparcs.soap.app.domain.helpers.TokenStorageProtocol
 import org.sparcs.soap.app.domain.repositories.ara.AraUserRepositoryProtocol
-import org.sparcs.soap.app.domain.repositories.feed.FeedUserRepositoryProtocol
+import org.sparcs.soap.app.domain.repositories.AuthRepositoryProtocol
 import org.sparcs.soap.app.domain.repositories.otl.OTLUserRepositoryProtocol
+import org.sparcs.soap.app.domain.repositories.taxi.TaxiUserRepositoryProtocol
 import org.sparcs.soap.app.domain.services.AuthenticationService
 import org.sparcs.soap.app.domain.services.AuthenticationServiceProtocol
 import org.sparcs.soap.app.networking.responseDTO.ara.AraSignInResponseDTO
@@ -60,10 +62,11 @@ interface AuthUseCaseProtocol {
 @Singleton
 class AuthUseCase @Inject constructor(
     private val authenticationService: AuthenticationServiceProtocol,
+    private val authRepository: AuthRepositoryProtocol,
     val tokenStorage: TokenStorageProtocol,
     private val araUserRepository: AraUserRepositoryProtocol,
-    private val feedUserRepository: FeedUserRepositoryProtocol,
     private val otlUserRepository: OTLUserRepositoryProtocol,
+    private val taxiUserRepository: TaxiUserRepositoryProtocol,
     private val fcmUseCase: FCMUseCaseProtocol,
     private val widgetSyncHelper: WidgetSyncHelper,
     private val timetableCache: TimetableCache,
@@ -76,6 +79,9 @@ class AuthUseCase @Inject constructor(
     private var sessionRevision = 0L
 
     private var scheduledRefreshJob: Job? = null
+
+    // Set while signing out so no new refresh rotates the token we are about to revoke.
+    @Volatile private var isSigningOut = false
 
     // Cooldown: skip refresh attempts for 10s after a failure
     private var lastRefreshFailure: Long = 0
@@ -166,13 +172,14 @@ class AuthUseCase @Inject constructor(
     }
 
     override suspend fun refreshAccessToken(force: Boolean) {
+        if (isSigningOut) throw AuthUseCaseError.NoAccessToken()
         refreshCoordinator.refresh {
             performTokenRefresh(force)
         }
     }
 
     private suspend fun performTokenRefresh(force: Boolean) {
-        val revision = synchronized(sessionLock) { sessionRevision }
+        val (revision, wasAuthenticated) = synchronized(sessionLock) { sessionRevision to _isAuthenticated.value }
         val now = System.currentTimeMillis()
         synchronized(sessionLock) {
             if (sessionRevision != revision) throw CancellationException("Authentication session changed")
@@ -187,7 +194,7 @@ class AuthUseCase @Inject constructor(
         }
 
         val currentRefreshToken = tokenStorage.readRefreshToken() ?: run {
-            clearSession(revision)
+            if (wasAuthenticated) clearSession(revision)
             throw AuthUseCaseError.NoAccessToken()
         }
 
@@ -238,18 +245,20 @@ class AuthUseCase @Inject constructor(
 
                 coroutineScope {
                     launch {
-                        val userInfo: AraSignInResponseDTO =
-                            araUserRepository.register(ssoInfo = tokenResponse.ssoInfo)
-                        try {
-                            araUserRepository.agreeTOS(userID = userInfo.userID)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            Timber.e("Failed to Sign in. agreeTOS failed: ${e.message}")
+                        signUp(SignInStep.ARA) {
+                            val userInfo: AraSignInResponseDTO =
+                                araUserRepository.register(ssoInfo = tokenResponse.ssoInfo)
+                            try {
+                                araUserRepository.agreeTOS(userID = userInfo.userID)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Timber.e("Failed to Sign in. agreeTOS failed: ${e.message}")
+                            }
                         }
                     }
-                    launch { feedUserRepository.register(ssoInfo = tokenResponse.ssoInfo) }
-                    launch { otlUserRepository.register(ssoInfo = tokenResponse.ssoInfo) }
+                    launch { signUp(SignInStep.OTL) { otlUserRepository.register(ssoInfo = tokenResponse.ssoInfo) } }
+                    launch { signUp(SignInStep.TAXI) { taxiUserRepository.bootstrap(ssoInfo = tokenResponse.ssoInfo) } }
                     launch { syncFcmTokenIfAuthenticated() }
                 }
 
@@ -264,7 +273,24 @@ class AuthUseCase @Inject constructor(
             clearSession(revision)
             cancelRefreshToken()
             if (e is CancellationException) throw e
-            throw AuthUseCaseError.SignInFailed(e)
+            // Sign-up failures carry the service they came from; anything else happened during SSO.
+            val step = (e as? SignUpFailure)?.step ?: SignInStep.SSO
+            val cause = (e as? SignUpFailure)?.cause ?: e
+            Timber.e(cause, "Sign in failed at $step")
+            throw AuthUseCaseError.SignInFailed(step, cause)
+        }
+    }
+
+    private class SignUpFailure(val step: SignInStep, cause: Throwable) : Exception(cause)
+
+    /** Runs one service's sign-up, tagging a failure with the service so the error can name it. */
+    private suspend fun signUp(step: SignInStep, block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw SignUpFailure(step, e)
         }
     }
 
@@ -287,15 +313,35 @@ class AuthUseCase @Inject constructor(
         return null
     }
 
-    override suspend fun signOut() = clearSession()
+    override suspend fun signOut() = withContext(NonCancellable) {
+        if (isSigningOut) return@withContext
+        isSigningOut = true
+        try {
+            // Let a refresh already in flight finish first, so logout revokes the rotated token
+            // instead of one the server has already replaced.
+            refreshCoordinator.awaitInFlight()
+            clearSession()
+        } finally {
+            isSigningOut = false
+        }
+    }
 
     private suspend fun clearSession(expectedRevision: Long? = null) {
         withContext(Dispatchers.IO + NonCancellable) {
-            synchronized(sessionLock) {
+            val currentRefreshToken = synchronized(sessionLock) {
                 if (expectedRevision != null && sessionRevision != expectedRevision) return@withContext
                 sessionRevision++
-                tokenStorage.clearTokens()
-                _isAuthenticated.value = false
+                tokenStorage.getRefreshToken().also {
+                    tokenStorage.clearTokens()
+                    _isAuthenticated.value = false
+                }
+            }
+            if (!currentRefreshToken.isNullOrEmpty()) {
+                try {
+                    authRepository.logout(currentRefreshToken)
+                } catch (e: Exception) {
+                    Timber.e(e, "Logout request failed")
+                }
             }
             scheduledRefreshJob?.cancel()
             widgetSyncHelper.clearAllWidgets()

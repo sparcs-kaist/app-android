@@ -10,6 +10,11 @@ import retrofit2.http.Path
 
 interface TaxiUserApi {
 
+    @POST("auth/buddy/bootstrap")
+    suspend fun bootstrap(
+        @Body request: Map<String, String> //ssoInfo: ~~
+    ): Response<Unit>
+
     @GET("logininfo")
     suspend fun fetchUserInfo(): Response<TaxiUserDTO>
 

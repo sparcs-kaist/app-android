@@ -8,6 +8,11 @@ import org.sparcs.soap.app.networking.retrofitAPI.taxi.TaxiUserApi
 import javax.inject.Inject
 
 interface TaxiUserRepositoryProtocol {
+    /**
+     * Creates the Taxi account, or updates its name and student details, from the `ssoInfo`
+     * returned at sign-in. Call it right after sign-in: the `ssoInfo` expires after five minutes.
+     */
+    suspend fun bootstrap(ssoInfo: String)
     suspend fun fetchUser(): TaxiUser
     suspend fun editBadge(showBadge: Boolean)
     suspend fun editNickname(nickname: String)
@@ -27,13 +32,21 @@ enum class TaxiUserErrorCode(val code: Int) {
     FETCH_FAVORITE_FAILED(2005),
     CREATE_FAVORITE_FAILED(2006),
     DELETE_FAVORITE_FAILED(2007),
-    EDIT_NICKNAME_FAILED(2008)
+    EDIT_NICKNAME_FAILED(2008),
+    BOOTSTRAP_FAILED(2009)
 }
 
 class TaxiUserRepository @Inject constructor(
     private val api: TaxiUserApi,
     private val gson: Gson = Gson(),
 ) : TaxiUserRepositoryProtocol {
+    override suspend fun bootstrap(ssoInfo: String) = safeApiCall(gson) {
+        val response = api.bootstrap(mapOf("ssoInfo" to ssoInfo))
+        if (!response.isSuccessful) {
+            throw Exception("Failed to bootstrap Taxi user (code=${TaxiUserErrorCode.BOOTSTRAP_FAILED.code})")
+        }
+    }
+
     override suspend fun fetchUser(): TaxiUser = safeApiCall(gson) {
         val response = api.fetchUserInfo()
         response.body() ?: throw Exception("Empty response")
