@@ -85,7 +85,7 @@ fun CompactTimetableSelector(
     val semester by viewModel.selectedSemester.collectAsState()
     val tableList by viewModel.timetableList.collectAsState()
     val tableID by viewModel.selectedTimetableID.collectAsState()
-    // Until these load, the name would be a stand-in such as "My Table" or "Timetable #12".
+    // Until these load, the name would be a stand-in such as "Academic Timetable" or "Timetable #12".
     val isTableKnown = semester != null && (tableID == null || tableID == TimetableViewModel.MY_TABLE_ID ||
         tableList.any { it.id == tableID })
     val sharesWithTip = onShareClick?.let { share ->

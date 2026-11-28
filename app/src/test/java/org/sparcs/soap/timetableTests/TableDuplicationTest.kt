@@ -30,21 +30,21 @@ class TableDuplicationTest {
         TimetableUseCase(repository, null, cache, WearableDataManager(RuntimeEnvironment.getApplication()))
 
     @Test fun replaysEveryLectureAndActivityIntoTheNewTable() = runBlocking {
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertTrue(result.isComplete)
         assertEquals(repository.source.lectures.map { it.id }, repository.addedLectures.map { it.second })
         assertTrue(repository.addedLectures.all { it.first == 77 })
         assertEquals(listOf("Study" to 77), repository.addedActivities.map { it.second.title to it.first })
-        assertEquals(77 to "My Table Copy", repository.renamed)
+        assertEquals(77 to "Academic Timetable Copy", repository.renamed)
     }
 
     @Test fun copiesTheServerTableRatherThanTheCachedOne() = runBlocking {
         // The cache can hold an older copy from another device; the duplicate must not inherit it.
         cache.store(Timetable("myTable", emptyList()), "${semester.year}-${semester.semesterType.name}-myTable")
 
-        useCase().duplicateTable(semester, null, "My Table Copy")
+        useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(repository.source.lectures.size, repository.addedLectures.size)
         assertTrue(repository.calls.first() == "getMyTimetable")
@@ -63,7 +63,7 @@ class TableDuplicationTest {
         repository.rejectLectureIDs = setOf(repository.source.lectures.first().id)
         repository.rejectActivities = true
 
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertEquals(1, result.skippedLectureCount)
@@ -76,7 +76,7 @@ class TableDuplicationTest {
     @Test fun aFailedRenameStillLeavesAUsableTable() = runBlocking {
         repository.rejectRename = true
 
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertTrue(result.isComplete)
@@ -94,7 +94,7 @@ class TableDuplicationTest {
         repository.rejectCreate = true
 
         try {
-            useCase().duplicateTable(semester, null, "My Table Copy")
+            useCase().duplicateTable(semester, null, "Academic Timetable Copy")
             fail("Expected the create failure to surface")
         } catch (_: NetworkError.NoConnection) {
         }

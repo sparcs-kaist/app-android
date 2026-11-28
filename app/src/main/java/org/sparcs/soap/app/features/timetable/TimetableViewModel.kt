@@ -430,7 +430,7 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    /** Copies the selected table, "My Table" included, into a new table and selects the copy. */
+    /** Copies the selected table, "Academic Timetable" included, into a new table and selects the copy. */
     override fun duplicateTable() {
         if (_loadState.value.isReadOnly) return
         val semester = _selectedSemester.value ?: return
@@ -466,7 +466,7 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    /** The name shown for table [id] among [list]: My Table, its title, or a stand-in. */
+    /** The name shown for table [id] among [list]: the Academic Timetable, its title, or a stand-in. */
     private fun tableName(id: Int?, list: List<TimetableSummary>): String = when {
         id == null || id == MY_TABLE_ID -> context.getString(R.string.my_table)
         else -> {

@@ -34,7 +34,6 @@
     <string name="friend_timetable_empty_message">%1$s 님이 아직 시간표를 공유하거나 수강 신청한 과목이 없습니다.</string>
     <string name="friend_timetable_error_title">시간표를 불러올 수 없음</string>
     <string name="friend_timetable_shared">공유된 시간표</string>
-    <string name="friend_timetable_enrolled">수강 중인 과목</string>
     <string name="friend_timetable_choose_semester">학기 선택</string>
     <string name="lecture_shared">같이 듣는 수업</string>
     <plurals name="friend_timetable_shared_count">

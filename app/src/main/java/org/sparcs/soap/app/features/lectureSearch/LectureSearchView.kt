@@ -458,7 +458,7 @@ fun CourseSectionHeader(
 private fun MockView(state: LectureSearchViewModel.ViewState) {
     LectureSearchView(
         navController = rememberNavController(),
-        timetableName = "My Table",
+        timetableName = "Academic Timetable",
         timetableViewModel = PreviewTimetableViewModel(),
         lectureSearchViewModel = PreviewLectureSearchViewModel(initialState = state)
     ) {}

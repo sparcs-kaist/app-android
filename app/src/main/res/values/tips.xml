@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tip_start_editing_title">Make Your Own Table</string>
-    <string name="tip_start_editing_message">My Table is read-only. Create a table, or duplicate My Table, to start editing.</string>
+    <string name="tip_start_editing_message">Academic Timetable is read-only. Create a timetable, or duplicate Academic Timetable, to start editing.</string>
     <string name="tip_new_table">New Table</string>
-    <string name="tip_duplicate_my_table">Duplicate My Table</string>
+    <string name="tip_duplicate_my_table">Duplicate Academic Timetable</string>
     <string name="tip_add_event_title">Add Lectures and Activities</string>
     <string name="tip_add_event_message">Tap the add button to search for lectures or create your own activities.</string>
     <string name="tip_resize_preview_title">Resize the Timetable</string>

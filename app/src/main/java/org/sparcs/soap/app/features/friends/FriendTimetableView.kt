@@ -262,7 +262,7 @@ private fun SourceLabel(source: FriendTimetable.Source) {
         is FriendTimetable.Source.Shared ->
             Icons.Rounded.Group to source.name.ifBlank { stringResource(R.string.friend_timetable_shared) }
         FriendTimetable.Source.Enrolment ->
-            Icons.Rounded.School to stringResource(R.string.friend_timetable_enrolled)
+            Icons.Rounded.School to stringResource(R.string.my_table)
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)

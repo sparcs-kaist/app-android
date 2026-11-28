@@ -355,7 +355,7 @@ class TimetableViewModelTest {
     }
 
     @Test
-    fun `choosing My Table replaces the saved table choice`() = runTest {
+    fun `choosing the Academic Timetable replaces the saved table choice`() = runTest {
         val semesters = configureSelection()
         createViewModel()
         viewModel.selectPreviousSemester()
@@ -384,7 +384,7 @@ class TimetableViewModelTest {
     }
 
     @Test
-    fun `missing saved timetable falls back to My Table and persists fallback`() = runTest {
+    fun `missing saved timetable falls back to the Academic Timetable and persists fallback`() = runTest {
         val semesters = configureSelection()
         TimetableSelectionStore(context).save(semesters[1], 5)
         mockTimetableUseCase.getTimetableListResult = Result.success(emptyList())

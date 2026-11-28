@@ -36,7 +36,6 @@
     <string name="friend_timetable_empty_message">%1$s hasn’t shared a timetable or enrolled in any lectures yet.</string>
     <string name="friend_timetable_error_title">Couldn’t load timetable</string>
     <string name="friend_timetable_shared">Shared timetable</string>
-    <string name="friend_timetable_enrolled">Enrolled lectures</string>
     <string name="friend_timetable_choose_semester">Choose semester</string>
     <string name="lecture_shared">Shared</string>
     <plurals name="friend_timetable_shared_count">

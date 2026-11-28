@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tip_start_editing_title">나만의 시간표 만들기</string>
-    <string name="tip_start_editing_message">내 시간표는 수정할 수 없습니다. 새 시간표를 만들거나 내 시간표를 복제해 편집을 시작하세요.</string>
+    <string name="tip_start_editing_message">학사 시간표는 수정할 수 없습니다. 새 시간표를 만들거나 학사 시간표를 복제해 편집을 시작하세요.</string>
     <string name="tip_new_table">새 시간표</string>
-    <string name="tip_duplicate_my_table">내 시간표 복제</string>
+    <string name="tip_duplicate_my_table">학사 시간표 복제</string>
     <string name="tip_add_event_title">수업과 활동 추가</string>
     <string name="tip_add_event_message">추가 버튼을 탭해 수업을 검색하거나 나만의 활동을 만들어 보세요.</string>
     <string name="tip_resize_preview_title">시간표 크기 조절</string>
