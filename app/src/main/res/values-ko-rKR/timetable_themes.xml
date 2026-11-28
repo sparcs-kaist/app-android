@@ -27,9 +27,9 @@
     <string name="theme_change_color">색상 변경</string>
     <string name="theme_save">저장</string>
     <string name="theme_apply">적용</string>
-    <string name="theme_delete_title">테마를 삭제할까요?</string>
+    <string name="theme_delete_title">테마를 삭제하시겠습니까?</string>
     <string name="theme_delete_message">“%1$s” 테마가 삭제됩니다. 선택 중인 테마라면 기본 테마로 변경됩니다.</string>
-    <string name="theme_discard_title">변경사항을 삭제할까요?</string>
+    <string name="theme_discard_title">변경사항을 삭제하시겠습니까?</string>
     <string name="theme_discard_message">테마 변경사항이 저장되지 않았습니다.</string>
     <string name="theme_discard">삭제</string>
     <string name="theme_hex">HEX 색상</string>
