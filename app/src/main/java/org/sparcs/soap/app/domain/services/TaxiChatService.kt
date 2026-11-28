@@ -146,7 +146,7 @@ class TaxiChatService @Inject constructor(
                         @Suppress("UNCHECKED_CAST")
                         val headers = headerArgs.firstOrNull() as? MutableMap<String, List<String>> ?: return@on
                         headers["Origin"] = listOf("taxi.sparcs.org")
-                        headers["X-Application-Name"] = listOf("buddyandroid")
+                        headers["X-Application-Name"] = listOf(Constants.APPLICATION_NAME)
                         tokenStorage.getAccessToken()?.let { headers["Authorization"] = listOf("Bearer $it") }
                     }
                 }

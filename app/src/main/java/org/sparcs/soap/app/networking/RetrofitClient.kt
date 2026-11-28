@@ -243,7 +243,7 @@ object NetworkModule {
             interceptors().add(0, Interceptor { chain ->
                 val accessToken = tokenStorage.getAccessToken()
                 val request = chain.request().newBuilder()
-                    .header("X-Application-Name", "buddyandroid")
+                    .header("X-Application-Name", Constants.APPLICATION_NAME)
                     .header("Origin", "sparcsapp")
                     .header("Content-Type", "application/json")
                     .apply(extraHeaders)
@@ -280,7 +280,7 @@ object NetworkModule {
                 interceptors().add(0, Interceptor { chain ->
                     chain.proceed(
                         chain.request().newBuilder()
-                            .header("X-Application-Name", "buddyandroid")
+                            .header("X-Application-Name", Constants.APPLICATION_NAME)
                             .header("Origin", "sparcsapp")
                             .header("Content-Type", "application/json")
                             .build()
@@ -820,6 +820,7 @@ object AuthUseCaseModule {
         tokenStorage: TokenStorageProtocol,
         araUserRepository: AraUserRepositoryProtocol,
         otlUserRepository: OTLUserRepositoryProtocol,
+        taxiUserRepository: TaxiUserRepositoryProtocol,
         taxiChatServiceProvider: Provider<TaxiChatService>,
         fcmUseCase: FCMUseCaseProtocol,
         widgetSyncHelper: WidgetSyncHelper,
@@ -832,6 +833,7 @@ object AuthUseCaseModule {
             tokenStorage,
             araUserRepository,
             otlUserRepository,
+            taxiUserRepository,
             fcmUseCase,
             widgetSyncHelper,
             timetableCache,

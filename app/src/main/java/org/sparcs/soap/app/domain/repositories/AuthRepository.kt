@@ -1,6 +1,5 @@
 package org.sparcs.soap.app.domain.repositories
 
-import org.sparcs.soap.app.domain.error.auth.AuthenticationServiceError
 import org.sparcs.soap.app.networking.responseDTO.auth.SignInResponseDTO
 import org.sparcs.soap.app.networking.responseDTO.auth.TokenResponseDTO
 import org.sparcs.soap.app.networking.retrofitAPI.AuthApi
@@ -20,18 +19,15 @@ class AuthRepository @Inject constructor(
     @param:Named("Auth") private val authApi: AuthApi
 ) : AuthRepositoryProtocol {
 
-    override suspend fun requestToken(session: String, codeVerifier: String): SignInResponseDTO {
-        try {
-            return authApi.requestTokens(
-                body = TokenIssueRequest(
-                    session = session,
-                    codeVerifier = codeVerifier
-                )
+    // Failures propagate as they are; AuthenticationService wraps them in TokenExchangeFailed,
+    // so the HTTP status and message reach the sign-in alert.
+    override suspend fun requestToken(session: String, codeVerifier: String): SignInResponseDTO =
+        authApi.requestTokens(
+            body = TokenIssueRequest(
+                session = session,
+                codeVerifier = codeVerifier
             )
-        } catch (_: Exception) {
-            throw AuthenticationServiceError.Unknown()
-        }
-    }
+        )
 
     override suspend fun refreshToken(refreshToken: String): TokenResponseDTO {
         return authApi.refreshTokens(body = TokenRefreshRequest(refreshToken = refreshToken))

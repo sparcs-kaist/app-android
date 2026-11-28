@@ -3,9 +3,12 @@ package org.sparcs.soap.app.domain.helpers
 import org.sparcs.soap.BuildConfig
 
 object Constants {
+    // Sent as X-Application-Name so the Buddy backend knows which client is calling.
+    const val APPLICATION_NAME = "buddyandroid"
+
     // MARK: Authorization
     val authorizationURL: String
-        get() = "${FEED_BACKEND_URL}auth/sso?client=buddyandroid"
+        get() = "${FEED_BACKEND_URL}auth/sso?client=$APPLICATION_NAME"
 
     // MARK: Terms
     const val PRIVACY_POLICY_URL = "https://github.com/sparcs-kaist/privacy/blob/main/Privacy.md"

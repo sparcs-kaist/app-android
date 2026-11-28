@@ -128,7 +128,7 @@ class AuthenticationService @Inject constructor(
                             }
                         }
                     } else {
-                        Timber.e("Invalid callback URI or state mismatch. session=$session, returnedState=$returnedState, expectedState=$state")
+                        Timber.e("Invalid callback URI or state mismatch. hasSession=${!session.isNullOrEmpty()}, stateMatches=${returnedState == state}")
                         continuation.resumeWithException(AuthenticationServiceError.InvalidCallbackURL())
                         AuthenticationCallbackHandler.clearCallback()
                     }

@@ -19,6 +19,12 @@ internal class TokenRefreshCoordinator(private val scope: CoroutineScope) {
         job.await()
     }
 
+    /** Waits for the refresh in flight, if any, without rethrowing its failure. */
+    suspend fun awaitInFlight() {
+        val job = synchronized(lock) { refreshJob?.takeUnless { it.isCompleted } }
+        job?.join()
+    }
+
     fun cancel() {
         synchronized(lock) {
             refreshJob?.cancel()
