@@ -3,6 +3,7 @@ package org.sparcs.soap.buddyPreviewSupport.friends
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.models.otl.Timetable
@@ -38,7 +39,12 @@ class PreviewFriendTimetableViewModel(
             ?.take(2)?.mapTo(mutableSetOf()) { it.id }.orEmpty()
     )
 
+    override val isFavorite: StateFlow<Boolean> = MutableStateFlow(true)
+    override val alertState: StateFlow<AlertState?> = MutableStateFlow(null)
+
     override fun load() {}
+    override fun toggleFavorite(onChanged: () -> Unit) {}
+    override fun dismissAlert() {}
     override fun select(term: FriendTimetableTerm) {}
     override fun lectureOpened() {}
 }

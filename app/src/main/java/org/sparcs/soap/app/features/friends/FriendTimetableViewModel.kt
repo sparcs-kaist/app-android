@@ -12,7 +12,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.helpers.AlertState
+import org.sparcs.soap.app.shared.extensions.toAlertState
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
@@ -39,9 +42,19 @@ interface FriendTimetableViewModelProtocol {
     /** The shown semester's lectures the user takes too, by what the user shares for it. */
     val sharedLectureIDs: StateFlow<Set<Int>>
 
+    val isFavorite: StateFlow<Boolean>
+    val alertState: StateFlow<AlertState?>
+
     fun load()
     fun select(term: FriendTimetableTerm)
     fun lectureOpened()
+
+    /**
+     * Stars or unstars the friend. The star moves at once and moves back if the server refuses;
+     * [onChanged] runs once the server has the change.
+     */
+    fun toggleFavorite(onChanged: () -> Unit = {})
+    fun dismissAlert()
 }
 
 /**
@@ -81,6 +94,15 @@ class FriendTimetableViewModel @Inject constructor(
 
     private val _isLoadingTimetable = MutableStateFlow(false)
     override val isLoadingTimetable: StateFlow<Boolean> = _isLoadingTimetable.asStateFlow()
+
+    private val _isFavorite = MutableStateFlow(savedStateHandle.get<Boolean>(ARG_FAVORITE) ?: false)
+    override val isFavorite: StateFlow<Boolean> = _isFavorite.asStateFlow()
+
+    private val _alertState = MutableStateFlow<AlertState?>(null)
+    override val alertState: StateFlow<AlertState?> = _alertState.asStateFlow()
+
+    /** A favourite change on its way to the server; another waits until it's done. */
+    private var isSavingFavorite = false
 
     private val _sharedLectureIDs = MutableStateFlow<Set<Int>>(emptySet())
     override val sharedLectureIDs: StateFlow<Set<Int>> = _sharedLectureIDs.asStateFlow()
@@ -126,6 +148,33 @@ class FriendTimetableViewModel @Inject constructor(
         analyticsService.logEvent(FriendTimetableViewEvent.LectureOpened)
     }
 
+    override fun toggleFavorite(onChanged: () -> Unit) {
+        if (isSavingFavorite) return
+        isSavingFavorite = true
+        val chosen = !_isFavorite.value
+        _isFavorite.value = chosen
+        viewModelScope.launch {
+            try {
+                friendUseCase.setFavorite(friendID, chosen)
+                analyticsService.logEvent(FriendTimetableViewEvent.FavoriteToggled)
+                onChanged()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                crashlyticsService.recordException(e)
+                _isFavorite.value = !chosen
+                _alertState.value = e.toAlertState(R.string.error_unknown_try_again)
+                    .copy(titleResId = R.string.friends_error_title)
+            } finally {
+                isSavingFavorite = false
+            }
+        }
+    }
+
+    override fun dismissAlert() {
+        _alertState.value = null
+    }
+
     private suspend fun show(term: FriendTimetableTerm) {
         if (_state.value !is ViewState.Loaded) _state.value = ViewState.Loading
         _selectedTerm.value = term
@@ -163,6 +212,7 @@ class FriendTimetableViewModel @Inject constructor(
     companion object {
         const val ARG_FRIEND_ID = "friendId"
         const val ARG_NAME = "name"
+        const val ARG_FAVORITE = "favorite"
         const val ARG_YEAR = "year"
         const val ARG_SEMESTER = "semester"
 

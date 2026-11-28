@@ -22,6 +22,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
@@ -116,6 +117,7 @@ import org.sparcs.soap.app.features.taxiReport.TaxiReportViewModel
 import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationView
 import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationViewModel
 import org.sparcs.soap.app.features.friends.FriendTimetableView
+import org.sparcs.soap.app.features.friends.FRIENDS_CHANGED
 import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
 import org.sparcs.soap.app.features.friends.sharing.TimetableSharingListView
 import org.sparcs.soap.app.features.friends.sharing.TimetableSharingSemesterView
@@ -583,6 +585,14 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                         route = Channel.FriendsList.name
                     ) { backStackEntry ->
                         val viewModel: FriendsListViewModel = hiltViewModel(backStackEntry)
+                        val friendsChanged by backStackEntry.savedStateHandle
+                            .getStateFlow(FRIENDS_CHANGED, false).collectAsState()
+                        LaunchedEffect(friendsChanged) {
+                            if (friendsChanged) {
+                                backStackEntry.savedStateHandle[FRIENDS_CHANGED] = false
+                                viewModel.refresh()
+                            }
+                        }
                         FriendsListView(viewModel = viewModel, navController = navController)
                     }
 
@@ -606,12 +616,16 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                     }
 
                     composable(
-                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}&year={year}&semester={semester}",
+                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}&favorite={favorite}&year={year}&semester={semester}",
                         arguments = listOf(
                             navArgument("friendId") { type = NavType.IntType },
                             navArgument("name") {
                                 type = NavType.StringType
                                 defaultValue = ""
+                            },
+                            navArgument("favorite") {
+                                type = NavType.BoolType
+                                defaultValue = false
                             },
                             // A semester to open on; the newest when absent.
                             navArgument("year") {
@@ -625,7 +639,15 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                         )
                     ) { backStackEntry ->
                         val viewModel: FriendTimetableViewModel = hiltViewModel(backStackEntry)
-                        FriendTimetableView(viewModel = viewModel, navController = navController)
+                        FriendTimetableView(
+                            viewModel = viewModel,
+                            navController = navController,
+                            onFriendChanged = {
+                                // The friends list, when it's further back, shows the change on return.
+                                runCatching { navController.getBackStackEntry(Channel.FriendsList.name) }
+                                    .getOrNull()?.savedStateHandle?.set(FRIENDS_CHANGED, true)
+                            },
+                        )
                     }
 
                     composable(route = Channel.TimetableSharing.name) { backStackEntry ->

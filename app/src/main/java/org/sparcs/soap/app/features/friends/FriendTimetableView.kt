@@ -1,5 +1,10 @@
 package org.sparcs.soap.app.features.friends
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarOutline
+import androidx.compose.material3.LocalContentColor
+import org.sparcs.soap.app.shared.views.contentViews.GlobalAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButtonDefaults
@@ -96,12 +101,16 @@ import org.sparcs.soap.buddyPreviewSupport.friends.PreviewFriendTimetableViewMod
 fun FriendTimetableView(
     viewModel: FriendTimetableViewModelProtocol,
     navController: NavController,
+    /** The friend changed in a way other screens show, such as a favourite. */
+    onFriendChanged: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsState()
     val terms by viewModel.terms.collectAsState()
     val selectedTerm by viewModel.selectedTerm.collectAsState()
     val isLoadingTimetable by viewModel.isLoadingTimetable.collectAsState()
     val sharedLectureIDs by viewModel.sharedLectureIDs.collectAsState()
+    val isFavorite by viewModel.isFavorite.collectAsState()
+    val alertState by viewModel.alertState.collectAsState()
     val pullState = rememberPullToRefreshState()
     // A pull's reload, as opposed to a semester switch, which the semester menu shows.
     var isPullRefreshing by remember { mutableStateOf(false) }
@@ -119,6 +128,7 @@ fun FriendTimetableView(
                     }
                 },
                 actions = {
+                    FavoriteButton(isFavorite = isFavorite, onClick = { viewModel.toggleFavorite(onFriendChanged) })
                     if (terms.isNotEmpty()) {
                         SemesterMenu(
                             terms = terms,
@@ -198,6 +208,8 @@ fun FriendTimetableView(
             }
         }
     }
+
+    GlobalAlertDialog(isPresented = alertState != null, state = alertState, onDismiss = viewModel::dismissAlert)
 }
 
 @Composable
@@ -280,6 +292,21 @@ private fun SharedCount(count: Int) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** A star that fills in yellow while the friend is a favourite. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+        Crossfade(targetState = isFavorite, label = "Favorite") { favorite ->
+            Icon(
+                if (favorite) Icons.Rounded.Star else Icons.Rounded.StarOutline,
+                contentDescription = stringResource(if (favorite) R.string.friends_unfavorite else R.string.friends_favorite),
+                tint = if (favorite) FavoriteColor else LocalContentColor.current,
+            )
+        }
     }
 }
 

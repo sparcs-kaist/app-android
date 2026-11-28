@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
@@ -171,5 +172,33 @@ class FriendTimetableViewModelTest {
         viewModel.select(spring)
 
         assertTrue(viewModel.sharedLectureIDs.value.isEmpty())
+    }
+
+    @Test
+    fun `starring a friend saves it and says so`() {
+        val viewModel = viewModel("favorite" to false)
+        var changed = false
+
+        viewModel.toggleFavorite { changed = true }
+
+        assertTrue(viewModel.isFavorite.value)
+        assertEquals(7 to true, useCase.lastFavorite)
+        assertTrue(changed)
+        assertTrue(FriendTimetableViewEvent.FavoriteToggled in analytics.events)
+    }
+
+    @Test
+    fun `a refused star moves back and says why`() {
+        useCase.setFavoriteResult = Result.failure(NetworkError.NoConnection())
+        val viewModel = viewModel("favorite" to true)
+        var changed = false
+
+        viewModel.toggleFavorite { changed = true }
+
+        assertTrue(viewModel.isFavorite.value)
+        assertFalse(changed)
+        assertEquals(R.string.friends_error_title, viewModel.alertState.value?.titleResId)
+        viewModel.dismissAlert()
+        assertNull(viewModel.alertState.value)
     }
 }
