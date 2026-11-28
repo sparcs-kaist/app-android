@@ -1,5 +1,9 @@
 package org.sparcs.soap.app.features.friends
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.Search
+import org.sparcs.soap.app.shared.views.contentViews.MaterialSearchField
 import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -112,6 +116,7 @@ fun FriendsListView(
     val alertState by viewModel.alertState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     var friendToDelete by remember { mutableStateOf<Friend?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pullState = rememberPullToRefreshState()
     PullToRefreshHapticHandler(pullState, isRefreshing)
@@ -204,13 +209,27 @@ fun FriendsListView(
                     },
                     modifier = Modifier.fillMaxSize()
                 ) {
+                    val matches = current.friends.matching(query)
                     // Favourites first, as their own group, as on iOS.
-                    val (favorites, others) = current.friends.partition { it.isFavorite }
+                    val (favorites, others) = matches.partition { it.isFavorite }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         // Room for the FAB so the last row can scroll clear of it.
                         contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 88.dp)
                     ) {
+                        item(key = "search") {
+                            MaterialSearchField(
+                                query = query,
+                                onQueryChange = { query = it },
+                                placeholder = stringResource(R.string.friends_search_placeholder),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            )
+                        }
+                        if (matches.isEmpty()) {
+                            item(key = "no-results") {
+                                NoSearchResults(query.trim(), Modifier.animateItem())
+                            }
+                        }
                         friendGroup(
                             key = "favorites",
                             title = R.string.friends_section_favorites,
@@ -444,6 +463,36 @@ private fun SwipeBackground(direction: SwipeToDismissBoxValue, isFavorite: Boole
                 }
             )
         }
+    }
+}
+
+/** Said in place of the groups when no friend's name matches the search. */
+@Composable
+private fun NoSearchResults(query: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            Icons.Rounded.Search,
+            contentDescription = null,
+            modifier = Modifier.size(48.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            stringResource(R.string.friends_search_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            stringResource(R.string.friends_search_empty_message, query),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
 

@@ -15,6 +15,9 @@
         <item quantity="one">Too many attempts. Try again in %d hour.</item>
         <item quantity="other">Too many attempts. Try again in %d hours.</item>
     </plurals>
+    <string name="friends_search_placeholder">Search friends</string>
+    <string name="friends_search_empty_title">No results</string>
+    <string name="friends_search_empty_message">No friend’s name matches “%1$s”.</string>
     <string name="friends_section_favorites">Favorites</string>
     <string name="friends_add_friend">Add friend</string>
     <string name="friends_empty_title">No friends yet</string>

@@ -13,6 +13,9 @@
     <plurals name="add_friend_error_too_many_hours">
         <item quantity="other">시도 횟수가 너무 많아요. %d시간 후에 다시 시도해 주세요.</item>
     </plurals>
+    <string name="friends_search_placeholder">친구 검색</string>
+    <string name="friends_search_empty_title">검색 결과 없음</string>
+    <string name="friends_search_empty_message">“%1$s”와 일치하는 친구 이름이 없어요.</string>
     <string name="friends_section_favorites">즐겨찾기</string>
     <string name="friends_add_friend">친구 추가</string>
     <string name="friends_empty_title">아직 친구가 없어요</string>
