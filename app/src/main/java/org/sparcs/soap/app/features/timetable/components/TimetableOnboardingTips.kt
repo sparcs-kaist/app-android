@@ -42,6 +42,8 @@ fun TimetableOnboardingTips(
             ),
         )
         TipView(tip = BuddyTip.AddEvent, enabled = isEditable)
+        // Here too, so the timetable's tips share one slot and its spacing.
+        TipView(tip = BuddyTip.AddFriends)
     }
 }
 

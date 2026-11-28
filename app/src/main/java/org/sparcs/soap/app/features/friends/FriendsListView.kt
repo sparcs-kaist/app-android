@@ -1,5 +1,8 @@
 package org.sparcs.soap.app.features.friends
 
+import org.sparcs.soap.app.shared.tips.BuddyTip
+import org.sparcs.soap.app.shared.tips.LocalTipStore
+import org.sparcs.soap.app.shared.tips.TipView
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.Search
@@ -117,6 +120,7 @@ fun FriendsListView(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     var friendToDelete by remember { mutableStateOf<Friend?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    val tipStore = LocalTipStore.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pullState = rememberPullToRefreshState()
     PullToRefreshHapticHandler(pullState, isRefreshing)
@@ -140,7 +144,10 @@ fun FriendsListView(
                 },
                 actions = {
                     IconButton(
-                        onClick = { navController.navigate(Channel.TimetableSharing.name) },
+                        onClick = {
+                            tipStore?.invalidate(BuddyTip.TimetableSharing)
+                            navController.navigate(Channel.TimetableSharing.name)
+                        },
                         shapes = IconButtonDefaults.shapes()
                     ) {
                         Icon(
@@ -224,6 +231,9 @@ fun FriendsListView(
                                 placeholder = stringResource(R.string.friends_search_placeholder),
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
+                        }
+                        item(key = "sharing-tip") {
+                            TipView(BuddyTip.TimetableSharing, modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
                         }
                         if (matches.isEmpty()) {
                             item(key = "no-results") {

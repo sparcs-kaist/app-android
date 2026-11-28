@@ -137,6 +137,7 @@ fun TimetableView(
     val isOverlapping by viewModel.isCandidateOverlapping.collectAsState()
 
     val tipStore = LocalTipStore.current
+    val openFriends = rememberOpenFriends(navController)
     val openLectureSearch: () -> Unit = {
         tipStore?.invalidate(BuddyTip.AddEvent)
         navController.navigate(
@@ -171,7 +172,7 @@ fun TimetableView(
                         isButtonEnabled = isEditable,
                         onClick = openLectureSearch,
                         onActivityClick = openActivityCreation,
-                        onFriendsClick = { navController.navigate(Channel.FriendsList.name) },
+                        onFriendsClick = openFriends,
                         scrollBehavior = topBarScrollBehavior
                     )
                 }
@@ -315,7 +316,7 @@ private fun TimetableLandscapeLayout(
                     onDialogVisibilityChange = onSelectorDialogChange,
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                TimetableFriendsButton(onClick = { navController.navigate(Channel.FriendsList.name) })
+                TimetableFriendsButton(onClick = rememberOpenFriends(navController))
                 TimetableAddButton(
                     enabled = isEditable, onAddClass = onAddClick, onAddActivity = onActivityClick
                 )
@@ -513,5 +514,17 @@ private fun Preview() {
             navController = rememberNavController(),
             viewModel = PreviewTimetableViewModel()
         )
+    }
+}
+
+/** Opens the friends list, which is where the Add Friends tip points, so the tip is done with. */
+@Composable
+private fun rememberOpenFriends(navController: NavController): () -> Unit {
+    val tipStore = LocalTipStore.current
+    return remember(navController, tipStore) {
+        {
+            tipStore?.invalidate(BuddyTip.AddFriends)
+            navController.navigate(Channel.FriendsList.name)
+        }
     }
 }
