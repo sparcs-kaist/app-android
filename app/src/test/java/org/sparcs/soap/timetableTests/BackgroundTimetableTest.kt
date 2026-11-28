@@ -102,6 +102,7 @@ class BackgroundTimetableTest {
         override suspend fun getSemesters(): Nothing = error("Unexpected call")
         override suspend fun getTimetables(year: Int, semester: SemesterType): Nothing = error("Unexpected call")
         override suspend fun createTable(year: Int, semester: SemesterType): Nothing = error("Unexpected call")
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): Nothing = error("Unexpected call")
         override suspend fun deleteTable(timetableID: Int): Unit = error("Unexpected call")
         override suspend fun renameTable(timetableID: Int, title: String): Unit = error("Unexpected call")
         override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? = error("Unexpected call")

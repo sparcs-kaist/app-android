@@ -42,6 +42,8 @@ interface OTLTimetableRepositoryProtocol {
     suspend fun getMyTimetable(year: Int, semester: SemesterType): Timetable
     suspend fun getTimetable(timetableID: Int): Timetable
     suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation
+    /** A new table copying [timetableID]'s lectures and activities, made by the server at once. */
+    suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation
     suspend fun deleteTable(timetableID: Int)
     suspend fun renameTable(timetableID: Int, title: String)
     suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? =
@@ -103,6 +105,11 @@ class OTLTimetableRepository @Inject constructor(
     override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation = safeApiCall(gson) {
         api.createTable(request = CreateTableRequest(year, semester.intValue))
     }
+
+    override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation =
+        safeApiCall(gson) {
+            api.createTable(CreateTableRequest(year, semester.intValue, lectureIds = null, sourceTimetableId = timetableID))
+        }
 
     override suspend fun deleteTable(timetableID: Int) {
         safeApiCall(gson) { api.deleteTable(DeleteTableRequest(id = timetableID)) }

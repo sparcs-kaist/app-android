@@ -101,6 +101,7 @@ class TimetableDiskCacheTest {
         override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft) = error("Unexpected write")
         override suspend fun deleteActivity(timetableID: Int, activityID: Int) = error("Unexpected write")
         override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation = error("Unexpected write")
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation = error("unused")
         override suspend fun deleteTable(timetableID: Int) = error("Unexpected write")
         override suspend fun renameTable(timetableID: Int, title: String) = error("Unexpected write")
         override suspend fun addLecture(timetableID: Int, lectureID: Int) = error("Unexpected write")

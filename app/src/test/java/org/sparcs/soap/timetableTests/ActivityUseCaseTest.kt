@@ -125,6 +125,7 @@ class ActivityUseCaseTest {
         override suspend fun getTimetables(year: Int, semester: SemesterType) = emptyList<TimetableSummary>()
         override suspend fun getMyTimetable(year: Int, semester: SemesterType) = Timetable("myTable", emptyList())
         override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation = error("unused")
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation = error("unused")
         override suspend fun deleteTable(timetableID: Int) = Unit
         override suspend fun renameTable(timetableID: Int, title: String) = Unit
         override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? = null

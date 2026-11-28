@@ -64,6 +64,25 @@ class OTLTimetableRepositoryTest {
         }
     }
 
+    @Test fun `copying a table asks the server to copy it, and only that`() = runBlocking {
+        val creation = repository(body = """{"id":77}""").copyTable(42, 2026, SemesterType.AUTUMN)
+        assertEquals("POST /api/v2/timetables", requests.single().line())
+        val body = requests.single().json()
+        assertEquals(42, body["sourceTimetableId"].asInt)
+        assertEquals(2026, body["year"].asInt)
+        assertEquals(3, body["semester"].asInt)
+        // The server takes exactly one of the two.
+        assertTrue(!body.has("lectureIds"))
+        assertEquals(77, creation.id)
+    }
+
+    @Test fun `a new table still sends no lectures and no source`() = runBlocking {
+        repository(body = """{"id":78}""").createTable(2026, SemesterType.AUTUMN)
+        val body = requests.single().json()
+        assertEquals("[]", body["lectureIds"].toString())
+        assertTrue(!body.has("sourceTimetableId"))
+    }
+
     @Test fun `sharing reads which timetable friends see, in the user's order`() = runBlocking {
         val sharing = repository(
             body = """{"timetables":[

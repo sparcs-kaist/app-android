@@ -63,8 +63,9 @@ interface TimetableUseCaseProtocol {
     suspend fun createTable(semester: Semester): TimetableCreation
 
     /**
-     * Creates a new table for the semester holding a copy of the table [sourceID], or of the
-     * semester's "my table" when it is null.
+     * Creates a new table for the semester holding a copy of the table [sourceID], which the server
+     * makes in one request, or of the semester's Academic Timetable when it is null, copied lecture
+     * by lecture.
      */
     suspend fun duplicateTable(semester: Semester, sourceID: Int?, title: String): TableDuplication
 
@@ -221,6 +222,7 @@ class TimetableUseCase @Inject constructor(
             )
         )
 
+        if (sourceID != null) return copyTable(sourceID, semester, title, context)
         return execute(context) {
             // Copy from the server, not the cache, so the duplicate matches what the user sees on
             // other devices too.
@@ -279,6 +281,27 @@ class TimetableUseCase @Inject constructor(
             )
         }
     }
+
+    /**
+     * One of the user's own tables: the server copies it in one go, lectures and activities alike,
+     * so nothing is skipped; only the name is set after.
+     */
+    private suspend fun copyTable(sourceID: Int, semester: Semester, title: String, context: CrashContext): TableDuplication =
+        execute(context) {
+            val creation = otlTimetableRepository.copyTable(sourceID, semester.year, semester.semesterType)
+            if (title.isNotBlank()) {
+                // A failed rename leaves a usable, complete copy under the server's default name.
+                try {
+                    otlTimetableRepository.renameTable(creation.id, title)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    crashlyticsService?.record(e, context)
+                }
+            }
+            timetableCache.invalidate(creation.id.toString())
+            TableDuplication(id = creation.id, skippedLectureCount = 0, skippedActivityCount = 0)
+        }
 
     override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable {
         val context = CrashContext(

@@ -99,10 +99,16 @@ interface OTLTimetableApi {
     suspend fun fetchCurrentSemester(): SemesterDTO
 }
 
+/**
+ * The server takes exactly one of [lectureIds] and [sourceTimetableId]; Gson leaves the `null`
+ * one out of the body.
+ */
 data class CreateTableRequest(
     val year: Int,
     val semester: Int,
-    val lectureIds: List<Int> = emptyList()
+    val lectureIds: List<Int>? = emptyList(),
+    /** Copies this table's lectures and activities into the new one, in one go. */
+    val sourceTimetableId: Int? = null,
 )
 
 data class DeleteTableRequest(

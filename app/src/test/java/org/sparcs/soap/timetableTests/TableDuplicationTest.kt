@@ -50,13 +50,24 @@ class TableDuplicationTest {
         assertTrue(repository.calls.first() == "getMyTimetable")
     }
 
-    @Test fun copiesTheGivenTableInsteadOfMyTable() = runBlocking {
+    @Test fun theServerCopiesTheUsersOwnTableInOneRequestThenItIsNamed() = runBlocking {
         val result = useCase().duplicateTable(semester, 5, "Plan B Copy")
 
         assertEquals(77, result.id)
-        assertEquals(listOf("getTimetable:5", "createTable"), repository.calls)
-        assertEquals(repository.other.lectures.map { it.id }, repository.addedLectures.map { it.second })
+        assertTrue(result.isComplete)
+        assertEquals(listOf("copyTable:5"), repository.calls)
+        assertTrue(repository.addedLectures.isEmpty())
+        assertTrue(repository.addedActivities.isEmpty())
         assertEquals(77 to "Plan B Copy", repository.renamed)
+    }
+
+    @Test fun aCopyThatCantBeNamedIsStillMade() = runBlocking {
+        repository.rejectRename = true
+
+        val result = useCase().duplicateTable(semester, 5, "Plan B Copy")
+
+        assertEquals(77, result.id)
+        assertTrue(result.isComplete)
     }
 
     @Test fun rejectedItemsAreSkippedAndCountedInsteadOfFailingTheCopy() = runBlocking {
@@ -134,6 +145,11 @@ class TableDuplicationTest {
         override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation {
             calls += "createTable"
             if (rejectCreate) throw NetworkError.NoConnection()
+            return TimetableCreation(77)
+        }
+
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation {
+            calls += "copyTable:$timetableID"
             return TimetableCreation(77)
         }
 
