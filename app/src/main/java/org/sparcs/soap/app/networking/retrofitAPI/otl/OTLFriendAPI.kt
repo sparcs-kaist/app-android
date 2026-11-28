@@ -7,6 +7,8 @@ import org.sparcs.soap.app.networking.responseDTO.otl.FriendListResponseDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.LectureFriendsDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.SharedSemestersDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.SharedTimetableDTO
+import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -20,7 +22,8 @@ interface OTLFriendApi {
     suspend fun fetchFriends(): FriendListResponseDTO
 
     @POST("api/v2/friends")
-    suspend fun addFriend(@Body request: AddFriendRequestDTO)
+    /** The raw answer, so a refusal's reason and wait can be read; see `OTLFriendRepository.addFriend`. */
+    suspend fun addFriend(@Body request: AddFriendRequestDTO): Response<ResponseBody>
 
     @DELETE("api/v2/friends/{friendId}")
     suspend fun deleteFriend(@Path("friendId") friendID: Int)

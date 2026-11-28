@@ -8,6 +8,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.sparcs.soap.R
+import org.sparcs.soap.app.domain.error.otl.AddFriendError
+import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.models.otl.Friend
 import org.sparcs.soap.app.domain.models.otl.FriendList
 import org.sparcs.soap.app.features.friends.FriendsListViewModel
@@ -107,6 +110,34 @@ class FriendsListViewModelTest {
         viewModel.addFriend("ABC") { completed = true }
         assertNull(useCase.lastAddedCode)
         assertFalse(completed)
+    }
+
+    @Test
+    fun `refused codes say why, without reporting a crash`() {
+        val crashlytics = MockCrashlyticsService()
+        val viewModel = FriendsListViewModel(useCase, crashlytics, analytics)
+        fun alertFor(refusal: AddFriendError): AlertState? {
+            useCase.addFriendResult = Result.failure(refusal)
+            viewModel.addFriend("ACD347")
+            return viewModel.alertState.value.also { viewModel.dismissAlert() }
+        }
+
+        assertEquals(R.string.add_friend_error_invalid_code, alertFor(AddFriendError.InvalidCode)?.messageResId)
+        assertEquals(R.string.add_friend_error_own_code, alertFor(AddFriendError.OwnCode)?.messageResId)
+        assertEquals(R.string.add_friend_error_unavailable, alertFor(AddFriendError.Unavailable)?.messageResId)
+        assertEquals(R.string.add_friend_error_too_many_later, alertFor(AddFriendError.TooManyAttempts(null))?.messageResId)
+        assertEquals(R.string.add_friend_error_title, alertFor(AddFriendError.InvalidCode)?.titleResId)
+
+        // Rounded up: to the minute under an hour, to the hour from then on.
+        val seconds = alertFor(AddFriendError.TooManyAttempts(61))
+        assertEquals(R.plurals.add_friend_error_too_many_minutes, seconds?.messageResId)
+        assertEquals(2, seconds?.messageQuantity)
+        val hourAndChange = alertFor(AddFriendError.TooManyAttempts(3_700))
+        assertEquals(R.plurals.add_friend_error_too_many_hours, hourAndChange?.messageResId)
+        assertEquals(2, hourAndChange?.messageQuantity)
+        assertEquals(24, alertFor(AddFriendError.TooManyAttempts(86_400))?.messageQuantity)
+
+        assertNull(crashlytics.lastRecordedError)
     }
 
     @Test

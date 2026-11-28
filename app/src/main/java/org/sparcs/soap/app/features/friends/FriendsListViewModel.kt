@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.sparcs.soap.R
+import org.sparcs.soap.app.domain.error.otl.AddFriendError
 import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.helpers.FriendCode
 import org.sparcs.soap.app.domain.models.otl.Friend
@@ -168,10 +169,33 @@ class FriendsListViewModel @Inject constructor(
             reload()
         } catch (e: CancellationException) {
             throw e
+        } catch (refusal: AddFriendError) {
+            // The user's to fix, so said plainly and not reported as a crash.
+            _alertState.value = refusal.alertState()
         } catch (e: Exception) {
             crashlyticsService.recordException(e)
             _alertState.value = e.toAlertState(R.string.error_unknown_try_again)
                 .copy(titleResId = R.string.friends_error_title)
+        }
+    }
+
+    private fun AddFriendError.alertState(): AlertState {
+        val title = R.string.add_friend_error_title
+        return when (this) {
+            AddFriendError.InvalidCode -> AlertState(titleResId = title, messageResId = R.string.add_friend_error_invalid_code)
+            AddFriendError.OwnCode -> AlertState(titleResId = title, messageResId = R.string.add_friend_error_own_code)
+            AddFriendError.Unavailable -> AlertState(titleResId = title, messageResId = R.string.add_friend_error_unavailable)
+            is AddFriendError.TooManyAttempts -> {
+                val wait = retryAfterSeconds?.takeIf { it > 0 }
+                    ?: return AlertState(titleResId = title, messageResId = R.string.add_friend_error_too_many_later)
+                // Rounded up, in minutes under an hour and in hours from then on.
+                val minutes = ((wait + 59) / 60).toInt()
+                if (minutes < 60) {
+                    AlertState(titleResId = title, messageResId = R.plurals.add_friend_error_too_many_minutes, messageQuantity = minutes)
+                } else {
+                    AlertState(titleResId = title, messageResId = R.plurals.add_friend_error_too_many_hours, messageQuantity = (minutes + 59) / 60)
+                }
+            }
         }
     }
 

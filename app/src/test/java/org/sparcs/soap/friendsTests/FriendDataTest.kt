@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.sparcs.soap.app.domain.error.NetworkError
+import org.sparcs.soap.app.domain.error.otl.AddFriendError
 import org.sparcs.soap.app.domain.error.otl.FriendUseCaseError
 import org.sparcs.soap.app.domain.helpers.FriendCode
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
@@ -35,16 +36,19 @@ import java.time.Instant
 class FriendDataTest {
     private val gson = Gson()
 
-    @Test fun `only six ASCII letters and digits are accepted`() {
+    @Test fun `only six characters from the server's alphabet are accepted`() {
         assertEquals("ACD347", FriendCode.normalized(" acD347\n"))
-        listOf("", "ACD34", "ACD3477", "ACD!47", "ＡＣＤ３４７", "acdß47", "AC D47").forEach {
-            assertNull(FriendCode.normalized(it))
+        // B, I, O, 0, 1, 8 and the like are left out of the alphabet as look-alikes.
+        listOf("", "ACD34", "ACD3477", "ACD!47", "ＡＣＤ３４７", "acdß47", "AC D47", "ABC123", "OO1I80").forEach {
+            assertNull(it, FriendCode.normalized(it))
         }
     }
 
-    @Test fun `sanitizing drops everything a code can't contain`() {
+    @Test fun `sanitizing keeps only what a code can contain`() {
         assertEquals("ACD347", FriendCode.sanitized("a-c d3４47xyz"))
         assertEquals("", FriendCode.sanitized("가나다!!"))
+        assertEquals("", FriendCode.sanitized("B0O1I8"))
+        assertEquals("ACD", FriendCode.sanitized("abcd"))
     }
 
     @Test fun `friend list parses checkedAt with and without fractional seconds`() {
@@ -134,16 +138,43 @@ class FriendDataTest {
         assertEquals("ACD347", repository(200).fetchMyCode())
     }
 
-    @Test fun `repository propagates server failures`() = runTest {
-        for (status in listOf(400, 404, 500)) {
-            var actualStatus: Int? = null
-            try {
-                repository(status).addFriend("ACD347")
-            } catch (error: NetworkError.ServerError) {
-                actualStatus = error.code
-            }
-            assertEquals(status, actualStatus)
+    @Test fun `adding a friend tells the server's refusals apart`() = runTest {
+        suspend fun refusal(status: Int, body: String = "", headers: Map<String, String> = emptyMap()): Throwable? = try {
+            repositoryAnswering(body, status, headers).addFriend("ACD347")
+            null
+        } catch (e: Exception) {
+            e
         }
+
+        assertEquals(AddFriendError.InvalidCode, refusal(400, """{"statusCode":400,"message":"Invalid friend code"}"""))
+        assertEquals(AddFriendError.InvalidCode, refusal(400, "not json"))
+        // As production answers: the code nested in the error's message.
+        assertEquals(
+            AddFriendError.OwnCode,
+            refusal(400, """{"message":{"code":"SELF_FRIENDSHIP","message":"You cannot add yourself as a friend"},"statusCode":400,"path":"/api/v2/friends"}""")
+        )
+        assertEquals(AddFriendError.OwnCode, refusal(400, """{"code":"SELF_FRIENDSHIP","message":"You cannot add yourself as a friend"}"""))
+        assertEquals(AddFriendError.TooManyAttempts(120), refusal(429, headers = mapOf("Retry-After" to "120")))
+        assertEquals(AddFriendError.TooManyAttempts(null), refusal(429))
+        assertEquals(AddFriendError.Unavailable, refusal(503))
+        assertTrue(refusal(404) is NetworkError.NotFound)
+        assertEquals(500, (refusal(500) as NetworkError.ServerError).code)
+        assertNull(refusal(201))
+    }
+
+    @Test fun `a refused code isn't reported as a crash`() = runTest {
+        val crashlytics = MockCrashlyticsService()
+        val useCase = FriendUseCase(FailingRepository(AddFriendError.OwnCode), crashlytics)
+
+        val thrown = try {
+            useCase.addFriend("ACD347")
+            null
+        } catch (e: Exception) {
+            e
+        }
+
+        assertEquals(AddFriendError.OwnCode, thrown)
+        assertNull(crashlytics.lastRecordedError)
     }
 
     @Test fun `use case records failures and wraps unknown errors`() = runTest {
@@ -182,13 +213,19 @@ class FriendDataTest {
 
     private fun Request.line() = "$method ${url.encodedPath}${url.encodedQuery?.let { "?$it" }.orEmpty()}"
 
-    private fun repositoryAnswering(body: String, onRequest: (Request) -> Unit = {}): OTLFriendRepository {
+    private fun repositoryAnswering(
+        body: String,
+        status: Int = 200,
+        headers: Map<String, String> = emptyMap(),
+        onRequest: (Request) -> Unit = {},
+    ): OTLFriendRepository {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             onRequest(chain.request())
             Response.Builder()
                 .request(chain.request())
                 .protocol(Protocol.HTTP_1_1)
-                .code(200)
+                .code(status)
+                .apply { headers.forEach { (name, value) -> header(name, value) } }
                 .message("Test response")
                 .body(body.toResponseBody("application/json".toMediaType()))
                 .build()

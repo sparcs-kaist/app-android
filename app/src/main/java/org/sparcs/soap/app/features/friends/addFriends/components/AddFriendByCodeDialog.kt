@@ -1,5 +1,9 @@
 package org.sparcs.soap.app.features.friends.addFriends.components
 
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,9 +44,9 @@ fun AddFriendByCodeDialog(
     onAdd: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var input by rememberSaveable { mutableStateOf("") }
+    val input = rememberTextFieldState()
     val focusRequester = remember { FocusRequester() }
-    val code = FriendCode.normalized(input)
+    val code = FriendCode.normalized(input.text.toString())
     val submit = { if (code != null && !isAdding) onAdd(code) }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -54,12 +58,11 @@ fun AddFriendByCodeDialog(
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.add_friends_code_dialog_message))
                 OutlinedTextField(
-                    value = input,
-                    // Friend codes are six upper-cased ASCII letters and digits,
-                    // so anything else never reaches the field.
-                    onValueChange = { input = FriendCode.sanitized(it) },
+                    state = input,
+                    // Only what a code can hold ever reaches the field.
+                    inputTransformation = FriendCodeInputTransformation,
                     placeholder = { Text(stringResource(R.string.add_friends_code_placeholder)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     enabled = !isAdding,
                     textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 20.sp, letterSpacing = 4.sp),
                     keyboardOptions = KeyboardOptions(
@@ -68,7 +71,7 @@ fun AddFriendByCodeDialog(
                         keyboardType = KeyboardType.Ascii,
                         imeAction = ImeAction.Done
                     ),
-                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    onKeyboardAction = { submit() },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
@@ -90,6 +93,18 @@ fun AddFriendByCodeDialog(
             }
         }
     )
+}
+
+/**
+ * Keeps the field to [FriendCode.sanitized] text. Applied inside the field's own edit pipeline,
+ * unlike filtering in `onValueChange`, so fast typing or a paste can't race it and lose characters.
+ */
+private object FriendCodeInputTransformation : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val current = asCharSequence().toString()
+        val sanitized = FriendCode.sanitized(current)
+        if (sanitized != current) replace(0, length, sanitized)
+    }
 }
 
 @Preview

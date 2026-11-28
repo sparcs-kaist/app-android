@@ -119,8 +119,8 @@ class NearbyFriendsManagerTest {
         configure: (alice: Phone, bob: Phone) -> Unit = { _, _ -> },
     ): Triple<Phone, Phone, FakeNearbyRelayRepository> {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val alice = Phone("Alice", "ALI456", relay, this)
-        val bob = Phone("Bob", "BOB123", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        val bob = Phone("Bob", "DAVE39", relay, this)
         configure(alice, bob)
         alice.job = launch { alice.manager.run() }
         bob.job = launch { bob.manager.run() }
@@ -247,8 +247,8 @@ class NearbyFriendsManagerTest {
         bob.manager.accept(alice.session.tokenHex)
         nearEachOther(alice, bob)
 
-        assertEquals("BOB123", alice.friends.lastAddedCode)
-        assertEquals("ALI456", bob.friends.lastAddedCode)
+        assertEquals("DAVE39", alice.friends.lastAddedCode)
+        assertEquals("ALEC47", bob.friends.lastAddedCode)
         assertEquals(NearbyPeerState.Added, alice.state(bob))
         assertEquals(NearbyPeerState.Added, bob.state(alice))
         stop(alice, bob)
@@ -265,8 +265,8 @@ class NearbyFriendsManagerTest {
 
         assertEquals(NearbyPeerState.Added, alice.state(bob))
         assertEquals(NearbyPeerState.Added, bob.state(alice))
-        assertEquals("BOB123", alice.friends.lastAddedCode)
-        assertEquals("ALI456", bob.friends.lastAddedCode)
+        assertEquals("DAVE39", alice.friends.lastAddedCode)
+        assertEquals("ALEC47", bob.friends.lastAddedCode)
         stop(alice, bob)
     }
 
@@ -394,7 +394,7 @@ class NearbyFriendsManagerTest {
     @Test
     fun `a presence that doesn't match the beacon is never shown`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val alice = Phone("Alice", "ALI456", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
         alice.job = launch { alice.manager.run() }
         runCurrent()
         // A relay swapping in its own key under Bob's mailbox: correctly
@@ -505,11 +505,11 @@ class NearbyFriendsManagerTest {
         assertEquals(NearbyPeerState.Adding, bob.state(alice))
 
         // The code comes back; tapping the failed bubble confirms and adds.
-        alice.friends.fetchMyCodeResult = Result.success("ALI456")
+        alice.friends.fetchMyCodeResult = Result.success("ALEC47")
         alice.manager.request(bob.session.tokenHex)
         nearEachOther(alice, bob, 2_000)
-        assertEquals("BOB123", alice.friends.lastAddedCode)
-        assertEquals("ALI456", bob.friends.lastAddedCode)
+        assertEquals("DAVE39", alice.friends.lastAddedCode)
+        assertEquals("ALEC47", bob.friends.lastAddedCode)
         assertEquals(NearbyPeerState.Added, alice.state(bob))
         assertEquals(NearbyPeerState.Added, bob.state(alice))
         stop(alice, bob)
@@ -518,7 +518,7 @@ class NearbyFriendsManagerTest {
     @Test
     fun `an accept whose confirm never arrives fails and a tap starts over`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val bob = Phone("Bob", "BOB123", relay, this)
+        val bob = Phone("Bob", "DAVE39", relay, this)
         bob.job = launch { bob.manager.run() }
         runCurrent()
         // A requester that publishes and asks, then never answers again.
@@ -580,8 +580,8 @@ class NearbyFriendsManagerTest {
     @Test
     fun `peers keep their first-seen order as signal strength changes`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val bob = Phone("Bob", "BOB123", relay, this)
-        val alice = Phone("Alice", "ALI456", relay, this)
+        val bob = Phone("Bob", "DAVE39", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
         val carol = Phone("Carol", "CAR789", relay, this)
         val dave = Phone("Dave", "DAV012", relay, this)
         val all = listOf(bob, alice, carol, dave)
@@ -638,7 +638,7 @@ class NearbyFriendsManagerTest {
         alice.friends.lastAddedCode = null
         alice.manager.request(bob.session.tokenHex)
         nearEachOther(alice, bob, 1_000)
-        assertEquals("BOB123", alice.friends.lastAddedCode)
+        assertEquals("DAVE39", alice.friends.lastAddedCode)
         assertEquals(NearbyPeerState.Added, alice.state(bob))
         stop(alice, bob)
     }
@@ -668,7 +668,7 @@ class NearbyFriendsManagerTest {
     @Test
     fun `the beacon only advertises once the presence is published`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }.apply { failPuts = true }
-        val alice = Phone("Alice", "ALI456", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
         alice.job = launch { alice.manager.run() }
         advanceTimeBy(5_000)
         runCurrent()
@@ -743,7 +743,7 @@ class NearbyFriendsManagerTest {
     @Test
     fun `advertising stays off until a rotated session publishes`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val alice = Phone("Alice", "ALI456", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
         alice.job = launch { alice.manager.run() }
         runCurrent()
         assertTrue(alice.beacon.advertisedToken != null)
@@ -769,7 +769,7 @@ class NearbyFriendsManagerTest {
     @Test
     fun `publish failures retry with backoff, then mailbox starts`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }.apply { failPuts = true }
-        val alice = Phone("Alice", "ALI456", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
         val job = launch { alice.manager.run() }
         advanceTimeBy(5_000)
         runCurrent()
@@ -788,8 +788,8 @@ class NearbyFriendsManagerTest {
     @Test
     fun `presence name falls back when OTL is unavailable`() = runTest {
         val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
-        val alice = Phone("Alice", "ALI456", relay, this).apply { users.otlUser = null }
-        val bob = Phone("Bob", "BOB123", relay, this)
+        val alice = Phone("Alice", "ALEC47", relay, this).apply { users.otlUser = null }
+        val bob = Phone("Bob", "DAVE39", relay, this)
         alice.job = launch { alice.manager.run() }
         bob.job = launch { bob.manager.run() }
         runCurrent()

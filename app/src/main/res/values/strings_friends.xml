@@ -2,6 +2,19 @@
 <resources>
     <!-- Friends list -->
     <string name="friends_title">Friends</string>
+    <string name="add_friend_error_title">Couldn’t add friend</string>
+    <string name="add_friend_error_invalid_code">No one has this code. Check it with your friend.</string>
+    <string name="add_friend_error_own_code">This is your own code. Enter your friend’s code instead.</string>
+    <string name="add_friend_error_unavailable">Adding friends by code isn’t available right now. Try again later.</string>
+    <string name="add_friend_error_too_many_later">Too many attempts. Try again later.</string>
+    <plurals name="add_friend_error_too_many_minutes">
+        <item quantity="one">Too many attempts. Try again in %d minute.</item>
+        <item quantity="other">Too many attempts. Try again in %d minutes.</item>
+    </plurals>
+    <plurals name="add_friend_error_too_many_hours">
+        <item quantity="one">Too many attempts. Try again in %d hour.</item>
+        <item quantity="other">Too many attempts. Try again in %d hours.</item>
+    </plurals>
     <string name="friends_section_favorites">Favorites</string>
     <string name="friends_add_friend">Add friend</string>
     <string name="friends_empty_title">No friends yet</string>

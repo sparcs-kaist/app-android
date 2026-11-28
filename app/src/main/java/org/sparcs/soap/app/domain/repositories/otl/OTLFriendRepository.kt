@@ -1,6 +1,9 @@
 package org.sparcs.soap.app.domain.repositories.otl
 
 import com.google.gson.Gson
+import com.google.gson.JsonObject
+import org.sparcs.soap.app.domain.error.NetworkError
+import org.sparcs.soap.app.domain.error.otl.AddFriendError
 import org.sparcs.soap.app.domain.models.otl.FriendList
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
@@ -32,8 +35,37 @@ class OTLFriendRepository @Inject constructor(
         api.fetchFriends()
     }.toModel()
 
-    override suspend fun addFriend(code: String) = safeApiCall(gson) {
-        api.addFriend(AddFriendRequestDTO(code = code))
+    /** Turns the server's refusals into [AddFriendError]s the user can act on. */
+    override suspend fun addFriend(code: String) {
+        val response = safeApiCall(gson) { api.addFriend(AddFriendRequestDTO(code = code)) }
+        response.errorBody().use { errorBody ->
+            when (response.code()) {
+                in 200..299 -> return
+                400 -> {
+                    val errorCode = errorBody?.string()?.let(::errorCode)
+                    throw if (errorCode == "SELF_FRIENDSHIP") AddFriendError.OwnCode else AddFriendError.InvalidCode
+                }
+                429 -> throw AddFriendError.TooManyAttempts(response.headers()["Retry-After"]?.trim()?.toLongOrNull())
+                503 -> throw AddFriendError.Unavailable
+                401 -> throw NetworkError.Unauthorized()
+                404 -> throw NetworkError.NotFound()
+                else -> throw NetworkError.ServerError(response.code(), null)
+            }
+        }
+    }
+
+    /**
+     * The machine-readable `code` some otlplus-server errors carry, such as `SELF_FRIENDSHIP`.
+     * Production nests it in the error's `message` (`{"message":{"code":…},"statusCode":400}`);
+     * a bare `{"code":…}` is read too.
+     */
+    private fun errorCode(body: String): String? = try {
+        val json = gson.fromJson(body, JsonObject::class.java)
+        val nested = json?.get("message")?.takeIf { it.isJsonObject }?.asJsonObject
+        listOfNotNull(nested?.get("code"), json?.get("code"))
+            .firstOrNull { it.isJsonPrimitive }?.asString
+    } catch (e: Exception) {
+        null
     }
 
     override suspend fun deleteFriend(id: Int) = safeApiCall(gson) {

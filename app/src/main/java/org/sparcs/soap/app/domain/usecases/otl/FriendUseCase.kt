@@ -3,6 +3,7 @@ package org.sparcs.soap.app.domain.usecases.otl
 import kotlinx.coroutines.CancellationException
 import org.sparcs.soap.app.domain.error.CrashContext
 import org.sparcs.soap.app.domain.error.NetworkError
+import org.sparcs.soap.app.domain.error.otl.AddFriendError
 import org.sparcs.soap.app.domain.error.otl.FriendUseCaseError
 import org.sparcs.soap.app.domain.models.otl.FriendList
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
@@ -89,6 +90,9 @@ class FriendUseCase @Inject constructor(
             action()
         } catch (e: CancellationException) {
             throw e
+        } catch (refusal: AddFriendError) {
+            // The user's to fix, such as a mistyped code, so not a crash to report.
+            throw refusal
         } catch (networkError: NetworkError) {
             crashlyticsService?.record(networkError as Throwable, context)
             throw networkError
