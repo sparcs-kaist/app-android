@@ -130,6 +130,17 @@ class FriendDataTest {
         assertEquals(FriendTimetableTerm(2025, SemesterType.SPRING), friends.sameCourse.single().term)
     }
 
+    @Test fun `friends in a lecture list favourites first, then the newest semester, then by name`() = runTest {
+        fun entry(id: Int, name: String, favorite: Boolean, year: Int, semester: Int) =
+            """{"id":$id,"name":"$name","isFavorite":$favorite,"timetable":{"id":null,"year":$year,"semester":$semester}}"""
+        val friends = repositoryAnswering(
+            """{"sameLecture":[],"sameCourseOtherSemester":[
+            |${entry(1, "Zoe", false, 2026, 1)},${entry(2, "minho", false, 2025, 3)},${entry(3, "Bora", true, 2024, 1)},
+            |${entry(4, "Ari", false, 2026, 1)},${entry(5, "Chan", true, 2025, 1)}]}""".trimMargin()
+        ).fetchLectureFriends(11)
+        assertEquals(listOf("Chan", "Bora", "Ari", "Zoe", "minho"), friends.sameCourse.map { it.friend.name })
+    }
+
     @Test fun `no overlaps is empty`() = runTest {
         assertTrue(repositoryAnswering("{}").fetchLectureFriends(11).isEmpty)
     }

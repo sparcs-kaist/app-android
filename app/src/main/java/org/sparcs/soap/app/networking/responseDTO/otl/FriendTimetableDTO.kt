@@ -72,8 +72,8 @@ data class LectureFriendsDTO(
     }
 
     fun toModel() = LectureFriends(
-        sameLecture = sameLecture.orEmpty().map { it.toModel() },
-        sameCourse = sameCourseOtherSemester.orEmpty().map { it.toModel() },
+        sameLecture = LectureFriends.ordered(sameLecture.orEmpty().map { it.toModel() }),
+        sameCourse = LectureFriends.ordered(sameCourseOtherSemester.orEmpty().map { it.toModel() }),
     )
 }
 

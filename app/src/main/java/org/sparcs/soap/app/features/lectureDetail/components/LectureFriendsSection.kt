@@ -1,5 +1,16 @@
 package org.sparcs.soap.app.features.lectureDetail.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import org.sparcs.soap.app.features.friends.FavoriteColor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -106,7 +117,11 @@ private fun FriendChip(entry: LectureFriends.Entry, showsTerm: Boolean, onClick:
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            InitialsAvatar(name = entry.friend.name, size = AVATAR_SIZE)
+            Box {
+                InitialsAvatar(name = entry.friend.name, size = AVATAR_SIZE)
+                // Where the friends list puts its in-class dot.
+                if (entry.friend.isFavorite) FavoriteBadge(Modifier.align(Alignment.BottomEnd))
+            }
             // Fixed, so two lines of text can't grow the pill past the avatar.
             Column(modifier = Modifier.height(AVATAR_SIZE), verticalArrangement = Arrangement.Center) {
                 Text(
@@ -126,6 +141,23 @@ private fun FriendChip(entry: LectureFriends.Entry, showsTerm: Boolean, onClick:
                 }
             }
         }
+    }
+}
+
+/** A white star on yellow, set apart from the avatar by a ring of the chip's own colour. */
+@Composable
+private fun FavoriteBadge(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.friends_favorite_badge)
+    Box(
+        modifier = modifier
+            .size(14.dp)
+            .border(1.5.dp, CardDefaults.cardColors().containerColor, CircleShape)
+            .padding(1.5.dp)
+            .background(FavoriteColor, CircleShape)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.Star, contentDescription = null, tint = Color.White, modifier = Modifier.size(8.dp))
     }
 }
 

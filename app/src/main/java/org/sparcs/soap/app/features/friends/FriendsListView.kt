@@ -545,7 +545,7 @@ internal fun FriendsMessage(
     }
 }
 
-private val FavoriteColor = Color(0xFFF9AB00)
+internal val FavoriteColor = Color(0xFFF9AB00)
 
 @Composable
 internal fun inClassColor(): Color =

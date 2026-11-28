@@ -1,6 +1,7 @@
 package org.sparcs.soap.app.domain.models.otl
 
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import java.text.Collator
 
 /** A semester someone has a timetable for: one they shared, or the lectures they enrolled in. */
 data class FriendTimetableTerm(
@@ -40,6 +41,18 @@ data class LectureFriends(
     )
 
     val isEmpty: Boolean get() = sameLecture.isEmpty() && sameCourse.isEmpty()
+
+    companion object {
+        /** Favourites first, then the most recent semester, then by name so the order holds still. */
+        fun ordered(entries: List<Entry>): List<Entry> {
+            val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
+            return entries.sortedWith(
+                compareByDescending<Entry> { it.friend.isFavorite }
+                    .thenByDescending { it.term }
+                    .thenComparator { lhs, rhs -> collator.compare(lhs.friend.name, rhs.friend.name) }
+            )
+        }
+    }
 }
 
 /** Which of a semester's timetables the user's friends see. */
