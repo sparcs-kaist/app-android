@@ -62,6 +62,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import org.sparcs.soap.R
+import org.sparcs.soap.app.shared.views.contentViews.GlobalAlertDialog
 import org.sparcs.soap.app.domain.models.nearby.NearbyPeer
 import org.sparcs.soap.app.domain.models.nearby.NearbyPeerState
 import org.sparcs.soap.app.domain.models.nearby.NearbyUnavailableReason
@@ -98,6 +99,8 @@ fun AddFriendsRoute(
     val myCode by friendsViewModel.myCode.collectAsState()
     val isMyCodeUnavailable by friendsViewModel.isMyCodeUnavailable.collectAsState()
     val isAddingFriend by friendsViewModel.isAddingFriend.collectAsState()
+    val isResettingCode by friendsViewModel.isResettingCode.collectAsState()
+    val codeResetError by friendsViewModel.codeResetError.collectAsState()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -131,7 +134,17 @@ fun AddFriendsRoute(
         onTapPeer = nearbyViewModel::tap,
         onAcceptPeer = nearbyViewModel::accept,
         onDeclinePeer = nearbyViewModel::decline,
-        onAddByCode = { code -> friendsViewModel.addFriend(code, onComplete = onClose) }
+        onAddByCode = { code -> friendsViewModel.addFriend(code, onComplete = onClose) },
+        isResettingCode = isResettingCode,
+        // Nearby must hand out the new code from then on.
+        onResetCode = { friendsViewModel.resetMyCode(onReset = nearbyViewModel::myCodeChanged) },
+    )
+
+    // Here, not on the Friends list: that one is behind this screen.
+    GlobalAlertDialog(
+        isPresented = codeResetError != null,
+        state = codeResetError,
+        onDismiss = friendsViewModel::dismissCodeResetError
     )
 }
 
@@ -162,6 +175,8 @@ fun AddFriendsView(
     onAcceptPeer: (NearbyPeer) -> Unit,
     onDeclinePeer: (NearbyPeer) -> Unit,
     onAddByCode: (String) -> Unit,
+    isResettingCode: Boolean = false,
+    onResetCode: (() -> Unit)? = null,
 ) {
     // Always dark, like iOS: the content sits on the dark mesh gradient.
     MaterialTheme(colorScheme = DarkColorScheme) {
@@ -180,7 +195,9 @@ fun AddFriendsView(
                 onTapPeer = onTapPeer,
                 onAcceptPeer = onAcceptPeer,
                 onDeclinePeer = onDeclinePeer,
-                onAddByCode = onAddByCode
+                onAddByCode = onAddByCode,
+                isResettingCode = isResettingCode,
+                onResetCode = onResetCode,
             )
         }
     }
@@ -201,6 +218,8 @@ private fun AddFriendsScaffold(
     onAcceptPeer: (NearbyPeer) -> Unit,
     onDeclinePeer: (NearbyPeer) -> Unit,
     onAddByCode: (String) -> Unit,
+    isResettingCode: Boolean,
+    onResetCode: (() -> Unit)?,
 ) {
     var isCodeDialogPresented by rememberSaveable { mutableStateOf(false) }
     val incomingPeers = if (isNearbyEnabled) nearbyState.incomingPeers else emptyList()
@@ -240,7 +259,12 @@ private fun AddFriendsScaffold(
                         onDecline = onDeclinePeer
                     )
                 }
-                MyFriendCodeRow(code = myCode, isUnavailable = isMyCodeUnavailable)
+                MyFriendCodeRow(
+                    code = myCode,
+                    isUnavailable = isMyCodeUnavailable,
+                    isResetting = isResettingCode,
+                    onReset = onResetCode,
+                )
                 Button(
                     onClick = { isCodeDialogPresented = true },
                     modifier = Modifier.fillMaxWidth()

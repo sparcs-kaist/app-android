@@ -255,6 +255,23 @@ class NearbyFriendsManagerTest {
     }
 
     @Test
+    fun `a reset code is handed out afterwards`() = runTest {
+        val (alice, bob, _) = phones()
+        nearEachOther(alice, bob)
+        // Bob resets his code while Add Friends is open; the old one no longer works.
+        bob.friends.fetchMyCodeResult = Result.success("NEWC77")
+        bob.manager.myCodeChanged()
+
+        alice.manager.request(bob.session.tokenHex)
+        nearEachOther(alice, bob, 1_000)
+        bob.manager.accept(alice.session.tokenHex)
+        nearEachOther(alice, bob)
+
+        assertEquals("NEWC77", alice.friends.lastAddedCode)
+        stop(alice, bob)
+    }
+
+    @Test
     fun `simultaneous requests become one exchange`() = runTest {
         val (alice, bob, _) = phones()
         nearEachOther(alice, bob)

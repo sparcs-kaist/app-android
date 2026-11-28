@@ -42,6 +42,19 @@ interface FriendsListViewModelProtocol {
     fun refresh()
     fun loadMyCode()
     fun addFriend(code: String, onComplete: () -> Unit = {})
+
+    /** A code reset is in flight. */
+    val isResettingCode: StateFlow<Boolean>
+
+    /** Why a reset failed; shown by Add Friends, which is in front when it does. */
+    val codeResetError: StateFlow<AlertState?>
+
+    /**
+     * Replaces the user's code with a new one. The old code stops working; friends stay.
+     * [onReset] runs once the code has changed.
+     */
+    fun resetMyCode(onReset: () -> Unit = {})
+    fun dismissCodeResetError()
     fun delete(friend: Friend)
     fun toggleFavorite(friend: Friend)
     fun dismissAlert()
@@ -76,6 +89,12 @@ class FriendsListViewModel @Inject constructor(
 
     private val _isAddingFriend = MutableStateFlow(false)
     override val isAddingFriend: StateFlow<Boolean> = _isAddingFriend.asStateFlow()
+
+    private val _isResettingCode = MutableStateFlow(false)
+    override val isResettingCode: StateFlow<Boolean> = _isResettingCode.asStateFlow()
+
+    private val _codeResetError = MutableStateFlow<AlertState?>(null)
+    override val codeResetError: StateFlow<AlertState?> = _codeResetError.asStateFlow()
 
     private val _alertState = MutableStateFlow<AlertState?>(null)
     override val alertState: StateFlow<AlertState?> = _alertState.asStateFlow()
@@ -128,6 +147,33 @@ class FriendsListViewModel @Inject constructor(
             // Success or failure (the alert shows on the list), but not on cancellation.
             onComplete()
         }
+    }
+
+    override fun resetMyCode(onReset: () -> Unit) {
+        if (_isResettingCode.value) return
+        _isResettingCode.value = true
+        viewModelScope.launch {
+            try {
+                _myCode.value = friendUseCase.regenerateMyCode()
+                _isMyCodeUnavailable.value = false
+                analyticsService.logEvent(FriendsListViewEvent.CodeReset)
+                onReset()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                crashlyticsService.recordException(e)
+                _codeResetError.value = e.toAlertState(R.string.error_unknown_try_again)
+                    .copy(titleResId = R.string.add_friends_reset_code_error)
+                // The reset may have gone through with only its answer lost: show what the server holds.
+                loadMyCode()
+            } finally {
+                _isResettingCode.value = false
+            }
+        }
+    }
+
+    override fun dismissCodeResetError() {
+        _codeResetError.value = null
     }
 
     override fun delete(friend: Friend) {

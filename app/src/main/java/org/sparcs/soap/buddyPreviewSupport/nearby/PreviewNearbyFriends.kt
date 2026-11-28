@@ -87,6 +87,7 @@ class PreviewNearbyFriendsManager : NearbyFriendsManagerProtocol {
     }
 
     override fun decline(peerId: String) = set(peerId, NearbyPeerState.Idle)
+    override fun myCodeChanged() {}
 
     private fun state(id: String) = _peers.value.firstOrNull { it.id == id }?.state
 

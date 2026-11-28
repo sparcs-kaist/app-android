@@ -59,6 +59,9 @@ interface NearbyFriendsManagerProtocol {
     fun cancel(peerId: String)
     fun accept(peerId: String)
     fun decline(peerId: String)
+
+    /** The user's friend code was reset: hand out the new one from now on. */
+    fun myCodeChanged()
 }
 
 /**
@@ -177,6 +180,9 @@ class NearbyFriendsManager(
     private val seenMessageIds = HashSet<String>()
     private var nextOrder = 0L
     private var myCode: String? = null
+
+    /** Bumped by every code reset, so a fetch that began before one can't store the old code. */
+    private var codeGeneration = 0
     private var republish = Channel<Unit>(Channel.CONFLATED)
     /** When the current session's presence lapses on the relay; `null` before the first publish. */
     private var presenceExpiresAt: Long? = null
@@ -187,7 +193,7 @@ class NearbyFriendsManager(
         peersById.clear()
         try {
             coroutineScope {
-                launch { myCode = fetchMyCode() }
+                launch { fetchAndKeepMyCode() }
                 // Each pass is one session; it returns only when its presence
                 // expired unrenewed, and the next pass starts with a new token.
                 while (true) runSession(newSession())
@@ -691,7 +697,22 @@ class NearbyFriendsManager(
     }
 
     /** The code fetched when the session started, or one more attempt if that failed. */
-    private suspend fun myCodeWithRetry(): String? = myCode ?: fetchMyCode()?.also { myCode = it }
+    private suspend fun myCodeWithRetry(): String? = myCode ?: fetchAndKeepMyCode()
+
+    /** Fetches the code and keeps it. A reset while it was in flight makes it fetch again. */
+    private suspend fun fetchAndKeepMyCode(): String? {
+        val generation = codeGeneration
+        val code = fetchMyCode() ?: return null
+        if (generation != codeGeneration) return fetchAndKeepMyCode()
+        myCode = code
+        return code
+    }
+
+    override fun myCodeChanged() {
+        // [myCodeWithRetry] fetches the new one when an exchange next needs it.
+        codeGeneration++
+        myCode = null
+    }
 
     /**
      * Requester side after their accept: send our code, then add theirs. Without

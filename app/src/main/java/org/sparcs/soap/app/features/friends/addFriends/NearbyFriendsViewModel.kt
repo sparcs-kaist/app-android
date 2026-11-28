@@ -147,6 +147,9 @@ class NearbyFriendsViewModel(
 
     fun decline(peer: NearbyPeer) = manager.decline(peer.id)
 
+    /** Nearby keeps the user's code for the session; after a reset it must not hand out the old one. */
+    fun myCodeChanged() = manager.myCodeChanged()
+
     private fun stateOf(id: String): NearbyPeerState? =
         _viewState.value.peers.firstOrNull { it.id == id }?.state
 }

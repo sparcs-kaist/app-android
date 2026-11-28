@@ -13,6 +13,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
+import retrofit2.http.PUT
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -36,6 +37,10 @@ interface OTLFriendApi {
 
     @GET("api/v2/friends/code")
     suspend fun fetchMyCode(): FriendCodeResponseDTO
+
+    /** Retires the user's code and issues a new one; friends already added stay. */
+    @PUT("api/v2/friends/code")
+    suspend fun regenerateMyCode(): FriendCodeResponseDTO
 
     /** The semesters a friend shares a timetable, or their enrolled lectures, in. */
     @GET("api/v2/friends/{friendId}/timetables/shared/semesters")

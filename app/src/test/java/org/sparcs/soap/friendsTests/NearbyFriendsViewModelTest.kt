@@ -48,6 +48,7 @@ private class RecordingManager : NearbyFriendsManagerProtocol {
     override fun cancel(peerId: String) { calls += "cancel:$peerId" }
     override fun accept(peerId: String) { calls += "accept:$peerId" }
     override fun decline(peerId: String) { calls += "decline:$peerId" }
+    override fun myCodeChanged() { calls += "myCodeChanged" }
 }
 
 private class ControllableBeacon(initial: NearbyBluetoothAvailability, override val canAdvertise: Boolean = true) :

@@ -57,6 +57,10 @@
     <string name="add_friends_add">추가</string>
     <string name="add_friends_your_code">내 코드</string>
     <string name="add_friends_code_unavailable">사용할 수 없음</string>
+    <string name="add_friends_reset_code">코드 재발급</string>
+    <string name="add_friends_reset_code_title">코드를 재발급하시겠습니까?</string>
+    <string name="add_friends_reset_code_message">지금 코드는 더 이상 사용할 수 없게 됩니다. 이미 추가한 친구는 그대로 유지됩니다.</string>
+    <string name="add_friends_reset_code_error">코드를 재발급할 수 없음</string>
     <string name="add_friends_copy_code">코드 복사</string>
     <string name="add_friends_code_copied">코드를 복사했습니다</string>
     <string name="add_friends_code_only_title">코드로 친구 추가하기</string>

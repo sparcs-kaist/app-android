@@ -18,6 +18,8 @@ class PreviewFriendsListViewModel(
     override val isRefreshing: StateFlow<Boolean> = MutableStateFlow(false)
     override val isAddingFriend: StateFlow<Boolean> = MutableStateFlow(false)
     override val alertState: StateFlow<AlertState?> = MutableStateFlow(null)
+    override val isResettingCode: StateFlow<Boolean> = MutableStateFlow(false)
+    override val codeResetError: StateFlow<AlertState?> = MutableStateFlow(null)
 
     override fun load() {}
     override fun refresh() {}
@@ -26,4 +28,6 @@ class PreviewFriendsListViewModel(
     override fun delete(friend: Friend) {}
     override fun toggleFavorite(friend: Friend) {}
     override fun dismissAlert() {}
+    override fun resetMyCode(onReset: () -> Unit) = onReset()
+    override fun dismissCodeResetError() {}
 }

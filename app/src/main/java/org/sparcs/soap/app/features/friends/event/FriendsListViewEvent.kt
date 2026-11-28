@@ -8,6 +8,7 @@ sealed class FriendsListViewEvent : Event {
     data object FriendDeleted : FriendsListViewEvent()
     data object FavoriteToggled : FriendsListViewEvent()
     data object SharedTimetableChanged : FriendsListViewEvent()
+    data object CodeReset : FriendsListViewEvent()
 
     override val source: String
         get() = "FriendsListView"
@@ -19,6 +20,7 @@ sealed class FriendsListViewEvent : Event {
             is FriendDeleted -> "friend_deleted"
             is FavoriteToggled -> "friend_favorite_toggled"
             is SharedTimetableChanged -> "friend_shared_timetable_changed"
+            is CodeReset -> "friend_code_reset"
         }
 
     override val parameters: Map<String, Any>

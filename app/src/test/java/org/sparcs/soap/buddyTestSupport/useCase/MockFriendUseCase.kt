@@ -17,6 +17,8 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     var deleteFriendResult: Result<Unit> = Result.success(Unit)
     var setFavoriteResult: Result<Unit> = Result.success(Unit)
     var fetchMyCodeResult: Result<String> = Result.success("ACD347")
+    var regenerateMyCodeResult: Result<String> = Result.success("TUVW79")
+    var regenerateMyCodeCallCount = 0
     var fetchSharedTimetableTermsResult: Result<List<FriendTimetableTerm>> = Result.success(emptyList())
     var fetchSharedTimetableResult: Result<FriendTimetable>? = null
     val fetchedSharedTimetableTerms = mutableListOf<FriendTimetableTerm>()
@@ -52,6 +54,11 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     override suspend fun fetchMyCode(): String {
         fetchMyCodeCallCount += 1
         return fetchMyCodeResult.getOrThrow()
+    }
+
+    override suspend fun regenerateMyCode(): String {
+        regenerateMyCodeCallCount += 1
+        return regenerateMyCodeResult.getOrThrow()
     }
 
     override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> =

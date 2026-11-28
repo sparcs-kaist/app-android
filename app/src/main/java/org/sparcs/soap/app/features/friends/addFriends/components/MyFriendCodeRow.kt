@@ -1,5 +1,9 @@
 package org.sparcs.soap.app.features.friends.addFriends.components
 
+import androidx.compose.material.icons.rounded.Autorenew
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import android.content.ClipData
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -45,14 +49,18 @@ import org.sparcs.soap.app.theme.ui.Theme
 
 /**
  * The user's own code on one line, above the "Add friend with code" button.
- * Tapping the code copies it.
+ * Tapping the code copies it; the button beside it issues a new code, after the user confirms.
  */
 @Composable
 fun MyFriendCodeRow(
     code: String?,
     isUnavailable: Boolean,
     modifier: Modifier = Modifier,
+    isResetting: Boolean = false,
+    /** Replaces the code with a new one, after the user confirms. Hidden when `null`. */
+    onReset: (() -> Unit)? = null,
 ) {
+    var isConfirmingReset by remember { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -79,6 +87,34 @@ fun MyFriendCodeRow(
                 else -> CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
             }
         }
+        if (onReset != null && (code != null || isResetting)) {
+            IconButton(onClick = { isConfirmingReset = true }, enabled = !isResetting) {
+                if (isResetting) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Rounded.Autorenew, contentDescription = stringResource(R.string.add_friends_reset_code))
+                }
+            }
+        }
+    }
+
+    if (isConfirmingReset && onReset != null) {
+        AlertDialog(
+            onDismissRequest = { isConfirmingReset = false },
+            title = { Text(stringResource(R.string.add_friends_reset_code_title)) },
+            text = { Text(stringResource(R.string.add_friends_reset_code_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    isConfirmingReset = false
+                    onReset()
+                }) {
+                    Text(stringResource(R.string.add_friends_reset_code), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { isConfirmingReset = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
     }
 }
 

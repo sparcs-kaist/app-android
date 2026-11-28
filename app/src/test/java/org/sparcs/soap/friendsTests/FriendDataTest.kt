@@ -145,6 +145,13 @@ class FriendDataTest {
         assertTrue(repositoryAnswering("{}").fetchLectureFriends(11).isEmpty)
     }
 
+    @Test fun `resetting the code replaces it`() = runTest {
+        val requests = mutableListOf<Request>()
+        val code = repositoryAnswering("""{"code":"TUVW79"}""") { requests += it }.regenerateMyCode()
+        assertEquals("PUT /api/v2/friends/code", requests.single().line())
+        assertEquals("TUVW79", code)
+    }
+
     @Test fun `repository reads my code`() = runTest {
         assertEquals("ACD347", repository(200).fetchMyCode())
     }
@@ -274,6 +281,7 @@ class FriendDataTest {
         override suspend fun deleteFriend(id: Int) = throw error
         override suspend fun setFavorite(id: Int, isFavorite: Boolean) = throw error
         override suspend fun fetchMyCode(): String = throw error
+        override suspend fun regenerateMyCode(): String = throw error
         override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> = throw error
         override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable = throw error
         override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends = throw error

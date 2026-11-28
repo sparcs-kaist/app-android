@@ -113,6 +113,36 @@ class FriendsListViewModelTest {
     }
 
     @Test
+    fun `resetting the code shows the new one and says so`() {
+        viewModel.loadMyCode()
+        var reset = false
+
+        viewModel.resetMyCode { reset = true }
+
+        assertEquals("TUVW79", viewModel.myCode.value)
+        assertTrue(reset)
+        assertFalse(viewModel.isResettingCode.value)
+        assertTrue(FriendsListViewEvent.CodeReset in analytics.loggedEvents)
+        assertNull(viewModel.codeResetError.value)
+    }
+
+    @Test
+    fun `a failed reset says why and shows what the server holds`() {
+        useCase.regenerateMyCodeResult = Result.failure(Exception("boom"))
+        useCase.fetchMyCodeResult = Result.success("NEWC77")
+        var reset = false
+
+        viewModel.resetMyCode { reset = true }
+
+        assertFalse(reset)
+        assertEquals(R.string.add_friends_reset_code_error, viewModel.codeResetError.value?.titleResId)
+        // The reset may have gone through with only its answer lost.
+        assertEquals("NEWC77", viewModel.myCode.value)
+        viewModel.dismissCodeResetError()
+        assertNull(viewModel.codeResetError.value)
+    }
+
+    @Test
     fun `refused codes say why, without reporting a crash`() {
         val crashlytics = MockCrashlyticsService()
         val viewModel = FriendsListViewModel(useCase, crashlytics, analytics)

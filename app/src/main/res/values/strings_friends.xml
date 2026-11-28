@@ -60,6 +60,10 @@
     <string name="add_friends_add">Add</string>
     <string name="add_friends_your_code">Your code</string>
     <string name="add_friends_code_unavailable">Unavailable</string>
+    <string name="add_friends_reset_code">Reset code</string>
+    <string name="add_friends_reset_code_title">Reset your code?</string>
+    <string name="add_friends_reset_code_message">Your current code will stop working. Friends you’ve already added stay.</string>
+    <string name="add_friends_reset_code_error">Couldn’t reset code</string>
     <string name="add_friends_copy_code">Copy code</string>
     <string name="add_friends_code_copied">Code copied</string>
     <string name="add_friends_code_only_title">Add friends with a code</string>

@@ -19,6 +19,8 @@ interface FriendUseCaseProtocol {
     suspend fun deleteFriend(id: Int)
     suspend fun setFavorite(id: Int, isFavorite: Boolean)
     suspend fun fetchMyCode(): String
+    /** Retires the user's code, which stops working, and returns a new one. Friends stay. */
+    suspend fun regenerateMyCode(): String
     /** The semesters a friend shows a timetable for, newest first. */
     suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm>
     /** The timetable a friend shares for [term], or their enrolled lectures. */
@@ -58,6 +60,10 @@ class FriendUseCase @Inject constructor(
 
     override suspend fun fetchMyCode(): String = execute("fetchMyCode") {
         friendRepository.fetchMyCode()
+    }
+
+    override suspend fun regenerateMyCode(): String = execute("regenerateMyCode") {
+        friendRepository.regenerateMyCode()
     }
 
     override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> =
