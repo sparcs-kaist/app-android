@@ -243,6 +243,7 @@ object NetworkModule {
             interceptors().add(0, Interceptor { chain ->
                 val accessToken = tokenStorage.getAccessToken()
                 val request = chain.request().newBuilder()
+                    .header("X-Application-Name", Constants.APPLICATION_NAME)
                     .header("Origin", "sparcsapp")
                     .header("Content-Type", "application/json")
                     .apply(extraHeaders)
@@ -279,6 +280,7 @@ object NetworkModule {
                 interceptors().add(0, Interceptor { chain ->
                     chain.proceed(
                         chain.request().newBuilder()
+                            .header("X-Application-Name", Constants.APPLICATION_NAME)
                             .header("Origin", "sparcsapp")
                             .header("Content-Type", "application/json")
                             .build()
@@ -286,7 +288,7 @@ object NetworkModule {
                 })
             }
             .build()
-        return retrofit(Constants.TAXI_BACKEND_URL, client, gson)
+        return retrofit(Constants.FEED_BACKEND_URL, client, gson)
     }
 
     @Provides
@@ -814,10 +816,11 @@ object AuthUseCaseModule {
     @Singleton
     fun provideAuthUseCase(
         authenticationService: AuthenticationServiceProtocol,
+        authRepository: AuthRepositoryProtocol,
         tokenStorage: TokenStorageProtocol,
         araUserRepository: AraUserRepositoryProtocol,
-        feedUserRepository: FeedUserRepositoryProtocol,
         otlUserRepository: OTLUserRepositoryProtocol,
+        taxiUserRepository: TaxiUserRepositoryProtocol,
         taxiChatServiceProvider: Provider<TaxiChatService>,
         fcmUseCase: FCMUseCaseProtocol,
         widgetSyncHelper: WidgetSyncHelper,
@@ -826,10 +829,11 @@ object AuthUseCaseModule {
 
         val useCase = AuthUseCase(
             authenticationService,
+            authRepository,
             tokenStorage,
             araUserRepository,
-            feedUserRepository,
             otlUserRepository,
+            taxiUserRepository,
             fcmUseCase,
             widgetSyncHelper,
             timetableCache,

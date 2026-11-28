@@ -13,6 +13,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.sparcs.soap.R
+import org.sparcs.soap.app.domain.error.auth.AuthUseCaseError
+import org.sparcs.soap.app.domain.error.auth.AuthenticationServiceError
+import org.sparcs.soap.app.domain.error.auth.SignInStep
 import org.sparcs.soap.app.features.signIn.SignInViewModel
 import org.sparcs.soap.buddyTestSupport.useCase.MockAuthUseCase
 import org.sparcs.soap.buddyTestSupport.useCase.MockUserUseCase
@@ -54,5 +58,30 @@ class SignInViewModelTest {
         assertTrue(viewModel.isAlertPresented)
         assertNotNull(viewModel.alertState)
         assertFalse(viewModel.isLoading)
+    }
+
+    @Test
+    fun `closing the SSO page does not present an alert`() = runTest {
+        mockAuthUseCase.signInResult = Result.failure(
+            AuthUseCaseError.SignInFailed(SignInStep.SSO, AuthenticationServiceError.UserCancelled())
+        )
+
+        viewModel.signIn(activity)
+
+        assertFalse(viewModel.isAlertPresented)
+        assertNull(viewModel.alertState)
+        assertFalse(viewModel.isLoading)
+    }
+
+    @Test
+    fun `failed Taxi sign-up names Taxi in the alert`() = runTest {
+        mockAuthUseCase.signInResult = Result.failure(
+            AuthUseCaseError.SignInFailed(SignInStep.TAXI, Exception("Taxi bootstrap failed"))
+        )
+
+        viewModel.signIn(activity)
+
+        assertTrue(viewModel.isAlertPresented)
+        assertEquals(R.string.error_sign_in_failed_taxi, viewModel.alertState?.messageResId)
     }
 }

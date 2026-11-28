@@ -490,7 +490,10 @@
     <string name="unexpected_error">An unexpected error occurred. Please try again later.</string>
     <string name="error_fetch_boards">Failed to load boards.</string>
     <string name="unexpected_error_deleting_comment">An unexpected error occurred while deleting a comment. Please try again later.</string>
-    <string name="error_sign_in_failed">Sign in failed.</string>
+    <string name="error_sign_in_failed_sso">Failed to sign in to SPARCS SSO. Please try again later.</string>
+    <string name="error_sign_in_failed_ara">Failed to sign in to Ara. Please try again later.</string>
+    <string name="error_sign_in_failed_otl">Failed to sign in to OTL. Please try again later.</string>
+    <string name="error_sign_in_failed_taxi">Failed to sign in to Taxi. Please try again later.</string>
     <string name="error_sign_out_failed">Sign out failed.</string>
     <string name="error_refresh_failed">Token refresh failed.</string>
     <string name="error_no_access_token">No access token found. Please sign in again.</string>
