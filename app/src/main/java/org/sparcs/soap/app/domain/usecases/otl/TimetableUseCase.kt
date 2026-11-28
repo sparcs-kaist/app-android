@@ -93,6 +93,15 @@ class TimetableUseCase @Inject constructor(
     private val externalScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val updateJobs = ConcurrentHashMap<String, Job>()
 
+    /**
+     * Per table, how many edits have finished and the table the latest one left (`null` when its
+     * answer couldn't be read). A fetch that started before an edit finished may hold the table
+     * from before it, so it must not be saved over the edit's result.
+     */
+    private val edits = ConcurrentHashMap<Int, EditRecord>()
+
+    private data class EditRecord(val version: Int, val table: Timetable?)
+
     override suspend fun cachedState(semester: Semester?, timetableID: Int?): TimetableCachedState =
         timetableCache.state(semester, timetableID)
 
@@ -149,8 +158,11 @@ class TimetableUseCase @Inject constructor(
 
         return execute(context) {
             try {
+                val version = editVersion(id)
                 val result = otlTimetableRepository.getTimetable(id)
                 currentCoroutineContext().ensureActive()
+                // An edit finished while this was in flight: its answer is at least as new as this one.
+                if (editVersion(id) != version) return@execute edits[id]?.table ?: result
                 timetableCache.store(result, key)
                 wearableDataManager.pushToWatchIfSelected(result, timetableID = id)
                 result
@@ -343,13 +355,13 @@ class TimetableUseCase @Inject constructor(
         val fresh = getTable(timetableID, forceRefresh = true)
         if (draft.conflict(fresh, activityID)) throw ActivityConflictException()
         val edited = otlTimetableRepository.saveActivity(timetableID, activityID, draft.copy(title = draft.title.trim(), location = draft.location.trim()))
-        edited?.also { keep(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
+        edited?.also { keepEdit(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
     }
 
     override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable = timetableCache.withSession {
         updateJobs[timetableID.toString()]?.cancel()
         val edited = otlTimetableRepository.deleteActivity(timetableID, activityID)
-        edited?.also { keep(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
+        edited?.also { keepEdit(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
     }
 
     /**
@@ -357,8 +369,25 @@ class TimetableUseCase @Inject constructor(
      * there is nothing to fetch again. When the answer couldn't be read the edit still went
      * through, so the table is fetched once instead.
      */
-    private suspend fun keepEdited(timetableID: Int, edited: Timetable?): Timetable =
-        (edited ?: otlTimetableRepository.getTimetable(timetableID)).also { keep(it, timetableID) }
+    private suspend fun keepEdited(timetableID: Int, edited: Timetable?): Timetable {
+        if (edited != null) return edited.also { keepEdit(it, timetableID) }
+        // Fetches that began before the edit can't tell their table from the edit's.
+        recordEdit(timetableID, null)
+        return otlTimetableRepository.getTimetable(timetableID).also { keep(it, timetableID) }
+    }
+
+    /** Keeps the table an edit answered with, and marks the edit finished. */
+    private suspend fun keepEdit(table: Timetable, timetableID: Int) {
+        recordEdit(timetableID, table)
+        keep(table, timetableID)
+    }
+
+    private fun editVersion(timetableID: Int): Int = edits[timetableID]?.version ?: 0
+
+    /** Marks an edit of [timetableID] as finished, leaving [table], or nothing known when `null`. */
+    private fun recordEdit(timetableID: Int, table: Timetable?) {
+        edits.compute(timetableID) { _, record -> EditRecord((record?.version ?: 0) + 1, table) }
+    }
 
     /** Saves a fresh copy of a table and passes it on to the watch. */
     private suspend fun keep(table: Timetable, timetableID: Int) {
@@ -367,6 +396,8 @@ class TimetableUseCase @Inject constructor(
     }
 
     private suspend fun refreshAfterActivityWrite(timetableID: Int): Timetable {
+        // Fetches that began before the edit can't tell their table from the edit's.
+        recordEdit(timetableID, null)
         timetableCache.invalidate(timetableID.toString())
         return try { getTable(timetableID, forceRefresh = true) }
         catch (e: Exception) {

@@ -4,7 +4,10 @@ import android.app.Application
 import org.junit.Assert.*
 import org.sparcs.soap.app.cache.*
 import org.sparcs.soap.app.domain.models.otl.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -54,6 +57,24 @@ class ActivityUseCaseTest {
         assertEquals(listOf("delete"), repository.calls)
         assertTrue(cache.timetable("12")!!.activities.isEmpty())
     }
+    @Test fun aReadThatBeganBeforeAnEditCantUndoIt() = runBlocking {
+        val useCase = useCase()
+        repository.answersEdits = true
+        useCase.saveActivity(12, null, ActivityDraft("Study"))
+        val gate = CompletableDeferred<Unit>()
+        repository.readGate = gate
+
+        // A refresh reads the table with the activity, then the delete finishes before it answers.
+        val stale = async { useCase.getTable(12, forceRefresh = true) }
+        yield()
+        repository.readGate = null
+        assertTrue(useCase.deleteActivity(12, 41).activities.isEmpty())
+        gate.complete(Unit)
+
+        assertTrue("The edit's table, not the read's", stale.await().activities.isEmpty())
+        assertTrue("The cache keeps the edit's table", cache.timetable("12")!!.activities.isEmpty())
+    }
+
     @Test fun conflictFromFreshServerDataPreventsWrite() = runBlocking {
         repository.table = repository.table.copy(customBlocks = listOf(TimetableActivity(9, "Busy", "", 0, 540, 600)))
         try { useCase().saveActivity(12, null, ActivityDraft("Study")); fail("Expected conflict") }
@@ -106,11 +127,16 @@ class ActivityUseCaseTest {
         var failure: Exception? = null
         /** Whether edits answer with the table, as the items PATCH does, or with nothing readable. */
         var answersEdits = false
+        /** When set, a read takes the table as it is now but answers only once this completes. */
+        var readGate: CompletableDeferred<Unit>? = null
+
         override suspend fun getTimetable(timetableID: Int): Timetable {
             calls += "get"
             failure?.let { throw it }
             if (failRefresh && table.activities.isNotEmpty()) throw NetworkError.NoConnection()
-            return table
+            val snapshot = table
+            readGate?.await()
+            return snapshot
         }
         override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? {
             calls += if (activityID == null) "create" else "edit"

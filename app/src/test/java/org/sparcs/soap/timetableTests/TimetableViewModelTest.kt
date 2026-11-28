@@ -68,6 +68,59 @@ class TimetableViewModelTest {
     }
 
     @Test
+    fun `overlapping lecture edits load the table afresh instead of trusting either answer`() = runTest {
+        val lecture = Lecture.mock()
+        val other = lecture.copy(id = lecture.id + 1)
+        val fresh = Timetable("5", listOf(other))
+        var reads = 0
+        val addGate = CompletableDeferred<Unit>()
+        val useCase = object : TimetableUseCaseProtocol by mockTimetableUseCase {
+            override suspend fun getTable(id: Int, forceRefresh: Boolean): Timetable {
+                reads += 1
+                // The add's own check reads an empty table; the reload after the edits reads the server's.
+                return if (addGate.isCompleted) fresh else Timetable("5", emptyList())
+            }
+            override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable {
+                addGate.await()
+                return Timetable("5", listOf(lecture))
+            }
+            override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = Timetable("5", emptyList())
+        }
+        createViewModel(useCase)
+        viewModel.selectTimetable(5)
+        val readsBefore = reads
+
+        viewModel.addLecture(lecture)
+        viewModel.deleteLecture(other)
+        addGate.complete(Unit)
+
+        assertEquals(fresh, viewModel.selectedTimetable.value)
+        assertTrue(reads > readsBefore + 1)
+    }
+
+    @Test
+    fun `a lecture edit on its own shows the server's answer without reloading`() = runTest {
+        val lecture = Lecture.mock()
+        val answered = Timetable("5", emptyList())
+        var reads = 0
+        val useCase = object : TimetableUseCaseProtocol by mockTimetableUseCase {
+            override suspend fun getTable(id: Int, forceRefresh: Boolean): Timetable {
+                reads += 1
+                return Timetable("5", listOf(lecture))
+            }
+            override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = answered
+        }
+        createViewModel(useCase)
+        viewModel.selectTimetable(5)
+        val readsBefore = reads
+
+        viewModel.deleteLecture(lecture)
+
+        assertEquals(answered, viewModel.selectedTimetable.value)
+        assertEquals(readsBefore, reads)
+    }
+
+    @Test
     fun `adding a conflicting lecture replaces only overlapping items in one batch`() = runTest {
         val original = Lecture.mock()
         val slot = original.classes.first().copy(begin = 600, end = 660)

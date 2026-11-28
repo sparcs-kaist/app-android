@@ -141,6 +141,13 @@ class TimetableViewModel @Inject constructor(
 
     private var refreshJob: Job? = null
     private val addLectureMutex = Mutex()
+
+    /**
+     * Lecture edits under way, and whether any two overlapped. Their answers can arrive in any
+     * order, so after an overlap none is trusted and the table is loaded afresh instead.
+     */
+    private var editsInFlight = 0
+    private var editsOverlapped = false
     private var refreshPending = false
     private var loadGeneration = 0L
     private var listGeneration = 0L
@@ -518,6 +525,7 @@ class TimetableViewModel @Inject constructor(
         val approvedLectureIDs = shown?.conflictingLectures(lecture).orEmpty().map { it.id }.toSet()
         val approvedActivityIDs = shown?.conflictingActivities(lecture).orEmpty().map { it.id }.toSet()
         viewModelScope.launch {
+            beginEdit()
             addLectureMutex.withLock {
                 val latest = try {
                     replaceConflictsAndAdd(tableId, lecture, approvedLectureIDs, approvedActivityIDs)
@@ -529,10 +537,27 @@ class TimetableViewModel @Inject constructor(
                     null
                 }
                 // The server's copy is already in hand, unless the add failed.
-                if (latest != null) activityTableUpdated(latest)
-                else if (_selectedTimetableID.value == tableId) loadTimetable()
+                endEdit(latest, tableId)
             }
         }
+    }
+
+    private fun beginEdit() {
+        if (editsInFlight > 0) editsOverlapped = true
+        editsInFlight += 1
+    }
+
+    /**
+     * Shows what the last edit left, or, after edits overlapped or when the edit has no answer to
+     * show (it failed), loads the table afresh.
+     */
+    private suspend fun endEdit(table: Timetable?, tableId: Int) {
+        editsInFlight -= 1
+        if (editsInFlight > 0) return
+        val overlapped = editsOverlapped
+        editsOverlapped = false
+        if (!overlapped && table != null) activityTableUpdated(table)
+        else if (_selectedTimetableID.value == tableId) loadTimetable()
     }
 
     /** Returns the server's latest copy of the table: after the add, or as read before it. */
@@ -573,13 +598,20 @@ class TimetableViewModel @Inject constructor(
         if (_loadState.value.isReadOnly) return
         val tableId = _selectedTimetableID.value ?: return
         viewModelScope.launch {
-            try {
-                activityTableUpdated(timetableUseCase.deleteLecture(tableId, lecture.id))
-                analyticsService.logEvent(TimetableViewEvent.LectureDeleted)
+            beginEdit()
+            val edited = try {
+                timetableUseCase.deleteLecture(tableId, lecture.id).also {
+                    analyticsService.logEvent(TimetableViewEvent.LectureDeleted)
+                }
+            } catch (e: CancellationException) {
+                editsInFlight -= 1
+                throw e
             } catch (e: Exception) {
                 Timber.e(e, "Error deleting lecture")
                 handleException(e, ErrorType.DeleteLecture)
+                null
             }
+            endEdit(edited, tableId)
         }
     }
 
