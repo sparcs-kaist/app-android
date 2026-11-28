@@ -98,6 +98,8 @@ fun TimetableGrid(
     onLectureSelected: (Lecture) -> Unit = {},
     showDeleteDialog: (Lecture) -> Unit = {},
     onActivitySelected: (TimetableActivity, Boolean) -> Unit = { _, _ -> },
+    /** Lectures the user takes too, marked on a friend's timetable. */
+    sharedLectureIDs: Set<Int> = emptySet(),
 ) {
     val layout = remember(timetable, candidateLecture) { TimetableGridLayout.of(timetable, candidateLecture) }
     val visibleDays = layout.visibleDays
@@ -209,6 +211,7 @@ fun TimetableGrid(
                             isCandidate = isCandidate,
                             isConflict = isConflict,
                             placement = placement,
+                            isShared = item.lecture.id in sharedLectureIDs,
                             cellHeight = animatedCellHeight,
                             modifier = Modifier
                                 .offset { IntOffset(0, animatedCellOffsetY.roundToPx()) }

@@ -33,6 +33,10 @@ class PreviewFriendTimetableViewModel(
     override val terms: StateFlow<List<FriendTimetableTerm>> = MutableStateFlow(terms)
     override val selectedTerm: StateFlow<FriendTimetableTerm?> = MutableStateFlow(terms.firstOrNull())
     override val isLoadingTimetable: StateFlow<Boolean> = MutableStateFlow(false)
+    override val sharedLectureIDs: StateFlow<Set<Int>> = MutableStateFlow(
+        (initialState as? FriendTimetableViewModel.ViewState.Loaded)?.timetable?.timetable?.lectures
+            ?.take(2)?.mapTo(mutableSetOf()) { it.id }.orEmpty()
+    )
 
     override fun load() {}
     override fun select(term: FriendTimetableTerm) {}

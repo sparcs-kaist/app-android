@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,7 @@ import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
 import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
 import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
+import org.sparcs.soap.app.domain.usecases.otl.TimetableSharingUseCaseProtocol
 import org.sparcs.soap.app.features.friends.event.FriendTimetableViewEvent
 import javax.inject.Inject
 
@@ -33,6 +36,9 @@ interface FriendTimetableViewModelProtocol {
      */
     val isLoadingTimetable: StateFlow<Boolean>
 
+    /** The shown semester's lectures the user takes too, by what the user shares for it. */
+    val sharedLectureIDs: StateFlow<Set<Int>>
+
     fun load()
     fun select(term: FriendTimetableTerm)
     fun lectureOpened()
@@ -47,6 +53,7 @@ interface FriendTimetableViewModelProtocol {
 class FriendTimetableViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val friendUseCase: FriendUseCaseProtocol,
+    private val sharingUseCase: TimetableSharingUseCaseProtocol,
     private val crashlyticsService: CrashlyticsServiceProtocol,
     private val analyticsService: AnalyticsServiceProtocol,
 ) : ViewModel(), FriendTimetableViewModelProtocol {
@@ -74,6 +81,9 @@ class FriendTimetableViewModel @Inject constructor(
 
     private val _isLoadingTimetable = MutableStateFlow(false)
     override val isLoadingTimetable: StateFlow<Boolean> = _isLoadingTimetable.asStateFlow()
+
+    private val _sharedLectureIDs = MutableStateFlow<Set<Int>>(emptySet())
+    override val sharedLectureIDs: StateFlow<Set<Int>> = _sharedLectureIDs.asStateFlow()
 
     /** The load or semester switch under way. A newer one cancels it, so its answer is never shown. */
     private var job: Job? = null
@@ -121,7 +131,11 @@ class FriendTimetableViewModel @Inject constructor(
         _selectedTerm.value = term
         _isLoadingTimetable.value = true
         try {
-            val timetable = friendUseCase.fetchSharedTimetable(friendID, term)
+            val (timetable, ownIDs) = coroutineScope {
+                val own = async { ownLectureIDs(term) }
+                friendUseCase.fetchSharedTimetable(friendID, term) to own.await()
+            }
+            _sharedLectureIDs.value = timetable.timetable.lectures.map { it.id }.filterTo(mutableSetOf()) { it in ownIDs }
             _state.value = ViewState.Loaded(timetable)
             analyticsService.logEvent(FriendTimetableViewEvent.TimetableLoaded)
         } catch (e: CancellationException) {
@@ -132,6 +146,18 @@ class FriendTimetableViewModel @Inject constructor(
         } finally {
             _isLoadingTimetable.value = false
         }
+    }
+
+    /**
+     * Compared with what the user shares for the semester, as the web does. Nothing is marked
+     * when it can't be read.
+     */
+    private suspend fun ownLectureIDs(term: FriendTimetableTerm): Set<Int> = try {
+        sharingUseCase.fetchSharedTimetable(term).lectures.mapTo(mutableSetOf()) { it.id }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptySet()
     }
 
     companion object {

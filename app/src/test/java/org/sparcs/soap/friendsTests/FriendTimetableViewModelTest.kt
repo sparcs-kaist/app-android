@@ -12,13 +12,16 @@ import org.sparcs.soap.app.domain.enums.otl.SemesterType
 import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.Lecture
 import org.sparcs.soap.app.domain.models.otl.Timetable
+import org.sparcs.soap.app.shared.mocks.otl.mockList
 import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
 import org.sparcs.soap.app.features.friends.FriendTimetableViewModel.ViewState
 import org.sparcs.soap.app.features.friends.event.FriendTimetableViewEvent
 import org.sparcs.soap.buddyTestSupport.MockCrashlyticsService
 import org.sparcs.soap.buddyTestSupport.RecordingAnalyticsService
 import org.sparcs.soap.buddyTestSupport.useCase.MockFriendUseCase
+import org.sparcs.soap.buddyTestSupport.useCase.MockTimetableSharingUseCase
 import org.sparcs.soap.testSupport.MainDispatcherRule
 
 class FriendTimetableViewModelTest {
@@ -30,17 +33,20 @@ class FriendTimetableViewModelTest {
     private val spring = FriendTimetableTerm(2026, SemesterType.SPRING)
     private lateinit var useCase: MockFriendUseCase
     private lateinit var analytics: RecordingAnalyticsService
+    private lateinit var sharing: MockTimetableSharingUseCase
 
     @Before
     fun setup() {
         useCase = MockFriendUseCase()
         useCase.fetchSharedTimetableTermsResult = Result.success(listOf(autumn, spring))
         analytics = RecordingAnalyticsService()
+        sharing = MockTimetableSharingUseCase()
     }
 
     private fun viewModel(vararg args: Pair<String, Any?>) = FriendTimetableViewModel(
         SavedStateHandle(mapOf("friendId" to 7, "name" to "Sujin") + args),
         useCase,
+        sharing,
         MockCrashlyticsService(),
         analytics,
     )
@@ -124,5 +130,46 @@ class FriendTimetableViewModelTest {
         val viewModel = viewModel()
 
         assertEquals(FriendTimetable.Source.Shared("Plan B"), (viewModel.state.value as ViewState.Loaded).timetable.source)
+    }
+
+    @Test
+    fun `lectures the user shares that semester are marked`() {
+        val lectures = Lecture.mockList().take(3)
+        useCase.fetchSharedTimetableResult = Result.success(
+            FriendTimetable(autumn, FriendTimetable.Source.Enrolment, Timetable("t", lectures))
+        )
+        sharing.sharedTimetables = mapOf(autumn to Result.success(Timetable("mine", listOf(lectures[1], Lecture.mockList().last()))))
+
+        val viewModel = viewModel()
+
+        assertEquals(setOf(lectures[1].id), viewModel.sharedLectureIDs.value)
+    }
+
+    @Test
+    fun `nothing is marked when the user's side can't be read`() {
+        useCase.fetchSharedTimetableResult = Result.success(
+            FriendTimetable(autumn, FriendTimetable.Source.Enrolment, Timetable("t", Lecture.mockList().take(3)))
+        )
+        sharing.sharedTimetables = mapOf(autumn to Result.failure(NetworkError.NoConnection()))
+
+        val viewModel = viewModel()
+
+        assertTrue(viewModel.state.value is ViewState.Loaded)
+        assertTrue(viewModel.sharedLectureIDs.value.isEmpty())
+    }
+
+    @Test
+    fun `switching semesters compares with that semester`() {
+        val lecture = Lecture.mockList().first()
+        useCase.fetchSharedTimetableResult = Result.success(
+            FriendTimetable(autumn, FriendTimetable.Source.Enrolment, Timetable("t", listOf(lecture)))
+        )
+        sharing.sharedTimetables = mapOf(autumn to Result.success(Timetable("mine", listOf(lecture))))
+        val viewModel = viewModel()
+        assertEquals(setOf(lecture.id), viewModel.sharedLectureIDs.value)
+
+        viewModel.select(spring)
+
+        assertTrue(viewModel.sharedLectureIDs.value.isEmpty())
     }
 }

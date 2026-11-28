@@ -29,7 +29,10 @@ fun LectureList(
     lectures: List<Lecture>,
     onLectureSelected: (Lecture) -> Unit,
     modifier: Modifier = Modifier,
+    /** Lectures the user takes too, tagged on a friend's timetable. */
+    sharedLectureIDs: Set<Int> = emptySet(),
 ) {
+    val sharedLabel = stringResource(R.string.lecture_shared)
     val title = pluralStringResource(R.plurals.lectures_count, lectures.size, lectures.size)
     if (lectures.isEmpty()) {
         SegmentedSection(title, count = 1, modifier) {
@@ -45,7 +48,7 @@ fun LectureList(
                 .clickable { onLectureSelected(lecture) }
                 .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            LectureListRow(lecture = lecture)
+            LectureListRow(lecture = lecture, badge = sharedLabel.takeIf { lecture.id in sharedLectureIDs })
         }
     }
 }

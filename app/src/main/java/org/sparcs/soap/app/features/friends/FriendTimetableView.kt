@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -85,6 +86,7 @@ fun FriendTimetableView(
     val terms by viewModel.terms.collectAsState()
     val selectedTerm by viewModel.selectedTerm.collectAsState()
     val isLoadingTimetable by viewModel.isLoadingTimetable.collectAsState()
+    val sharedLectureIDs by viewModel.sharedLectureIDs.collectAsState()
 
     Scaffold(
         topBar = {
@@ -150,6 +152,7 @@ fun FriendTimetableView(
                     ) { timetable ->
                         FriendTimetableContent(
                             timetable = timetable,
+                            sharedLectureIDs = sharedLectureIDs,
                             onLectureSelected = { lecture ->
                                 viewModel.lectureOpened()
                                 val json = Gson().toJson(lecture).escapeHash()
@@ -166,6 +169,7 @@ fun FriendTimetableView(
 @Composable
 private fun FriendTimetableContent(
     timetable: FriendTimetable,
+    sharedLectureIDs: Set<Int>,
     onLectureSelected: (Lecture) -> Unit,
 ) {
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
@@ -178,7 +182,11 @@ private fun FriendTimetableContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        SourceLabel(timetable.source)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SourceLabel(timetable.source)
+            Spacer(Modifier.weight(1f))
+            if (sharedLectureIDs.isNotEmpty()) SharedCount(sharedLectureIDs.size)
+        }
 
         Card(
             modifier = Modifier
@@ -195,11 +203,16 @@ private fun FriendTimetableContent(
                     timetable = timetable.timetable,
                     onLectureSelected = onLectureSelected,
                     onActivitySelected = { activity, _ -> selectedActivity = activity },
+                    sharedLectureIDs = sharedLectureIDs,
                 )
             }
         }
 
-        LectureList(lectures = timetable.timetable.lectures, onLectureSelected = onLectureSelected)
+        LectureList(
+            lectures = timetable.timetable.lectures,
+            onLectureSelected = onLectureSelected,
+            sharedLectureIDs = sharedLectureIDs,
+        )
         ReadOnlyActivityList(activities = timetable.timetable.activities)
     }
 
@@ -218,6 +231,19 @@ private fun SourceLabel(source: FriendTimetable.Source) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** How many of the friend's lectures the user takes too. */
+@Composable
+private fun SharedCount(count: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Rounded.Group, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            pluralStringResource(R.plurals.friend_timetable_shared_count, count, count),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
