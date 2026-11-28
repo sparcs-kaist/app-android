@@ -49,7 +49,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -144,7 +144,7 @@ fun FriendsListView(
                         shapes = IconButtonDefaults.shapes()
                     ) {
                         Icon(
-                            Icons.Rounded.Share,
+                            Icons.Rounded.Settings,
                             contentDescription = stringResource(R.string.timetable_sharing_title)
                         )
                     }
