@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.models.otl.Friend
 import org.sparcs.soap.app.features.friends.components.InitialsAvatar
+import org.sparcs.soap.app.features.friends.components.exceptBottom
 import org.sparcs.soap.app.features.navigationBar.Channel
 import org.sparcs.soap.app.shared.extensions.analyticsScreen
 import org.sparcs.soap.app.shared.mocks.otl.mockList
@@ -129,7 +130,7 @@ fun FriendsListView(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
                 FriendsListViewModel.ViewState.Loading -> CircularProgressIndicator(
@@ -162,7 +163,7 @@ fun FriendsListView(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         // Room for the FAB so the last row can scroll clear of it.
-                        contentPadding = PaddingValues(bottom = 88.dp)
+                        contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding() + 88.dp)
                     ) {
                         items(current.friends, key = { it.id }) { friend ->
                             FriendRow(

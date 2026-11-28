@@ -52,6 +52,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -61,6 +62,7 @@ import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.models.otl.Lecture
 import org.sparcs.soap.app.domain.models.otl.TimetableActivity
+import org.sparcs.soap.app.features.friends.components.exceptBottom
 import org.sparcs.soap.app.features.navigationBar.Channel
 import org.sparcs.soap.app.features.timetable.components.ActivityInfoDialog
 import org.sparcs.soap.app.features.timetable.components.LectureList
@@ -115,7 +117,7 @@ fun FriendTimetableView(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
                 FriendTimetableViewModel.ViewState.Loading -> CircularProgressIndicator(
@@ -153,6 +155,7 @@ fun FriendTimetableView(
                         FriendTimetableContent(
                             timetable = timetable,
                             sharedLectureIDs = sharedLectureIDs,
+                            bottomInset = innerPadding.calculateBottomPadding(),
                             onLectureSelected = { lecture ->
                                 viewModel.lectureOpened()
                                 val json = Gson().toJson(lecture).escapeHash()
@@ -170,6 +173,7 @@ fun FriendTimetableView(
 private fun FriendTimetableContent(
     timetable: FriendTimetable,
     sharedLectureIDs: Set<Int>,
+    bottomInset: Dp,
     onLectureSelected: (Lecture) -> Unit,
 ) {
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
@@ -179,7 +183,8 @@ private fun FriendTimetableContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = bottomInset + 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.enums.otl.SemesterType
@@ -35,20 +37,25 @@ import org.sparcs.soap.app.theme.ui.Theme
 /**
  * The Friends section of a lecture's details: friends taking this class, and friends who took
  * the course in another semester. Each opens that friend's timetable at that semester.
+ *
+ * [edgeInset] is the screen's own side padding. The chips scroll through it to the screen's
+ * edge rather than being cut off where the padding begins, and still start aligned with the
+ * text above them.
  */
 @Composable
 fun LectureFriendsSection(
     friends: LectureFriends,
     onFriendSelected: (LectureFriends.Entry) -> Unit,
     modifier: Modifier = Modifier,
+    edgeInset: Dp = 16.dp,
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         DetailSectionHeader(title = stringResource(R.string.friends_title))
         if (friends.sameLecture.isNotEmpty()) {
-            FriendGroup(stringResource(R.string.lecture_friends_same_lecture), friends.sameLecture, showsTerm = false, onFriendSelected)
+            FriendGroup(stringResource(R.string.lecture_friends_same_lecture), friends.sameLecture, showsTerm = false, edgeInset, onFriendSelected)
         }
         if (friends.sameCourse.isNotEmpty()) {
-            FriendGroup(stringResource(R.string.lecture_friends_same_course), friends.sameCourse, showsTerm = true, onFriendSelected)
+            FriendGroup(stringResource(R.string.lecture_friends_same_course), friends.sameCourse, showsTerm = true, edgeInset, onFriendSelected)
         }
     }
 }
@@ -58,14 +65,16 @@ private fun FriendGroup(
     title: String,
     entries: List<LectureFriends.Entry>,
     showsTerm: Boolean,
+    edgeInset: Dp,
     onFriendSelected: (LectureFriends.Entry) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
+                .bleed(edgeInset)
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = edgeInset),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             entries.forEach { entry ->
@@ -121,6 +130,18 @@ private fun FriendChip(entry: LectureFriends.Entry, showsTerm: Boolean, onClick:
 }
 
 private val AVATAR_SIZE = 36.dp
+
+/** Grows the content [horizontal] past both sides of its parent, into the parent's padding. */
+private fun Modifier.bleed(horizontal: Dp) = layout { measurable, constraints ->
+    if (!constraints.hasBoundedWidth) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val extra = horizontal.roundToPx()
+    val width = constraints.maxWidth + extra * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+}
 
 @Preview(showBackground = true)
 @Composable
