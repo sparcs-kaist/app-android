@@ -244,6 +244,17 @@ fun TimetableSharingSemesterView(
             TopAppBar(
                 title = { Text(semester.description) },
                 navigationIcon = { BackButton(navController) },
+                // The choice sits in the top bar, as in iOS's toolbar, over the preview it shows.
+                actions = {
+                    (sharings[semester.id] as? SharingState.Loaded)?.let { state ->
+                        SharingPicker(
+                            sharing = state.sharing,
+                            isSaving = semester.id in savingSemesters,
+                            onSelect = { viewModel.share(it, semester) },
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
             )
         },
@@ -278,15 +289,6 @@ fun TimetableSharingSemesterView(
                             .padding(top = 8.dp, bottom = innerPadding.calculateBottomPadding() + 16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Row(Modifier.fillMaxWidth()) {
-                            Spacer(Modifier.weight(1f))
-                            SharingPicker(
-                                sharing = state.sharing,
-                                isSaving = semester.id in savingSemesters,
-                                onSelect = { viewModel.share(it, semester) },
-                            )
-                        }
-
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -329,9 +331,14 @@ fun TimetableSharingSemesterView(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SharingPicker(sharing: TimetableSharing, isSaving: Boolean, onSelect: (Int?) -> Unit) {
+private fun SharingPicker(
+    sharing: TimetableSharing,
+    isSaving: Boolean,
+    onSelect: (Int?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var expanded by remember { mutableStateOf(false) }
-    Box {
+    Box(modifier) {
         FilledTonalButton(onClick = { expanded = true }, enabled = !isSaving, shapes = ButtonDefaults.shapes()) {
             Text(sharedName(sharing), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (isSaving) {
