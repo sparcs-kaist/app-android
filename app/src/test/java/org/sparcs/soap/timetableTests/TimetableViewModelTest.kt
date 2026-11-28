@@ -131,12 +131,12 @@ class TimetableViewModelTest {
         val calls = mutableListOf<String>()
         val useCase = object : TimetableUseCaseProtocol by mockTimetableUseCase {
             override suspend fun getTable(id: Int, forceRefresh: Boolean) = Timetable("5", listOf(overlapping))
-            override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>) {
+            override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable {
                 calls += "batch:${changes.size}"
                 throw IllegalStateException("Batch failed")
             }
-            override suspend fun addLecture(timetableID: Int, lectureID: Int) { calls += "add:$lectureID" }
-            override suspend fun deleteLecture(timetableID: Int, lectureID: Int) { calls += "delete:$lectureID" }
+            override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable { calls += "add:$lectureID"; return Timetable("5", emptyList()) }
+            override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable { calls += "delete:$lectureID"; return Timetable("5", emptyList()) }
             override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable {
                 calls += "save"
                 return Timetable("5", emptyList())
@@ -159,8 +159,8 @@ class TimetableViewModelTest {
         var changed = false
         val useCase = object : TimetableUseCaseProtocol by mockTimetableUseCase {
             override suspend fun getTable(id: Int, forceRefresh: Boolean) = Timetable("5", listOf(lecture))
-            override suspend fun deleteLecture(timetableID: Int, lectureID: Int) { changed = true }
-            override suspend fun addLecture(timetableID: Int, lectureID: Int) { changed = true }
+            override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable { changed = true; return Timetable("5", emptyList()) }
+            override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable { changed = true; return Timetable("5", emptyList()) }
         }
         createViewModel(useCase)
         viewModel.selectTimetable(5)
@@ -176,8 +176,8 @@ class TimetableViewModelTest {
         val calls = mutableListOf<String>()
         val useCase = object : TimetableUseCaseProtocol by mockTimetableUseCase {
             override suspend fun getTable(id: Int, forceRefresh: Boolean) = table
-            override suspend fun deleteLecture(timetableID: Int, lectureID: Int) { calls += "delete:$lectureID" }
-            override suspend fun addLecture(timetableID: Int, lectureID: Int) { calls += "add:$lectureID" }
+            override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable { calls += "delete:$lectureID"; return Timetable("5", emptyList()) }
+            override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable { calls += "add:$lectureID"; return Timetable("5", emptyList()) }
         }
         createViewModel(useCase)
         viewModel.selectTimetable(5)

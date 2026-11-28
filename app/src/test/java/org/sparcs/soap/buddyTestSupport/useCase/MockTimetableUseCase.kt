@@ -23,6 +23,8 @@ class MockTimetableUseCase : TimetableUseCaseProtocol {
     var getMyTableResult: Result<Timetable> = Result.success(Timetable.mock())
     var addLectureResult: Result<Unit> = Result.success(Unit)
     var deleteLectureResult: Result<Unit> = Result.success(Unit)
+    /** The table every edit answers with. */
+    var editedTable: Timetable = Timetable.mock()
     var deleteTableResult: Result<Unit> = Result.success(Unit)
     var renameTableResult: Result<Unit> = Result.success(Unit)
 
@@ -63,17 +65,20 @@ class MockTimetableUseCase : TimetableUseCaseProtocol {
         return duplicateTableResult.getOrThrow()
     }
 
-    override suspend fun addLecture(timetableID: Int, lectureID: Int) {
+    override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable {
         addLectureResult.getOrThrow()
+        return editedTable
     }
 
-    override suspend fun deleteLecture(timetableID: Int, lectureID: Int) {
+    override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable {
         deleteLectureCallCount += 1
         deleteLectureResult.getOrThrow()
+        return editedTable
     }
 
-    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>) {
+    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable {
         updatedItems.add(changes)
         updateItemsResult.getOrThrow()
+        return editedTable
     }
 }

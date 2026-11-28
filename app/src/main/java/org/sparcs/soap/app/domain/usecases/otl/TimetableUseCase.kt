@@ -68,11 +68,12 @@ interface TimetableUseCaseProtocol {
      */
     suspend fun duplicateTable(semester: Semester, sourceID: Int?, title: String): TableDuplication
 
-    suspend fun addLecture(timetableID: Int, lectureID: Int)
+    /** Each edit returns the timetable after it, as the server answered. */
+    suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable
 
-    suspend fun deleteLecture(timetableID: Int, lectureID: Int)
+    suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable
 
-    suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>)
+    suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable
 }
 
 private const val DUPLICATE_CONCURRENCY = 4
@@ -252,10 +253,10 @@ class TimetableUseCase @Inject constructor(
             }
 
             val skippedLectures = countFailures(source.lectures.map { lecture ->
-                suspend { otlTimetableRepository.addLecture(creation.id, lecture.id) }
+                suspend { otlTimetableRepository.addLecture(creation.id, lecture.id); Unit }
             })
             val skippedActivities = countFailures(source.activities.map { activity ->
-                suspend { otlTimetableRepository.saveActivity(creation.id, null, activity.draft()) }
+                suspend { otlTimetableRepository.saveActivity(creation.id, null, activity.draft()); Unit }
             })
 
             if (title.isNotBlank()) {
@@ -279,7 +280,7 @@ class TimetableUseCase @Inject constructor(
         }
     }
 
-    override suspend fun addLecture(timetableID: Int, lectureID: Int) {
+    override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable {
         val context = CrashContext(
             feature,
             metadata = mapOf(
@@ -287,15 +288,12 @@ class TimetableUseCase @Inject constructor(
                 "lectureID" to lectureID.toString()
             )
         )
-        execute(context) {
-            otlTimetableRepository.addLecture(timetableID, lectureID)
-            val freshTable = otlTimetableRepository.getTimetable(timetableID)
-            timetableCache.store(freshTable, timetableID.toString())
-            wearableDataManager.pushToWatchIfSelected(freshTable, timetableID = timetableID)
+        return execute(context) {
+            keepEdited(timetableID, otlTimetableRepository.addLecture(timetableID, lectureID))
         }
     }
 
-    override suspend fun deleteLecture(timetableID: Int, lectureID: Int) {
+    override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable {
         val context = CrashContext(
             feature,
             metadata = mapOf(
@@ -303,22 +301,16 @@ class TimetableUseCase @Inject constructor(
                 "lectureID" to lectureID.toString()
             )
         )
-        execute(context) {
-            otlTimetableRepository.deleteLecture(timetableID, lectureID)
-            val freshTable = otlTimetableRepository.getTimetable(timetableID)
-            timetableCache.store(freshTable, timetableID.toString())
-            wearableDataManager.pushToWatchIfSelected(freshTable, timetableID = timetableID)
+        return execute(context) {
+            keepEdited(timetableID, otlTimetableRepository.deleteLecture(timetableID, lectureID))
         }
     }
 
-    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>) {
+    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable {
         val context = CrashContext(feature, metadata = mapOf("timetableID" to timetableID.toString()))
-        execute(context) {
+        return execute(context) {
             updateJobs[timetableID.toString()]?.cancel()
-            otlTimetableRepository.updateItems(timetableID, changes)
-            val freshTable = otlTimetableRepository.getTimetable(timetableID)
-            timetableCache.store(freshTable, timetableID.toString())
-            wearableDataManager.pushToWatchIfSelected(freshTable, timetableID = timetableID)
+            keepEdited(timetableID, otlTimetableRepository.updateItems(timetableID, changes))
         }
     }
 
@@ -327,14 +319,28 @@ class TimetableUseCase @Inject constructor(
         updateJobs[timetableID.toString()]?.cancel()
         val fresh = getTable(timetableID, forceRefresh = true)
         if (draft.conflict(fresh, activityID)) throw ActivityConflictException()
-        otlTimetableRepository.saveActivity(timetableID, activityID, draft.copy(title = draft.title.trim(), location = draft.location.trim()))
-        refreshAfterActivityWrite(timetableID)
+        val edited = otlTimetableRepository.saveActivity(timetableID, activityID, draft.copy(title = draft.title.trim(), location = draft.location.trim()))
+        edited?.also { keep(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
     }
 
     override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable = timetableCache.withSession {
         updateJobs[timetableID.toString()]?.cancel()
-        otlTimetableRepository.deleteActivity(timetableID, activityID)
-        refreshAfterActivityWrite(timetableID)
+        val edited = otlTimetableRepository.deleteActivity(timetableID, activityID)
+        edited?.also { keep(it, timetableID) } ?: refreshAfterActivityWrite(timetableID)
+    }
+
+    /**
+     * Keeps the timetable an edit answered with: it is the server's copy after the edit, so
+     * there is nothing to fetch again. When the answer couldn't be read the edit still went
+     * through, so the table is fetched once instead.
+     */
+    private suspend fun keepEdited(timetableID: Int, edited: Timetable?): Timetable =
+        (edited ?: otlTimetableRepository.getTimetable(timetableID)).also { keep(it, timetableID) }
+
+    /** Saves a fresh copy of a table and passes it on to the watch. */
+    private suspend fun keep(table: Timetable, timetableID: Int) {
+        timetableCache.store(table, timetableID.toString())
+        wearableDataManager.pushToWatchIfSelected(table, timetableID = timetableID)
     }
 
     private suspend fun refreshAfterActivityWrite(timetableID: Int): Timetable {
@@ -418,9 +424,9 @@ class MockTimetableUseCase(
     override suspend fun duplicateTable(semester: Semester, sourceID: Int?, title: String): TableDuplication =
         TableDuplication(id = 1, skippedLectureCount = 0, skippedActivityCount = 0)
 
-    override suspend fun addLecture(timetableID: Int, lectureID: Int) {}
+    override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable = defaultTimetable
 
-    override suspend fun deleteLecture(timetableID: Int, lectureID: Int) {}
+    override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable = defaultTimetable
 
-    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>) {}
+    override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable = defaultTimetable
 }

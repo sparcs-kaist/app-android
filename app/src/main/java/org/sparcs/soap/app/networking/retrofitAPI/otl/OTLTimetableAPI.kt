@@ -1,13 +1,12 @@
 package org.sparcs.soap.app.networking.retrofitAPI.otl
 
-import org.sparcs.soap.app.domain.models.otl.TimetableActivity
 import org.sparcs.soap.app.domain.models.otl.TimetableCreation
 import org.sparcs.soap.app.networking.requestDTO.otl.TimetableItemsRequestDTO
-import org.sparcs.soap.app.networking.requestDTO.otl.TimetableItemsResponseDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.SemesterDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.SemesterListDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.TimetableDTO
 import org.sparcs.soap.app.networking.responseDTO.otl.TimetableSummaryListDTO
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.HTTP
@@ -16,17 +15,16 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-data class CustomBlocksResponse(val custom_blocks: List<TimetableActivity>)
-
 interface OTLTimetableApi {
-    @GET("api/v2/timetables/{timetableId}/custom-blocks")
-    suspend fun fetchActivities(@Path("timetableId") timetableId: Int): CustomBlocksResponse
-
+    /**
+     * Answers with the whole timetable after the change. Read as a raw body: the change is
+     * applied even when this client can't read the answer.
+     */
     @PATCH("api/v2/timetables/{timetableId}/items")
     suspend fun updateItems(
         @Path("timetableId") timetableId: Int,
         @Body request: TimetableItemsRequestDTO,
-    ): TimetableItemsResponseDTO
+    ): ResponseBody
 
     @GET("api/v2/timetables")
     suspend fun fetchTimeTables(
@@ -40,7 +38,8 @@ interface OTLTimetableApi {
         @Query("semester") semester: Int
     ): TimetableDTO
 
-    @GET("api/v2/timetables/{timetableId}")
+    /** Lectures and custom blocks together, as the web reads a timetable. */
+    @GET("api/v2/timetables/{timetableId}/items")
     suspend fun fetchTimeTable(
         @Path("timetableId") timetableId: Int
     ): TimetableDTO

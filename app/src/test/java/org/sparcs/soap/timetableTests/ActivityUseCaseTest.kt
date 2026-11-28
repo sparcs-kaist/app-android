@@ -42,6 +42,18 @@ class ActivityUseCaseTest {
         assertTrue(useCase.deleteActivity(12, 41).activities.isEmpty())
         assertEquals(listOf("delete", "get"), repository.calls)
     }
+    @Test fun editsKeepTheAnsweredTableWithoutRefetching() = runBlocking {
+        val useCase = useCase()
+        repository.answersEdits = true
+        val created = useCase.saveActivity(12, null, ActivityDraft("Study"))
+        // The conflict check still reads the server's copy first; nothing is read after.
+        assertEquals(listOf("get", "create"), repository.calls)
+        assertEquals(created.activities, cache.timetable("12")!!.activities)
+        repository.calls.clear()
+        assertTrue(useCase.deleteActivity(12, 41).activities.isEmpty())
+        assertEquals(listOf("delete"), repository.calls)
+        assertTrue(cache.timetable("12")!!.activities.isEmpty())
+    }
     @Test fun conflictFromFreshServerDataPreventsWrite() = runBlocking {
         repository.table = repository.table.copy(customBlocks = listOf(TimetableActivity(9, "Busy", "", 0, 540, 600)))
         try { useCase().saveActivity(12, null, ActivityDraft("Study")); fail("Expected conflict") }
@@ -92,26 +104,33 @@ class ActivityUseCaseTest {
         val calls = mutableListOf<String>()
         var failRefresh = false
         var failure: Exception? = null
+        /** Whether edits answer with the table, as the items PATCH does, or with nothing readable. */
+        var answersEdits = false
         override suspend fun getTimetable(timetableID: Int): Timetable {
             calls += "get"
             failure?.let { throw it }
             if (failRefresh && table.activities.isNotEmpty()) throw NetworkError.NoConnection()
             return table
         }
-        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft) {
+        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? {
             calls += if (activityID == null) "create" else "edit"
             table = table.copy(customBlocks = listOf(TimetableActivity(activityID ?: 41, draft.title, draft.location, draft.day, draft.begin, draft.end)))
+            return table.takeIf { answersEdits }
         }
-        override suspend fun deleteActivity(timetableID: Int, activityID: Int) { calls += "delete"; table = table.copy(customBlocks = emptyList()) }
+        override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable? {
+            calls += "delete"
+            table = table.copy(customBlocks = emptyList())
+            return table.takeIf { answersEdits }
+        }
         override suspend fun getTimetables(year: Int, semester: SemesterType) = emptyList<TimetableSummary>()
         override suspend fun getMyTimetable(year: Int, semester: SemesterType) = Timetable("myTable", emptyList())
         override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation = error("unused")
         override suspend fun deleteTable(timetableID: Int) = Unit
         override suspend fun renameTable(timetableID: Int, title: String) = Unit
-        override suspend fun addLecture(timetableID: Int, lectureID: Int) = Unit
-        override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = Unit
+        override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? = null
+        override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable? = null
         override suspend fun getSemesters() = emptyList<Semester>()
         override suspend fun getCurrentSemester(): Semester = error("unused")
-        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): List<Int> = error("unused")
+        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("unused")
     }
 }

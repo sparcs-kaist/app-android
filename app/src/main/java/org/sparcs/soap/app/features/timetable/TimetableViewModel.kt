@@ -519,29 +519,33 @@ class TimetableViewModel @Inject constructor(
         val approvedActivityIDs = shown?.conflictingActivities(lecture).orEmpty().map { it.id }.toSet()
         viewModelScope.launch {
             addLectureMutex.withLock {
-                try {
+                val latest = try {
                     replaceConflictsAndAdd(tableId, lecture, approvedLectureIDs, approvedActivityIDs)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Timber.e(e, "Error adding lecture")
                     handleException(e, ErrorType.AddLecture)
+                    null
                 }
-                if (_selectedTimetableID.value == tableId) loadTimetable()
+                // The server's copy is already in hand, unless the add failed.
+                if (latest != null) activityTableUpdated(latest)
+                else if (_selectedTimetableID.value == tableId) loadTimetable()
             }
         }
     }
 
+    /** Returns the server's latest copy of the table: after the add, or as read before it. */
     private suspend fun replaceConflictsAndAdd(
         tableId: Int,
         lecture: Lecture,
         approvedLectureIDs: Set<Int>,
         approvedActivityIDs: Set<Int>,
-    ) {
+    ): Timetable {
         val table = timetableUseCase.getTable(tableId, forceRefresh = true)
         if (table.contains(lecture)) {
             _candidateLecture.value = null
-            return
+            return table
         }
         val lectureConflicts = table.conflictingLectures(lecture)
         val activityConflicts = table.conflictingActivities(lecture)
@@ -553,15 +557,16 @@ class TimetableViewModel @Inject constructor(
                 messageResId = R.string.timetable_changed_message,
             )
             isAlertPresented = true
-            return
+            return table
         }
         val changes = activityConflicts.map { TimetableItemChange.RemoveActivity(it.id) } +
             lectureConflicts.map { TimetableItemChange.RemoveLecture(it.id) } +
             TimetableItemChange.AddLecture(lecture.id)
-        timetableUseCase.updateItems(tableId, changes)
+        val edited = timetableUseCase.updateItems(tableId, changes)
         _candidateLecture.value = null
         tipStore.lectureAdded()
         analyticsService.logEvent(TimetableViewEvent.LectureAdded)
+        return edited
     }
 
     override fun deleteLecture(lecture: Lecture) {
@@ -569,8 +574,7 @@ class TimetableViewModel @Inject constructor(
         val tableId = _selectedTimetableID.value ?: return
         viewModelScope.launch {
             try {
-                timetableUseCase.deleteLecture(tableId, lecture.id)
-                loadTimetable()
+                activityTableUpdated(timetableUseCase.deleteLecture(tableId, lecture.id))
                 analyticsService.logEvent(TimetableViewEvent.LectureDeleted)
             } catch (e: Exception) {
                 Timber.e(e, "Error deleting lecture")

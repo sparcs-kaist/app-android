@@ -137,14 +137,16 @@ class TableDuplicationTest {
             return TimetableCreation(77)
         }
 
-        override suspend fun addLecture(timetableID: Int, lectureID: Int) {
+        override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? {
             if (lectureID in rejectLectureIDs) throw NetworkError.NoConnection()
             addedLectures += timetableID to lectureID
+            return null
         }
 
-        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft) {
+        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? {
             if (rejectActivities) throw NetworkError.NoConnection()
             addedActivities += timetableID to draft
+            return null
         }
 
         override suspend fun renameTable(timetableID: Int, title: String) {
@@ -158,12 +160,12 @@ class TableDuplicationTest {
             calls += "getTimetable:$timetableID"
             return other
         }
-        override suspend fun deleteActivity(timetableID: Int, activityID: Int) = Unit
+        override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable? = null
         override suspend fun getTimetables(year: Int, semester: SemesterType) = emptyList<TimetableSummary>()
         override suspend fun deleteTable(timetableID: Int) = Unit
-        override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = Unit
+        override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable? = null
         override suspend fun getSemesters() = emptyList<Semester>()
         override suspend fun getCurrentSemester(): Semester = error("unused")
-        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): List<Int> = error("unused")
+        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("unused")
     }
 }
