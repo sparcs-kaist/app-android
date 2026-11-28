@@ -1,12 +1,14 @@
 package org.sparcs.soap.app.features.timetable.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -56,14 +58,7 @@ fun ActivityList(
     var selected by remember { mutableStateOf<TimetableActivity?>(null) }
     var showActions by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
-    val sorted = remember(activities) {
-        activities.sortedWith(
-            compareBy(
-                { it.ranges.first().day },
-                { it.ranges.first().begin },
-                { it.id })
-        )
-    }
+    val sorted = remember(activities) { activities.sortedByTime() }
     val title = pluralStringResource(R.plurals.activities_count, activities.size, activities.size)
     if (sorted.isEmpty()) {
         SegmentedSection(title, count = 1, modifier) {
@@ -84,38 +79,7 @@ fun ActivityList(
                     )
                     .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(12.dp)
-                        .background(
-                            LocalTimetableTheme.current.colorFor(activity.id),
-                            CircleShape
-                        )
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(
-                    Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
-                ) {
-                    Text(
-                        activity.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (activity.location.isNotBlank()) Text(
-                        activity.location,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        activity.ranges.map { activityTimeRange(it) }.joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ActivitySummary(activity)
                 IconButton(onClick = { selected = activity; showActions = true }, shapes = IconButtonDefaults.shapes()) {
                     Icon(
                         Icons.Default.MoreVert,
@@ -128,6 +92,72 @@ fun ActivityList(
     ActivityDetailsDialog(selected, showActions, viewModel, onEdit) { selected = null }
 }
 
+
+/**
+ * Activities to look at but not change, such as a friend's: tapping one shows its details.
+ */
+@Composable
+fun ReadOnlyActivityList(
+    activities: List<TimetableActivity>,
+    modifier: Modifier = Modifier,
+) {
+    var selected by remember { mutableStateOf<TimetableActivity?>(null) }
+    val sorted = remember(activities) { activities.sortedByTime() }
+    val title = pluralStringResource(R.plurals.activities_count, activities.size, activities.size)
+    if (sorted.isEmpty()) {
+        SegmentedSection(title, count = 1, modifier) {
+            EmptyListMessage(stringResource(R.string.activity_list_empty))
+        }
+    } else SegmentedSection(title, sorted.size, modifier, contentPadding = PaddingValues()) { index ->
+        val activity = sorted[index]
+        key(activity.id) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { selected = activity }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ActivitySummary(activity)
+            }
+        }
+    }
+    ActivityInfoDialog(selected) { selected = null }
+}
+
+private fun List<TimetableActivity>.sortedByTime() =
+    sortedWith(compareBy({ it.ranges.first().day }, { it.ranges.first().begin }, { it.id }))
+
+/** The activity's color, title, place and every time it takes. */
+@Composable
+private fun RowScope.ActivitySummary(activity: TimetableActivity) {
+    Box(
+        Modifier
+            .size(12.dp)
+            .background(LocalTimetableTheme.current.colorFor(activity.id), CircleShape)
+    )
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            activity.title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (activity.location.isNotBlank()) Text(
+            activity.location,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            activity.ranges.map { activityTimeRange(it) }.joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
 
 @Composable
 @Preview

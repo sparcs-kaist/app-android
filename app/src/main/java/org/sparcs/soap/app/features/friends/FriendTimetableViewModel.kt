@@ -1,0 +1,150 @@
+package org.sparcs.soap.app.features.friends
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
+import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
+import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
+import org.sparcs.soap.app.features.friends.event.FriendTimetableViewEvent
+import javax.inject.Inject
+
+interface FriendTimetableViewModelProtocol {
+    val friendName: String
+    val state: StateFlow<FriendTimetableViewModel.ViewState>
+
+    /** The semesters the friend has a timetable for, newest first. */
+    val terms: StateFlow<List<FriendTimetableTerm>>
+    val selectedTerm: StateFlow<FriendTimetableTerm?>
+
+    /**
+     * A timetable request is in flight. The table already on screen stays there meanwhile, so
+     * switching semesters swaps one table for the next instead of flashing a spinner.
+     */
+    val isLoadingTimetable: StateFlow<Boolean>
+
+    fun load()
+    fun select(term: FriendTimetableTerm)
+    fun lectureOpened()
+}
+
+/**
+ * A friend's timetable, one semester at a time: the one they share, or their enrolled lectures
+ * when they share none. Opens on the semester it was given, such as the one a lecture they share
+ * with the user is in, or else the newest.
+ */
+@HiltViewModel
+class FriendTimetableViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val friendUseCase: FriendUseCaseProtocol,
+    private val crashlyticsService: CrashlyticsServiceProtocol,
+    private val analyticsService: AnalyticsServiceProtocol,
+) : ViewModel(), FriendTimetableViewModelProtocol {
+
+    sealed interface ViewState {
+        data object Loading : ViewState
+        data class Loaded(val timetable: FriendTimetable) : ViewState
+
+        /** The friend has neither shared a timetable nor enrolled in any lectures. */
+        data object Empty : ViewState
+        data class Error(val error: Exception) : ViewState
+    }
+
+    private val friendID: Int = checkNotNull(savedStateHandle[ARG_FRIEND_ID])
+    override val friendName: String = savedStateHandle.get<String>(ARG_NAME).orEmpty()
+
+    private val _state = MutableStateFlow<ViewState>(ViewState.Loading)
+    override val state: StateFlow<ViewState> = _state.asStateFlow()
+
+    private val _terms = MutableStateFlow<List<FriendTimetableTerm>>(emptyList())
+    override val terms: StateFlow<List<FriendTimetableTerm>> = _terms.asStateFlow()
+
+    private val _selectedTerm = MutableStateFlow(initialTerm(savedStateHandle))
+    override val selectedTerm: StateFlow<FriendTimetableTerm?> = _selectedTerm.asStateFlow()
+
+    private val _isLoadingTimetable = MutableStateFlow(false)
+    override val isLoadingTimetable: StateFlow<Boolean> = _isLoadingTimetable.asStateFlow()
+
+    /** The load or semester switch under way. A newer one cancels it, so its answer is never shown. */
+    private var job: Job? = null
+
+    init {
+        load()
+    }
+
+    /** Loads the friend's semesters, then the selected one's timetable, keeping the selection across reloads. */
+    override fun load() {
+        job?.cancel()
+        job = viewModelScope.launch {
+            try {
+                val terms = friendUseCase.fetchSharedTimetableTerms(friendID)
+                _terms.value = terms
+                val term = _selectedTerm.value?.takeIf { it in terms } ?: terms.firstOrNull()
+                if (term == null) {
+                    _selectedTerm.value = null
+                    _state.value = ViewState.Empty
+                    return@launch
+                }
+                show(term)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                crashlyticsService.recordException(e)
+                _state.value = ViewState.Error(e)
+            }
+        }
+    }
+
+    override fun select(term: FriendTimetableTerm) {
+        if (term == _selectedTerm.value || term !in _terms.value) return
+        analyticsService.logEvent(FriendTimetableViewEvent.SemesterChanged)
+        job?.cancel()
+        job = viewModelScope.launch { show(term) }
+    }
+
+    override fun lectureOpened() {
+        analyticsService.logEvent(FriendTimetableViewEvent.LectureOpened)
+    }
+
+    private suspend fun show(term: FriendTimetableTerm) {
+        if (_state.value !is ViewState.Loaded) _state.value = ViewState.Loading
+        _selectedTerm.value = term
+        _isLoadingTimetable.value = true
+        try {
+            val timetable = friendUseCase.fetchSharedTimetable(friendID, term)
+            _state.value = ViewState.Loaded(timetable)
+            analyticsService.logEvent(FriendTimetableViewEvent.TimetableLoaded)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            crashlyticsService.recordException(e)
+            _state.value = ViewState.Error(e)
+        } finally {
+            _isLoadingTimetable.value = false
+        }
+    }
+
+    companion object {
+        const val ARG_FRIEND_ID = "friendId"
+        const val ARG_NAME = "name"
+        const val ARG_YEAR = "year"
+        const val ARG_SEMESTER = "semester"
+
+        /** The semester the screen was opened on, when one was given. */
+        private fun initialTerm(savedStateHandle: SavedStateHandle): FriendTimetableTerm? {
+            val year = savedStateHandle.get<Int>(ARG_YEAR)?.takeIf { it > 0 } ?: return null
+            val semester = savedStateHandle.get<Int>(ARG_SEMESTER)?.takeIf { it in 1..4 } ?: return null
+            return FriendTimetableTerm(year, SemesterType.fromRawValue(semester))
+        }
+    }
+}

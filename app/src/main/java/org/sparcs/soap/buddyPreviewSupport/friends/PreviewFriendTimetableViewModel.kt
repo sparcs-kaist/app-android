@@ -1,0 +1,40 @@
+package org.sparcs.soap.buddyPreviewSupport.friends
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.models.otl.FriendTimetable
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.Timetable
+import org.sparcs.soap.app.domain.models.otl.TimetableActivity
+import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
+import org.sparcs.soap.app.features.friends.FriendTimetableViewModelProtocol
+import org.sparcs.soap.app.shared.mocks.otl.mock
+
+private val previewTerms = listOf(
+    FriendTimetableTerm(2026, SemesterType.AUTUMN),
+    FriendTimetableTerm(2026, SemesterType.SPRING),
+)
+
+class PreviewFriendTimetableViewModel(
+    initialState: FriendTimetableViewModel.ViewState = FriendTimetableViewModel.ViewState.Loaded(
+        FriendTimetable(
+            term = previewTerms.first(),
+            source = FriendTimetable.Source.Shared("Plan B"),
+            timetable = Timetable.mock().copy(
+                customBlocks = listOf(TimetableActivity(1, "Club", "N10", 0, 1140, 1260)),
+            ),
+        )
+    ),
+    terms: List<FriendTimetableTerm> = previewTerms,
+) : FriendTimetableViewModelProtocol {
+    override val friendName: String = "Sujin Park"
+    override val state: StateFlow<FriendTimetableViewModel.ViewState> = MutableStateFlow(initialState)
+    override val terms: StateFlow<List<FriendTimetableTerm>> = MutableStateFlow(terms)
+    override val selectedTerm: StateFlow<FriendTimetableTerm?> = MutableStateFlow(terms.firstOrNull())
+    override val isLoadingTimetable: StateFlow<Boolean> = MutableStateFlow(false)
+
+    override fun load() {}
+    override fun select(term: FriendTimetableTerm) {}
+    override fun lectureOpened() {}
+}

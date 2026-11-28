@@ -19,6 +19,7 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     var fetchMyCodeResult: Result<String> = Result.success("ACD347")
     var fetchSharedTimetableTermsResult: Result<List<FriendTimetableTerm>> = Result.success(emptyList())
     var fetchSharedTimetableResult: Result<FriendTimetable>? = null
+    val fetchedSharedTimetableTerms = mutableListOf<FriendTimetableTerm>()
     var fetchLectureFriendsResult: Result<LectureFriends> = Result.success(LectureFriends(emptyList(), emptyList()))
 
     var fetchFriendsCallCount = 0
@@ -55,9 +56,11 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     override suspend fun fetchSharedTimetableTerms(friendID: Int): List<FriendTimetableTerm> =
         fetchSharedTimetableTermsResult.getOrThrow()
 
-    override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable =
-        fetchSharedTimetableResult?.getOrThrow()
+    override suspend fun fetchSharedTimetable(friendID: Int, term: FriendTimetableTerm): FriendTimetable {
+        fetchedSharedTimetableTerms += term
+        return fetchSharedTimetableResult?.getOrThrow()
             ?: FriendTimetable(term, FriendTimetable.Source.Enrolment, Timetable("friend-$friendID-${term.id}", emptyList()))
+    }
 
     override suspend fun fetchLectureFriends(lectureID: Int): LectureFriends =
         fetchLectureFriendsResult.getOrThrow()

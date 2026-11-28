@@ -15,8 +15,12 @@
     <string name="friends_delete_title">Delete friend?</string>
     <string name="friends_delete_message">%1$s will be removed from your friends.</string>
     <string name="friends_error_title">Something went wrong</string>
-    <string name="friends_timetable_coming_soon_title">Timetable coming soon</string>
-    <string name="friends_timetable_coming_soon_message">You’ll be able to see %1$s’s timetable here soon.</string>
+    <string name="friend_timetable_empty_title">No timetable</string>
+    <string name="friend_timetable_empty_message">%1$s hasn’t shared a timetable or enrolled in any lectures yet.</string>
+    <string name="friend_timetable_error_title">Couldn’t load timetable</string>
+    <string name="friend_timetable_shared">Shared timetable</string>
+    <string name="friend_timetable_enrolled">Enrolled lectures</string>
+    <string name="friend_timetable_choose_semester">Choose semester</string>
 
     <!-- Add friends -->
     <string name="add_friends_title">Add friends</string>

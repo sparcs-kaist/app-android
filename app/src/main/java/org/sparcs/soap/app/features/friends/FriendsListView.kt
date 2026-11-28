@@ -387,7 +387,7 @@ private fun FriendAvatar(friend: Friend) {
 }
 
 @Composable
-private fun FriendsMessage(
+internal fun FriendsMessage(
     icon: ImageVector,
     title: String,
     message: String,

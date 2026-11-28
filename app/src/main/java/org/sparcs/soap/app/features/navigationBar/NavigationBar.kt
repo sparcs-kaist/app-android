@@ -114,6 +114,7 @@ import org.sparcs.soap.app.features.taxiReport.TaxiReportViewModel
 import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationView
 import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationViewModel
 import org.sparcs.soap.app.features.friends.FriendTimetableView
+import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
 import org.sparcs.soap.app.features.friends.FriendsListView
 import org.sparcs.soap.app.features.friends.FriendsListViewModel
 import org.sparcs.soap.app.features.friends.addFriends.AddFriendsRoute
@@ -598,19 +599,26 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                     }
 
                     composable(
-                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}",
+                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}&year={year}&semester={semester}",
                         arguments = listOf(
                             navArgument("friendId") { type = NavType.IntType },
                             navArgument("name") {
                                 type = NavType.StringType
                                 defaultValue = ""
-                            }
+                            },
+                            // A semester to open on; the newest when absent.
+                            navArgument("year") {
+                                type = NavType.IntType
+                                defaultValue = -1
+                            },
+                            navArgument("semester") {
+                                type = NavType.IntType
+                                defaultValue = -1
+                            },
                         )
                     ) { backStackEntry ->
-                        FriendTimetableView(
-                            friendName = backStackEntry.arguments?.getString("name").orEmpty(),
-                            onBack = { navController.popBackStack() }
-                        )
+                        val viewModel: FriendTimetableViewModel = hiltViewModel(backStackEntry)
+                        FriendTimetableView(viewModel = viewModel, navController = navController)
                     }
                 }
 
