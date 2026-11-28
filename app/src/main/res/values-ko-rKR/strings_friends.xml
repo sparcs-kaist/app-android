@@ -25,6 +25,10 @@
     <plurals name="friend_timetable_shared_count">
         <item quantity="other">같이 듣는 수업 %d개</item>
     </plurals>
+    <string name="timetable_sharing_title">시간표 공유</string>
+    <string name="timetable_sharing_notice">학기마다 선택한 시간표는 모든 친구가 볼 수 있어요.</string>
+    <string name="timetable_sharing_error">공유 설정을 바꿀 수 없음</string>
+    <string name="timetable_sharing_choose">친구에게 보여줄 시간표 선택</string>
     <string name="lecture_friends_same_lecture">이 수업을 같이 듣는 친구</string>
     <string name="lecture_friends_same_course">이 과목을 수강한 친구</string>
     <string name="lecture_friends_open_timetable">시간표 보기</string>

@@ -26,6 +26,10 @@
         <item quantity="one">%d shared</item>
         <item quantity="other">%d shared</item>
     </plurals>
+    <string name="timetable_sharing_title">Timetable sharing</string>
+    <string name="timetable_sharing_notice">All of your friends can see the timetable you choose for each semester.</string>
+    <string name="timetable_sharing_error">Couldn’t change sharing</string>
+    <string name="timetable_sharing_choose">Choose what friends see</string>
     <string name="lecture_friends_same_lecture">Taking this class</string>
     <string name="lecture_friends_same_course">Took this course</string>
     <string name="lecture_friends_open_timetable">Show timetable</string>

@@ -22,6 +22,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -115,6 +117,9 @@ import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationView
 import org.sparcs.soap.app.features.taxiRoomCreation.TaxiRoomCreationViewModel
 import org.sparcs.soap.app.features.friends.FriendTimetableView
 import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
+import org.sparcs.soap.app.features.friends.sharing.TimetableSharingListView
+import org.sparcs.soap.app.features.friends.sharing.TimetableSharingSemesterView
+import org.sparcs.soap.app.features.friends.sharing.TimetableSharingViewModel
 import org.sparcs.soap.app.features.friends.FriendsListView
 import org.sparcs.soap.app.features.friends.FriendsListViewModel
 import org.sparcs.soap.app.features.friends.addFriends.AddFriendsRoute
@@ -148,6 +153,8 @@ enum class Channel(@param:StringRes val title: Int) {
     FriendsList(title = R.string.friends_title),
     AddFriends(title = R.string.add_friends_title),
     FriendTimetable(title = R.string.friends_title),
+    TimetableSharing(title = R.string.timetable_sharing_title),
+    TimetableSharingSemester(title = R.string.timetable_sharing_title),
 
     //Ara
     BoardList(title = R.string.general_board),
@@ -619,6 +626,31 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                     ) { backStackEntry ->
                         val viewModel: FriendTimetableViewModel = hiltViewModel(backStackEntry)
                         FriendTimetableView(viewModel = viewModel, navController = navController)
+                    }
+
+                    composable(route = Channel.TimetableSharing.name) { backStackEntry ->
+                        val viewModel: TimetableSharingViewModel = hiltViewModel(backStackEntry)
+                        TimetableSharingListView(viewModel = viewModel, navController = navController)
+                    }
+
+                    composable(
+                        route = Channel.TimetableSharingSemester.name + "/{year}/{semester}",
+                        arguments = listOf(
+                            navArgument("year") { type = NavType.IntType },
+                            navArgument("semester") { type = NavType.IntType },
+                        ),
+                    ) { backStackEntry ->
+                        // Shares the list's view model, so a choice here shows there on the way back.
+                        val parentEntry = remember(backStackEntry) {
+                            navController.getBackStackEntry(Channel.TimetableSharing.name)
+                        }
+                        val viewModel: TimetableSharingViewModel = hiltViewModel(parentEntry)
+                        val semesters by viewModel.semesters.collectAsState()
+                        val year = backStackEntry.arguments?.getInt("year")
+                        val semesterValue = backStackEntry.arguments?.getInt("semester")
+                        semesters.firstOrNull { it.year == year && it.semesterType.intValue == semesterValue }?.let { semester ->
+                            TimetableSharingSemesterView(viewModel = viewModel, semester = semester, navController = navController)
+                        }
                     }
                 }
 
