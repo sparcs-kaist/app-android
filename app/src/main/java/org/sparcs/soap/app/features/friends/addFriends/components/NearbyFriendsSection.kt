@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.MobileOff
 import androidx.compose.material.icons.rounded.PanTool
@@ -262,7 +263,7 @@ fun NearbyUnavailableView(
                 Text(stringResource(R.string.nearby_bluetooth_settings))
             }
 
-            NearbyUnavailableReason.Unsupported -> Unit
+            NearbyUnavailableReason.Unsupported, NearbyUnavailableReason.ServiceUnavailable -> Unit
         }
     }
 }
@@ -290,6 +291,7 @@ private val NearbyUnavailableReason.icon: ImageVector
         NearbyUnavailableReason.PermissionDenied -> Icons.Rounded.PanTool
         NearbyUnavailableReason.BluetoothOff -> Icons.Rounded.BluetoothDisabled
         NearbyUnavailableReason.Unsupported -> Icons.Rounded.MobileOff
+        NearbyUnavailableReason.ServiceUnavailable -> Icons.Rounded.CloudOff
     }
 
 private val NearbyUnavailableReason.title: Int
@@ -298,6 +300,7 @@ private val NearbyUnavailableReason.title: Int
         NearbyUnavailableReason.PermissionDenied -> R.string.nearby_permission_denied_title
         NearbyUnavailableReason.BluetoothOff -> R.string.nearby_bluetooth_off_title
         NearbyUnavailableReason.Unsupported -> R.string.nearby_unsupported_title
+        NearbyUnavailableReason.ServiceUnavailable -> R.string.nearby_service_unavailable_title
     }
 
 private val NearbyUnavailableReason.message: Int
@@ -306,6 +309,7 @@ private val NearbyUnavailableReason.message: Int
         NearbyUnavailableReason.PermissionDenied -> R.string.nearby_permission_denied_message
         NearbyUnavailableReason.BluetoothOff -> R.string.nearby_bluetooth_off_message
         NearbyUnavailableReason.Unsupported -> R.string.nearby_unsupported_message
+        NearbyUnavailableReason.ServiceUnavailable -> R.string.nearby_service_unavailable_message
     }
 
 @Preview(showBackground = true)

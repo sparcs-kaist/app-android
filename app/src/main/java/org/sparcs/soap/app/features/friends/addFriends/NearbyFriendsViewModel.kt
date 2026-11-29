@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -110,9 +111,12 @@ class NearbyFriendsViewModel(
     private suspend fun discover() = coroutineScope {
         _viewState.value = NearbyFriendsViewState.Scanning(isVisibleToOthers = beacon.canAdvertise)
         launch {
-            manager.peers.collect { peers ->
-                _viewState.update { current ->
-                    if (current is NearbyFriendsViewState.Scanning) current.copy(peers = peers) else current
+            // Bluetooth states win over this: they cancel discovery altogether.
+            combine(manager.peers, manager.isRelayAvailable, ::Pair).collect { (peers, isRelayAvailable) ->
+                _viewState.value = if (isRelayAvailable) {
+                    NearbyFriendsViewState.Scanning(peers = peers, isVisibleToOthers = beacon.canAdvertise)
+                } else {
+                    NearbyFriendsViewState.Unavailable(NearbyUnavailableReason.ServiceUnavailable)
                 }
             }
         }

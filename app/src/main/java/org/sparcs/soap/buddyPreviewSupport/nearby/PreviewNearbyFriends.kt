@@ -48,6 +48,7 @@ class PreviewNearbyFriendsManager : NearbyFriendsManagerProtocol {
     private val _peers = MutableStateFlow<List<NearbyPeer>>(emptyList())
     override val peers: StateFlow<List<NearbyPeer>> = _peers
     override val friendAdded: SharedFlow<String> = MutableSharedFlow()
+    override val isRelayAvailable: StateFlow<Boolean> = MutableStateFlow(true)
 
     private var scope: kotlinx.coroutines.CoroutineScope? = null
 

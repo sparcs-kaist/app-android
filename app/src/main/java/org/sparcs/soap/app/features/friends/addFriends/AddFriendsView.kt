@@ -477,6 +477,11 @@ private fun BluetoothOffPreview() =
 private fun UnsupportedPreview() =
     AddFriendsPreview(NearbyFriendsViewState.Unavailable(NearbyUnavailableReason.Unsupported))
 
+@Preview(name = "Service Unavailable", showBackground = true)
+@Composable
+private fun ServiceUnavailablePreview() =
+    AddFriendsPreview(NearbyFriendsViewState.Unavailable(NearbyUnavailableReason.ServiceUnavailable))
+
 @Preview(name = "Searching", showBackground = true)
 @Composable
 private fun SearchingPreview() = AddFriendsPreview(NearbyFriendsViewState.Scanning())

@@ -776,7 +776,8 @@ class NearbyFriendsManagerTest {
         assertEquals(1, alice.beacon.advertisedHistory.size)
 
         relay.failPuts = false
-        advanceTimeBy(40_000)
+        // Publish retries back off to once a minute.
+        advanceTimeBy(NearbyFriendsManager.MAX_PUBLISH_BACKOFF_MS)
         runCurrent()
         assertTrue(relay.hasPresence(alice.session.lookupId))
         assertEquals(alice.session.tokenHex, alice.beacon.advertisedToken?.let(NearbyCrypto::hex))
@@ -800,6 +801,143 @@ class NearbyFriendsManagerTest {
         assertTrue(relay.hasPresence(alice.session.lookupId))
         job.cancel()
         runCurrent()
+    }
+
+    // MARK: - Relay availability
+
+    /** A relay without the nearby routes: every PUT is a 404. */
+    private fun missingRelay(scope: TestScope) =
+        FakeNearbyRelayRepository { scope.currentTime + Phone.EPOCH }.apply {
+            failPuts = true
+            putFailure = { NetworkError.ServerError(404) }
+        }
+
+    @Test
+    fun `a failed first publish makes the relay unavailable`() = runTest {
+        val relay = missingRelay(this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        assertTrue(alice.manager.isRelayAvailable.value)
+        alice.job = launch { alice.manager.run() }
+        runCurrent()
+        assertFalse(alice.manager.isRelayAvailable.value)
+
+        // Retries back off: 5 s, 10 s, 20 s, 40 s, then once a minute.
+        advanceTimeBy(135_000)
+        runCurrent()
+        assertEquals(6, relay.putCount)
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(7, relay.putCount)
+        assertFalse(alice.manager.isRelayAvailable.value)
+        stop(alice)
+        // Leaving the screen forgets it; the next visit starts out searching.
+        assertTrue(alice.manager.isRelayAvailable.value)
+    }
+
+    @Test
+    fun `an unauthorized publish doesn't make the relay unavailable`() = runTest {
+        val relay = missingRelay(this).apply { putFailure = { NetworkError.Unauthorized() } }
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        alice.job = launch { alice.manager.run() }
+        advanceTimeBy(30_000)
+        runCurrent()
+        assertTrue(alice.manager.isRelayAvailable.value)
+        stop(alice)
+    }
+
+    @Test
+    fun `the relay is available again once a publish succeeds`() = runTest {
+        val relay = missingRelay(this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        val bob = Phone("Bob", "DAVE39", relay, this)
+        alice.job = launch { alice.manager.run() }
+        runCurrent()
+        assertFalse(alice.manager.isRelayAvailable.value)
+
+        relay.failPuts = false
+        bob.job = launch { bob.manager.run() }
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertTrue(alice.manager.isRelayAvailable.value)
+        assertTrue(relay.hasPresence(alice.session.lookupId))
+
+        // Discovery carries on as normal.
+        nearEachOther(alice, bob)
+        assertEquals("Bob", alice.manager.peers.value.single().name)
+        stop(alice, bob)
+    }
+
+    @Test
+    fun `a failed renewal of a live presence keeps the relay available`() = runTest {
+        val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        alice.job = launch { alice.manager.run() }
+        runCurrent()
+        assertTrue(alice.manager.isRelayAvailable.value)
+
+        relay.failPuts = true
+        relay.putFailure = { NetworkError.ServerError(503) }
+        val puts = relay.putCount
+        // Past the first renewal and several retries, but short of expiry.
+        advanceTimeBy(200_000)
+        runCurrent()
+        assertTrue(relay.putCount > puts + 1)
+        assertTrue(alice.manager.isRelayAvailable.value)
+
+        // Once it lapses, the rotated session's publish fails with nothing live.
+        advanceTimeBy(80_000)
+        runCurrent()
+        assertFalse(alice.manager.isRelayAvailable.value)
+        stop(alice)
+    }
+
+    @Test
+    fun `nothing polls the mailbox or looks peers up while unpublished`() = runTest {
+        val relay = missingRelay(this)
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        val bob = Phone("Bob", "DAVE39", relay, this)
+        alice.job = launch { alice.manager.run() }
+        runCurrent()
+        repeat(20) {
+            alice.hear(bob)
+            advanceTimeBy(1_000)
+            runCurrent()
+        }
+        assertEquals(0, relay.pollCount)
+        assertEquals(0, relay.batchGetCount)
+        stop(alice)
+    }
+
+    @Test
+    fun `a lapsed presence stops the mailbox until it's republished`() = runTest {
+        val relay = FakeNearbyRelayRepository { currentTime + Phone.EPOCH }
+        val alice = Phone("Alice", "ALEC47", relay, this)
+        alice.job = launch { alice.manager.run() }
+        runCurrent()
+        assertTrue(relay.pollCount > 0)
+
+        // The relay loses the presence and can't take it back.
+        relay.failPuts = true
+        relay.putFailure = { NetworkError.ServerError(404) }
+        relay.dropPresence(alice.session.lookupId)
+        advanceTimeBy(25_000)
+        runCurrent()
+        assertFalse(alice.manager.isRelayAvailable.value)
+        val polls = relay.pollCount
+        val puts = relay.putCount
+        // Republishing backs off instead of hammering the relay every second.
+        advanceTimeBy(60_000)
+        runCurrent()
+        assertEquals(polls, relay.pollCount)
+        assertTrue("republished ${relay.putCount - puts} times", relay.putCount - puts <= 3)
+
+        relay.failPuts = false
+        advanceTimeBy(NearbyFriendsManager.MAX_PUBLISH_BACKOFF_MS)
+        runCurrent()
+        assertTrue(alice.manager.isRelayAvailable.value)
+        assertTrue(relay.hasPresence(alice.session.lookupId))
+        assertTrue(relay.pollCount > polls)
+        stop(alice)
     }
 
     @Test

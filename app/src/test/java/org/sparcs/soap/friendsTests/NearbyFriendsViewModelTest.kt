@@ -27,6 +27,7 @@ import org.sparcs.soap.app.domain.usecases.nearby.NearbyFriendsManagerProtocol
 import org.sparcs.soap.app.features.friends.addFriends.NearbyFriendsViewModel
 import org.sparcs.soap.app.features.friends.addFriends.NearbyFriendsViewState
 import org.sparcs.soap.app.features.friends.addFriends.incomingPeers
+import org.sparcs.soap.app.features.friends.addFriends.isScanning
 import org.sparcs.soap.app.features.friends.addFriends.peers
 import org.sparcs.soap.app.shared.mocks.nearby.mockList
 import org.sparcs.soap.testSupport.MainDispatcherRule
@@ -34,6 +35,7 @@ import org.sparcs.soap.testSupport.MainDispatcherRule
 private class RecordingManager : NearbyFriendsManagerProtocol {
     override val peers = MutableStateFlow<List<NearbyPeer>>(emptyList())
     override val friendAdded: SharedFlow<String> = MutableSharedFlow()
+    override val isRelayAvailable = MutableStateFlow(true)
     val calls = mutableListOf<String>()
     var runs = 0
     var failRun = false
@@ -146,6 +148,45 @@ class NearbyFriendsViewModelTest {
         viewModel.onPermissionsResult(granted = true, canAskAgain = true)
         runCurrent()
         assertTrue(viewModel.viewState.value.isScanningState())
+        job.cancel()
+    }
+
+    @Test
+    fun `an unreachable relay shows unavailable until it comes back`() = runTest(mainDispatcherRule.testDispatcher) {
+        val (viewModel, _) = viewModel()
+        val job = launch { viewModel.runDiscovery() }
+        runCurrent()
+        assertTrue(viewModel.viewState.value.isScanningState())
+
+        manager.isRelayAvailable.value = false
+        runCurrent()
+        assertEquals(
+            NearbyFriendsViewState.Unavailable(NearbyUnavailableReason.ServiceUnavailable),
+            viewModel.viewState.value
+        )
+        assertEquals(false, viewModel.viewState.value.isScanning)
+        // Discovery keeps running underneath.
+        assertEquals(1, manager.runs)
+
+        manager.isRelayAvailable.value = true
+        runCurrent()
+        assertTrue(viewModel.viewState.value.isScanningState())
+        assertEquals(peers.map { it.id }, viewModel.viewState.value.peers.map { it.id })
+        job.cancel()
+    }
+
+    @Test
+    fun `bluetooth states take priority over an unreachable relay`() = runTest(mainDispatcherRule.testDispatcher) {
+        val (viewModel, beacon) = viewModel()
+        val job = launch { viewModel.runDiscovery() }
+        manager.isRelayAvailable.value = false
+        runCurrent()
+        beacon.state.value = NearbyBluetoothAvailability.BluetoothOff
+        runCurrent()
+        assertEquals(
+            NearbyFriendsViewState.Unavailable(NearbyUnavailableReason.BluetoothOff),
+            viewModel.viewState.value
+        )
         job.cancel()
     }
 

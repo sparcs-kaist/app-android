@@ -25,7 +25,11 @@ class FakeNearbyRelayRepository(
     /** Fails PUTs only for presences whose owner secret matches; simulates one frozen phone. */
     var failPutsFor: ((ownerSecret: ByteArray) -> Boolean)? = null
     var failPolls = false
+    /** What a failing PUT throws; a 404 is what a relay without the nearby routes answers. */
+    var putFailure: () -> Exception = { NetworkError.NoConnection() }
     var putCount = 0
+    var pollCount = 0
+    var batchGetCount = 0
     var postCount = 0
     val deleted = mutableListOf<String>()
 
@@ -38,15 +42,24 @@ class FakeNearbyRelayRepository(
 
     override suspend fun putPresence(lookupId: ByteArray, blob: ByteArray, ownerSecret: ByteArray): Long? {
         putCount += 1
-        if (failPuts || failPutsFor?.invoke(ownerSecret) == true) throw NetworkError.NoConnection()
+        if (failPuts || failPutsFor?.invoke(ownerSecret) == true) throw putFailure()
         val key = NearbyCrypto.hex(lookupId)
         presences[key]?.let { if (!it.secret.contentEquals(ownerSecret)) throw NetworkError.ServerError(409) }
         presences[key] = Presence(blob, ownerSecret)
         return if (returnExpiry) clock() + presenceTtlMs else null
     }
 
-    override suspend fun batchGet(lookupIds: List<ByteArray>): Map<String, ByteArray> =
-        lookupIds.map(NearbyCrypto::hex).mapNotNull { id -> presences[id]?.let { id to it.blob } }.toMap()
+    override suspend fun batchGet(lookupIds: List<ByteArray>): Map<String, ByteArray> {
+        batchGetCount += 1
+        return lookupIds.map(NearbyCrypto::hex).mapNotNull { id -> presences[id]?.let { id to it.blob } }.toMap()
+    }
+
+    /** Forgets a presence without its owner asking, as when it expires on the relay. */
+    fun dropPresence(lookupId: ByteArray) {
+        val key = NearbyCrypto.hex(lookupId)
+        presences.remove(key)
+        mailboxes.remove(key)
+    }
 
     override suspend fun deletePresence(lookupId: ByteArray, ownerSecret: ByteArray) {
         val key = NearbyCrypto.hex(lookupId)
@@ -70,6 +83,7 @@ class FakeNearbyRelayRepository(
         after: String?,
         wait: Int,
     ): RelayMessagesPage {
+        pollCount += 1
         val key = NearbyCrypto.hex(lookupId)
         val afterId = after?.toLong() ?: 0
         if (failPolls) throw NetworkError.NoConnection()

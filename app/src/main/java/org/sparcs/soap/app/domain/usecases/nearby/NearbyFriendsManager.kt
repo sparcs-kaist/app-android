@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -47,6 +48,13 @@ interface NearbyFriendsManagerProtocol {
 
     /** Emits a peer's ID each time OTL confirms a friendship with them. */
     val friendAdded: SharedFlow<String>
+
+    /**
+     * False while the relay can't be reached: publishing our presence failed
+     * while we had no live one. Discovery keeps retrying in the background and
+     * this turns true again as soon as a publish succeeds.
+     */
+    val isRelayAvailable: StateFlow<Boolean>
 
     /**
      * Runs one session — beacon, presence, mailbox — until the caller is
@@ -114,6 +122,9 @@ class NearbyFriendsManager(
         const val MAX_CLOCK_SKEW_MS = 10 * 60_000L
         const val POLL_WAIT_SECONDS = 20
         const val MAX_BACKOFF_MS = 30_000L
+        /** First retry after a publish fails with no live presence; doubles up to [MAX_PUBLISH_BACKOFF_MS]. */
+        const val PUBLISH_RETRY_MS = 5_000L
+        const val MAX_PUBLISH_BACKOFF_MS = 60_000L
         const val BATCH_LIMIT = 32
         const val TEARDOWN_TIMEOUT_MS = 3_000L
         /** Assumed lifetime of a presence when the relay's expiry can't be read. */
@@ -174,6 +185,9 @@ class NearbyFriendsManager(
     private val _friendAdded = MutableSharedFlow<String>(extraBufferCapacity = 8)
     override val friendAdded: SharedFlow<String> = _friendAdded.asSharedFlow()
 
+    private val _isRelayAvailable = MutableStateFlow(true)
+    override val isRelayAvailable: StateFlow<Boolean> = _isRelayAvailable.asStateFlow()
+
     private var session: NearbySession? = null
     private var scope: CoroutineScope? = null
     private val peersById = LinkedHashMap<String, Peer>()
@@ -186,6 +200,12 @@ class NearbyFriendsManager(
     private var republish = Channel<Unit>(Channel.CONFLATED)
     /** When the current session's presence lapses on the relay; `null` before the first publish. */
     private var presenceExpiresAt: Long? = null
+    /**
+     * Whether the relay holds the current session's presence, as far as we know:
+     * set by a successful publish, cleared when the mailbox reports it gone. The
+     * mailbox and lookups wait for it, so a missing relay isn't hammered.
+     */
+    private val isPublished = MutableStateFlow(false)
 
     // MARK: - Lifecycle
 
@@ -202,6 +222,7 @@ class NearbyFriendsManager(
             peersById.values.forEach { it.timeout?.cancel() }
             peersById.clear()
             myCode = null
+            _isRelayAvailable.value = true
             publish()
         }
     }
@@ -220,6 +241,7 @@ class NearbyFriendsManager(
                 seenMessageIds.clear()
                 republish = Channel(Channel.CONFLATED)
                 presenceExpiresAt = null
+                isPublished.value = false
                 publish()
 
                 val plaintext = presenceCard(session)
@@ -258,6 +280,7 @@ class NearbyFriendsManager(
         session.clear()
         if (this.session === session) this.session = null
         presenceExpiresAt = null
+        isPublished.value = false
         if (rotating) {
             peersById.values.forEach { it.resetForNewSession() }
         } else {
@@ -294,25 +317,34 @@ class NearbyFriendsManager(
 
     /** Tries until the relay accepts the presence, backing off between failures. */
     private suspend fun publishUntilAccepted(session: NearbySession, plaintext: ByteArray) {
-        var backoff = TICK_MS
+        var backoff = PUBLISH_RETRY_MS
         while (!putPresence(session, plaintext)) {
             delay(backoff)
-            backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)
+            backoff = (backoff * 2).coerceAtMost(MAX_PUBLISH_BACKOFF_MS)
         }
     }
 
-    /** Renews every minute, or straight away when the mailbox finds it gone. */
+    /**
+     * Renews every minute, or straight away when the mailbox finds it gone.
+     * A failed renewal of a live presence retries quickly; a failed republish
+     * of a lapsed one backs off like the first publish.
+     */
     private suspend fun presenceLoop(session: NearbySession, plaintext: ByteArray) {
-        var backoff = TICK_MS
+        var renewBackoff = TICK_MS
+        var publishBackoff = PUBLISH_RETRY_MS
         var wait = PRESENCE_RENEW_MS
         while (true) {
             withTimeoutOrNull(wait) { republish.receive() }
             if (putPresence(session, plaintext)) {
-                backoff = TICK_MS
+                renewBackoff = TICK_MS
+                publishBackoff = PUBLISH_RETRY_MS
                 wait = PRESENCE_RENEW_MS
+            } else if (hasLivePresence(clock())) {
+                wait = renewBackoff
+                renewBackoff = (renewBackoff * 2).coerceAtMost(MAX_BACKOFF_MS)
             } else {
-                wait = backoff
-                backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)
+                wait = publishBackoff
+                publishBackoff = (publishBackoff * 2).coerceAtMost(MAX_PUBLISH_BACKOFF_MS)
             }
         }
     }
@@ -321,12 +353,25 @@ class NearbyFriendsManager(
         val blob = NearbyCrypto.seal(session.presenceKey, plaintext, NearbyCrypto.PRESENCE_INFO + session.lookupId)
         val expiresAt = relay.putPresence(session.lookupId, blob, session.ownerSecret)
         presenceExpiresAt = expiresAt ?: (clock() + PRESENCE_TTL_FALLBACK_MS)
+        isPublished.value = true
+        _isRelayAvailable.value = true
         true
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
         Timber.w(e, "Nearby: failed to publish presence")
+        // A failed renewal while the presence still stands changes nothing for
+        // the user. 401s are the token refresh's business, not the relay's.
+        if (e !is NetworkError.Unauthorized && !hasLivePresence(clock())) {
+            _isRelayAvailable.value = false
+        }
         false
+    }
+
+    /** True while the relay holds our presence and it hasn't expired. */
+    private fun hasLivePresence(now: Long): Boolean {
+        val expiresAt = presenceExpiresAt ?: return false
+        return isPublished.value && now < expiresAt
     }
 
     /** True once our presence has lapsed (or nearly) without a renewal. */
@@ -392,6 +437,7 @@ class NearbyFriendsManager(
         now - lastSeen <= PEER_TTL_MS && (rssi ?: Double.NEGATIVE_INFINITY) >= RSSI_THRESHOLD
 
     private suspend fun resolvePending() {
+        if (!isPublished.value) return
         val now = clock()
         val pending = peersById.values
             .filter { it.card == null && !it.rejected && it.nextResolveAt <= now && it.isInRange(now) }
@@ -506,6 +552,8 @@ class NearbyFriendsManager(
         var cursor: String? = null
         var backoff = TICK_MS
         while (true) {
+            // Nothing can reach a mailbox whose presence the relay doesn't hold.
+            isPublished.first { it }
             try {
                 val page = relay.pollMessages(session.lookupId, session.ownerSecret, cursor, POLL_WAIT_SECONDS)
                 page.messages.forEach { handle(session, it) }
@@ -514,7 +562,11 @@ class NearbyFriendsManager(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if ((e as? NetworkError.ServerError)?.code == 404) republish.trySend(Unit)
+                if ((e as? NetworkError.ServerError)?.code == 404) {
+                    // The presence lapsed: stop polling until it's republished.
+                    isPublished.value = false
+                    republish.trySend(Unit)
+                }
                 Timber.w(e, "Nearby: mailbox poll failed")
                 delay(backoff)
                 backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)

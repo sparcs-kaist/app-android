@@ -11,4 +11,7 @@ enum class NearbyUnavailableReason {
 
     /** The device can't advertise or scan over Bluetooth Low Energy. */
     Unsupported,
+
+    /** The Buddy relay can't be reached; discovery keeps retrying in the background. */
+    ServiceUnavailable,
 }

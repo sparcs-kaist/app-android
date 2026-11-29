@@ -86,6 +86,8 @@
     <string name="nearby_bluetooth_settings">Bluetooth settings</string>
     <string name="nearby_unsupported_title">Not available on this device</string>
     <string name="nearby_unsupported_message">This device can’t find friends nearby. You can still add friends with a code.</string>
+    <string name="nearby_service_unavailable_title">Nearby Friends Unavailable</string>
+    <string name="nearby_service_unavailable_message">Nearby friends isn’t available right now. You can still add friends with a code.</string>
     <string name="nearby_status_idle">Tap to add</string>
     <string name="nearby_status_requested">Waiting…</string>
     <string name="nearby_status_declined">Declined</string>
