@@ -31,6 +31,4 @@
     <string name="tips_debug_footer">Reset Tips shows every tip again and starts the timetable onboarding over, as for a new user. Both settings apply the next time Buddy opens.</string>
     <string name="tip_add_friends_title">Add Friends</string>
     <string name="tip_add_friends_message">Tap the people button to add friends with a code or nearby, and see their timetables.</string>
-    <string name="tip_timetable_sharing_title">Choose What Friends See</string>
-    <string name="tip_timetable_sharing_message">Tap the gear to choose which timetable your friends see each semester.</string>
 </resources>

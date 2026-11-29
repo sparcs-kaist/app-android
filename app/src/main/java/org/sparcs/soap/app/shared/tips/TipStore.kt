@@ -93,7 +93,6 @@ class TipStore internal constructor(
             BuddyTip.SummariseReview -> true
             // Once the timetable has been set up, so it doesn't crowd the first-run tips.
             BuddyTip.AddFriends -> step == TimetableOnboarding.Step.Done
-            BuddyTip.TimetableSharing -> true
         }
     }
 

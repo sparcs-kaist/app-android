@@ -1,8 +1,5 @@
 package org.sparcs.soap.app.features.friends
 
-import org.sparcs.soap.app.shared.tips.BuddyTip
-import org.sparcs.soap.app.shared.tips.LocalTipStore
-import org.sparcs.soap.app.shared.tips.TipView
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.Search
@@ -52,7 +49,9 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -120,10 +119,10 @@ fun FriendsListView(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     var friendToDelete by remember { mutableStateOf<Friend?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    val tipStore = LocalTipStore.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pullState = rememberPullToRefreshState()
     PullToRefreshHapticHandler(pullState, isRefreshing)
+    val openSharing = { navController.navigate(Channel.TimetableSharing.name) }
 
     LaunchedEffect(Unit) {
         viewModel.load()
@@ -139,20 +138,6 @@ fun FriendsListView(
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(
-                        onClick = {
-                            tipStore?.invalidate(BuddyTip.TimetableSharing)
-                            navController.navigate(Channel.TimetableSharing.name)
-                        },
-                        shapes = IconButtonDefaults.shapes()
-                    ) {
-                        Icon(
-                            Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.timetable_sharing_title)
                         )
                     }
                 },
@@ -188,7 +173,13 @@ fun FriendsListView(
                 FriendsListViewModel.ViewState.Empty -> FriendsMessage(
                     icon = Icons.Rounded.Group,
                     title = stringResource(R.string.friends_empty_title),
-                    message = stringResource(R.string.friends_empty_message)
+                    message = stringResource(R.string.friends_empty_message),
+                    // Sharing can be set before there's anyone to see it, as on iOS.
+                    action = {
+                        OutlinedButton(onClick = openSharing, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.timetable_sharing_choose))
+                        }
+                    }
                 )
 
                 is FriendsListViewModel.ViewState.Error -> FriendsMessage(
@@ -232,8 +223,11 @@ fun FriendsListView(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             )
                         }
-                        item(key = "sharing-tip") {
-                            TipView(BuddyTip.TimetableSharing, modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
+                        // Not while searching, when the rows below are what matters.
+                        if (query.isEmpty()) {
+                            item(key = "sharing") {
+                                SharingRow(onClick = openSharing, modifier = Modifier.animateItem())
+                            }
                         }
                         if (matches.isEmpty()) {
                             item(key = "no-results") {
@@ -291,6 +285,40 @@ fun FriendsListView(
         state = alertState,
         onDismiss = viewModel::dismissAlert
     )
+}
+
+/** What friends see of the user's timetables, above the friends themselves, as on iOS. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SharingRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shapes = ListItemDefaults.segmentedShapes(0, 1)
+    SettingsSegmentRow(index = 0, count = 1, modifier = modifier.padding(bottom = 8.dp)) {
+        SegmentedListItem(
+            onClick = onClick,
+            shapes = shapes,
+            colors = settingsSegmentedColors(),
+            leadingContent = {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Rounded.EventAvailable,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            },
+            supportingContent = { Text(stringResource(R.string.friends_sharing_row_message)) },
+            trailingContent = {
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+            },
+        ) {
+            Text(stringResource(R.string.timetable_sharing_choose))
+        }
+    }
 }
 
 /** A titled group of friends as one segmented card; nothing at all when [friends] is empty. */

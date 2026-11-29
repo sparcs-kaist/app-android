@@ -94,14 +94,6 @@ class TipStoreTest {
         assertFalse(store.isEligible(BuddyTip.AddFriends))
     }
 
-    @Test fun `the timetable sharing tip shows until the gear is used`() {
-        val store = store()
-        assertTrue(store.isEligible(BuddyTip.TimetableSharing))
-
-        store.invalidate(BuddyTip.TimetableSharing)
-        assertFalse(store.isEligible(BuddyTip.TimetableSharing))
-    }
-
     @Test fun `only one new feature tip shows per day`() {
         val store = store()
         repeat(2) { store.donate(TipEvent.ActivityCreationOpened) }
