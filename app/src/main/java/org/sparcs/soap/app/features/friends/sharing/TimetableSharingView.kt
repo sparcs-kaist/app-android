@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Warning
@@ -29,7 +28,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -75,7 +73,7 @@ import org.sparcs.soap.app.features.settings.components.settingsSegmentedColors
 import org.sparcs.soap.app.features.timetable.components.TimetableGrid
 import org.sparcs.soap.app.shared.extensions.PullToRefreshHapticHandler
 import org.sparcs.soap.app.shared.extensions.analyticsScreen
-import org.sparcs.soap.app.shared.views.contentViews.ExpressiveMenu
+import org.sparcs.soap.app.shared.views.contentViews.MenuSelector
 import org.sparcs.soap.app.shared.views.contentViews.GlobalAlertDialog
 import org.sparcs.soap.app.shared.views.contentViews.MenuGroup
 import org.sparcs.soap.app.shared.views.contentViews.selectableMenuItemColors
@@ -337,35 +335,30 @@ private fun SharingPicker(
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        FilledTonalButton(onClick = { expanded = true }, enabled = !isSaving, shapes = ButtonDefaults.shapes()) {
-            Text(sharedName(sharing), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (isSaving) {
-                LoadingIndicator(Modifier.padding(start = 4.dp).size(24.dp))
-            } else {
-                Icon(Icons.Rounded.ArrowDropDown, contentDescription = stringResource(R.string.timetable_sharing_choose))
-            }
+    MenuSelector(
+        value = sharedName(sharing),
+        label = stringResource(R.string.timetable_sharing_choose),
+        enabled = !isSaving,
+        isLoading = isSaving,
+        modifier = modifier,
+    ) { dismiss ->
+        val select: (Int?) -> Unit = {
+            dismiss()
+            onSelect(it)
         }
-        ExpressiveMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            val select: (Int?) -> Unit = {
-                expanded = false
-                onSelect(it)
-            }
-            val groupCount = if (sharing.timetables.isEmpty()) 1 else 2
-            MenuGroup(index = 0, count = groupCount) {
-                SharingChoice(stringResource(R.string.my_table), sharing.sharedTimetableID == null, 0, 1) { select(null) }
-            }
-            if (sharing.timetables.isNotEmpty()) {
-                MenuGroup(index = 1, count = groupCount, maxHeight = 360.dp) {
-                    sharing.timetables.forEachIndexed { index, timetable ->
-                        SharingChoice(
-                            title = timetable.title.ifBlank { stringResource(R.string.untitled) },
-                            selected = timetable.id == sharing.sharedTimetableID,
-                            index = index,
-                            count = sharing.timetables.size,
-                        ) { select(timetable.id) }
-                    }
+        val groupCount = if (sharing.timetables.isEmpty()) 1 else 2
+        MenuGroup(index = 0, count = groupCount) {
+            SharingChoice(stringResource(R.string.my_table), sharing.sharedTimetableID == null, 0, 1) { select(null) }
+        }
+        if (sharing.timetables.isNotEmpty()) {
+            MenuGroup(index = 1, count = groupCount, maxHeight = 360.dp) {
+                sharing.timetables.forEachIndexed { index, timetable ->
+                    SharingChoice(
+                        title = timetable.title.ifBlank { stringResource(R.string.untitled) },
+                        selected = timetable.id == sharing.sharedTimetableID,
+                        index = index,
+                        count = sharing.timetables.size,
+                    ) { select(timetable.id) }
                 }
             }
         }

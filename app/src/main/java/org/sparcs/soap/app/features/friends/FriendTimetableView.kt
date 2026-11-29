@@ -15,7 +15,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.LaunchedEffect
 import org.sparcs.soap.app.shared.extensions.PullToRefreshHapticHandler
-import org.sparcs.soap.app.shared.views.contentViews.ExpressiveMenu
+import org.sparcs.soap.app.shared.views.contentViews.MenuSelector
 import org.sparcs.soap.app.shared.views.contentViews.MenuGroup
 import org.sparcs.soap.app.shared.views.contentViews.selectableMenuItemColors
 import androidx.compose.animation.AnimatedContent
@@ -36,7 +36,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.EventBusy
 import androidx.compose.material.icons.rounded.Group
@@ -54,7 +53,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -135,6 +133,7 @@ fun FriendTimetableView(
                             selected = selectedTerm,
                             isLoading = isLoadingTimetable && state is FriendTimetableViewModel.ViewState.Loaded,
                             onSelect = viewModel::select,
+                            modifier = Modifier.padding(end = 8.dp),
                         )
                     }
                 },
@@ -310,6 +309,7 @@ private fun FavoriteButton(isFavorite: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** The friend's semesters, read as "Semester, 2026 Fall"; a spinner stands in for the chevron while one loads. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SemesterMenu(
@@ -317,34 +317,29 @@ private fun SemesterMenu(
     selected: FriendTimetableTerm?,
     isLoading: Boolean,
     onSelect: (FriendTimetableTerm) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { expanded = true }, shapes = ButtonDefaults.shapes()) {
-            if (isLoading) {
-                LoadingIndicator(modifier = Modifier.size(24.dp))
-            } else {
-                Text(selected?.let { termLabel(it) } ?: stringResource(R.string.semester))
-            }
-            Icon(Icons.Rounded.ArrowDropDown, contentDescription = stringResource(R.string.friend_timetable_choose_semester))
-        }
-        ExpressiveMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            MenuGroup(index = 0, count = 1, maxHeight = 400.dp) {
-                terms.forEachIndexed { index, term ->
-                    SelectableDropdownMenuItem(
-                        selected = term == selected,
-                        onClick = {
-                            expanded = false
-                            onSelect(term)
-                        },
-                        text = { Text(termLabel(term)) },
-                        shapes = MenuDefaults.itemShape(index, terms.size),
-                        colors = selectableMenuItemColors(),
-                        selectedLeadingIcon = {
-                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(MenuDefaults.LeadingIconSize))
-                        },
-                    )
-                }
+    MenuSelector(
+        value = selected?.let { termLabel(it) } ?: stringResource(R.string.semester),
+        label = stringResource(R.string.semester),
+        isLoading = isLoading,
+        modifier = modifier,
+    ) { dismiss ->
+        MenuGroup(index = 0, count = 1, maxHeight = 400.dp) {
+            terms.forEachIndexed { index, term ->
+                SelectableDropdownMenuItem(
+                    selected = term == selected,
+                    onClick = {
+                        dismiss()
+                        onSelect(term)
+                    },
+                    text = { Text(termLabel(term)) },
+                    shapes = MenuDefaults.itemShape(index, terms.size),
+                    colors = selectableMenuItemColors(),
+                    selectedLeadingIcon = {
+                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(MenuDefaults.LeadingIconSize))
+                    },
+                )
             }
         }
     }
