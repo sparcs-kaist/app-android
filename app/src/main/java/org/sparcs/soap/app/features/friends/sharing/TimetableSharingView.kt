@@ -49,9 +49,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -100,13 +97,7 @@ fun TimetableSharingListView(
     val alertState by viewModel.alertState.collectAsState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val pullState = rememberPullToRefreshState()
-    // A pull's reload: until every semester has answered again.
-    var isPullRefreshing by remember { mutableStateOf(false) }
-    LaunchedEffect(isPullRefreshing, sharings, listState) {
-        if (isPullRefreshing && listState !is ListState.Loading &&
-            semesters.none { sharings[it.id] == SharingState.Loading }
-        ) isPullRefreshing = false
-    }
+    val isPullRefreshing by viewModel.isRefreshing.collectAsState()
     PullToRefreshHapticHandler(pullState, isPullRefreshing)
 
     Scaffold(
@@ -147,11 +138,7 @@ fun TimetableSharingListView(
 
                 ListState.Loaded -> PullToRefreshBox(
                     isRefreshing = isPullRefreshing,
-                    onRefresh = {
-                        isPullRefreshing = true
-                        viewModel.load()
-                        semesters.forEach(viewModel::loadSharing)
-                    },
+                    onRefresh = viewModel::refresh,
                     state = pullState,
                     indicator = {
                         PullToRefreshDefaults.LoadingIndicator(

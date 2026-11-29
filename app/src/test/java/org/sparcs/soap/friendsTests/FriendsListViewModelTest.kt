@@ -1,5 +1,6 @@
 package org.sparcs.soap.friendsTests
 
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -17,6 +18,7 @@ import org.sparcs.soap.app.features.friends.FriendsListViewModel
 import org.sparcs.soap.app.features.friends.event.FriendsListViewEvent
 import org.sparcs.soap.app.domain.enums.Event
 import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
+import org.sparcs.soap.app.shared.mocks.otl.mockList
 import org.sparcs.soap.buddyTestSupport.MockCrashlyticsService
 import org.sparcs.soap.buddyTestSupport.useCase.MockFriendUseCase
 import org.sparcs.soap.testSupport.MainDispatcherRule
@@ -74,6 +76,43 @@ class FriendsListViewModelTest {
         useCase.fetchFriendsResult = Result.failure(Exception("offline"))
         viewModel.load()
         assertTrue(viewModel.state.value is FriendsListViewModel.ViewState.Error)
+    }
+
+    @Test
+    fun `a refresh that answers after a delete's reload can't bring the friend back`() {
+        val before = FriendList(checkedAt = null, friends = listOf(
+            Friend(1, "Ari", isFavorite = false, hasScheduleNow = false),
+            Friend(2, "Bora", isFavorite = false, hasScheduleNow = false),
+        ))
+        val after = FriendList(checkedAt = null, friends = before.friends.take(1))
+        useCase.fetchFriendsResult = Result.success(before)
+        val gate = CompletableDeferred<Unit>()
+        useCase.fetchFriendsGate = gate
+        viewModel.refresh()
+
+        useCase.fetchFriendsGate = null
+        useCase.fetchFriendsResult = Result.success(after)
+        viewModel.delete(before.friends[1])
+        gate.complete(Unit)
+
+        val state = viewModel.state.value as FriendsListViewModel.ViewState.Loaded
+        assertEquals(listOf("Ari"), state.friends.map { it.name })
+        assertFalse(viewModel.isRefreshing.value)
+    }
+
+    @Test
+    fun `a refresh that fails after a delete's reload keeps the newer list`() {
+        val gate = CompletableDeferred<Unit>()
+        useCase.fetchFriendsResult = Result.failure(Exception("offline"))
+        useCase.fetchFriendsGate = gate
+        viewModel.refresh()
+
+        useCase.fetchFriendsGate = null
+        useCase.fetchFriendsResult = Result.success(FriendList(checkedAt = null, friends = Friend.mockList()))
+        viewModel.delete(Friend.mockList().first())
+        gate.complete(Unit)
+
+        assertTrue(viewModel.state.value is FriendsListViewModel.ViewState.Loaded)
     }
 
     @Test

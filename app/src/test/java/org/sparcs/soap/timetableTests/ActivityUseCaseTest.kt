@@ -75,6 +75,25 @@ class ActivityUseCaseTest {
         assertTrue("The cache keeps the edit's table", cache.timetable("12")!!.activities.isEmpty())
     }
 
+    @Test fun theReadAfterAnUnreadableEditCantUndoALaterEdit() = runBlocking {
+        val useCase = useCase()
+        repository.answersEdits = true
+        useCase.saveActivity(12, null, ActivityDraft("Study"))
+        val gate = CompletableDeferred<Unit>()
+        repository.readGate = gate
+
+        // Adding a lecture answers with nothing readable, so it reads the table, which still has
+        // the activity; the delete finishes before that read answers.
+        val added = async { useCase.addLecture(12, 7) }
+        yield()
+        repository.readGate = null
+        assertTrue(useCase.deleteActivity(12, 41).activities.isEmpty())
+        gate.complete(Unit)
+
+        assertTrue("The later edit's table, not the read's", added.await().activities.isEmpty())
+        assertTrue("The cache keeps the later edit's table", cache.timetable("12")!!.activities.isEmpty())
+    }
+
     @Test fun conflictFromFreshServerDataPreventsWrite() = runBlocking {
         repository.table = repository.table.copy(customBlocks = listOf(TimetableActivity(9, "Busy", "", 0, 540, 600)))
         try { useCase().saveActivity(12, null, ActivityDraft("Study")); fail("Expected conflict") }

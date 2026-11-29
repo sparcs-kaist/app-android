@@ -1,5 +1,6 @@
 package org.sparcs.soap.buddyTestSupport.useCase
 
+import kotlinx.coroutines.CompletableDeferred
 import org.sparcs.soap.app.domain.models.otl.Friend
 import org.sparcs.soap.app.domain.models.otl.FriendList
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
@@ -26,6 +27,9 @@ class MockFriendUseCase : FriendUseCaseProtocol {
     var fetchLectureFriendsResult: Result<LectureFriends> = Result.success(LectureFriends(emptyList(), emptyList()))
 
     var fetchFriendsCallCount = 0
+
+    /** When set, a fetch takes the result as it is now but answers only once this completes. */
+    var fetchFriendsGate: CompletableDeferred<Unit>? = null
     var fetchMyCodeCallCount = 0
     var lastAddedCode: String? = null
     var lastDeletedID: Int? = null
@@ -33,7 +37,9 @@ class MockFriendUseCase : FriendUseCaseProtocol {
 
     override suspend fun fetchFriends(): FriendList {
         fetchFriendsCallCount += 1
-        return fetchFriendsResult.getOrThrow()
+        val result = fetchFriendsResult
+        fetchFriendsGate?.await()
+        return result.getOrThrow()
     }
 
     override suspend fun addFriend(code: String) {

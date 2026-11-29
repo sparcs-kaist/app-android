@@ -2,6 +2,7 @@ package org.sparcs.soap.friendsTests
 
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -191,5 +192,32 @@ class TimetableSharingViewModelTest {
 
         assertNotNull(viewModel.previews.value[TimetableSharingViewModel.previewKey(9, autumn)])
         assertTrue(viewModel.previews.value.values.single().lectures.isEmpty())
+    }
+
+    @Test
+    fun `a preview that couldn't load is fetched again next time`() {
+        val table = Timetable("9", emptyList())
+        timetables.getTableResult = Result.failure(NetworkError.NoConnection())
+        val viewModel = viewModel()
+        viewModel.loadPreview(9, autumn)
+
+        timetables.getTableResult = Result.success(table)
+        viewModel.loadPreview(9, autumn)
+
+        assertEquals(table, viewModel.previews.value[TimetableSharingViewModel.previewKey(9, autumn)])
+    }
+
+    @Test
+    fun `a refresh lasts until every loaded semester has answered again`() {
+        val viewModel = viewModel()
+        viewModel.loadSharing(autumn)
+        val gate = CompletableDeferred<Unit>()
+        sharing.fetchSharingGate = gate
+
+        viewModel.refresh()
+        assertTrue(viewModel.isRefreshing.value)
+        gate.complete(Unit)
+
+        assertFalse(viewModel.isRefreshing.value)
     }
 }

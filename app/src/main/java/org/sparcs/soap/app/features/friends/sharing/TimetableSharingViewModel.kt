@@ -41,7 +41,11 @@ interface TimetableSharingViewModelProtocol {
     val savingSemesters: StateFlow<Set<String>>
     val alertState: StateFlow<AlertState?>
 
+    /** A pull-to-refresh is in flight: until the list and every semester it reloads have answered. */
+    val isRefreshing: StateFlow<Boolean>
+
     fun load()
+    fun refresh()
     fun loadSharing(semester: Semester)
     fun share(timetableID: Int?, semester: Semester)
     fun loadPreview(timetableID: Int?, semester: Semester)
@@ -90,6 +94,9 @@ class TimetableSharingViewModel @Inject constructor(
     private val _alertState = MutableStateFlow<AlertState?>(null)
     override val alertState: StateFlow<AlertState?> = _alertState.asStateFlow()
 
+    private val _isRefreshing = MutableStateFlow(false)
+    override val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     /**
      * Per semester, bumped by every load and every change, so an answer to an older request,
      * such as a load that began before the user chose, can't replace a newer one.
@@ -102,6 +109,9 @@ class TimetableSharingViewModel @Inject constructor(
     /** Previews being fetched, so each is fetched once. */
     private val loadingPreviews = mutableSetOf<String>()
 
+    /** Previews shown as an empty grid because they couldn't load; the next request fetches them again. */
+    private val failedPreviews = mutableSetOf<String>()
+
     init {
         load()
     }
@@ -111,53 +121,81 @@ class TimetableSharingViewModel @Inject constructor(
      * even when it has neither, since that's the one friends look at most.
      */
     override fun load() {
+        viewModelScope.launch { fetchSemesters() }
+    }
+
+    /** Reloads the list and every semester in it, and says so until all of them have answered. */
+    override fun refresh() {
+        if (_isRefreshing.value) return
+        _isRefreshing.value = true
         viewModelScope.launch {
             try {
-                val (all, sharable, current) = coroutineScope {
-                    val all = async { timetableUseCase.getSemesters() }
-                    val sharable = async { sharingUseCase.fetchSharableTerms() }
-                    val current = async {
-                        try {
-                            timetableUseCase.getCurrentSemester()
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            null
-                        }
+                coroutineScope {
+                    launch { fetchSemesters() }
+                    _semesters.value.forEach { semester ->
+                        startSharingLoad(semester)?.let { request -> launch { fetchSharing(semester, request) } }
                     }
-                    Triple(all.await(), sharable.await().toSet(), current.await())
                 }
-                _semesters.value = all
-                    .filter { it == current || FriendTimetableTerm(it.year, it.semesterType) in sharable }
-                    .sortedDescending()
-                _listState.value = ListState.Loaded
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                crashlyticsService.recordException(e)
-                _listState.value = ListState.Error(e)
+            } finally {
+                _isRefreshing.value = false
             }
         }
     }
 
+    private suspend fun fetchSemesters() {
+        try {
+            val (all, sharable, current) = coroutineScope {
+                val all = async { timetableUseCase.getSemesters() }
+                val sharable = async { sharingUseCase.fetchSharableTerms() }
+                val current = async {
+                    try {
+                        timetableUseCase.getCurrentSemester()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                Triple(all.await(), sharable.await().toSet(), current.await())
+            }
+            _semesters.value = all
+                .filter { it == current || FriendTimetableTerm(it.year, it.semesterType) in sharable }
+                .sortedDescending()
+            _listState.value = ListState.Loaded
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            crashlyticsService.recordException(e)
+            _listState.value = ListState.Error(e)
+        }
+    }
+
     override fun loadSharing(semester: Semester) {
+        val request = startSharingLoad(semester) ?: return
+        viewModelScope.launch { fetchSharing(semester, request) }
+    }
+
+    /** Claims the next request for [semester], or `null` when a load shouldn't start now. */
+    private fun startSharingLoad(semester: Semester): Int? {
         // A save under way already knows the newest choice; a load now could return the old one.
-        if (semester.id in _savingSemesters.value) return
+        if (semester.id in _savingSemesters.value) return null
         val request = nextRequest(semester)
         if (_sharings.value[semester.id] !is SharingState.Loaded) setSharing(semester, SharingState.Loading)
-        viewModelScope.launch {
-            try {
-                val sharing = sharingUseCase.fetchSharing(semester)
-                if (!isLatest(request, semester)) return@launch
-                confirmed[semester.id] = sharing
-                setSharing(semester, SharingState.Loaded(sharing))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                if (!isLatest(request, semester)) return@launch
-                crashlyticsService.recordException(e)
-                setSharing(semester, SharingState.Error(e))
-            }
+        return request
+    }
+
+    private suspend fun fetchSharing(semester: Semester, request: Int) {
+        try {
+            val sharing = sharingUseCase.fetchSharing(semester)
+            if (!isLatest(request, semester)) return
+            confirmed[semester.id] = sharing
+            setSharing(semester, SharingState.Loaded(sharing))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isLatest(request, semester)) return
+            crashlyticsService.recordException(e)
+            setSharing(semester, SharingState.Error(e))
         }
     }
 
@@ -198,17 +236,21 @@ class TimetableSharingViewModel @Inject constructor(
     /** Loads what friends would see for a choice: the timetable itself, or the enrolled lectures. */
     override fun loadPreview(timetableID: Int?, semester: Semester) {
         val key = previewKey(timetableID, semester)
-        if (key in _previews.value || !loadingPreviews.add(key)) return
+        if ((key in _previews.value && key !in failedPreviews) || !loadingPreviews.add(key)) return
         viewModelScope.launch {
             val table = try {
-                if (timetableID != null) timetableUseCase.getTable(timetableID)
+                val table = if (timetableID != null) timetableUseCase.getTable(timetableID)
                 else timetableUseCase.getMyTable(semester)
+                failedPreviews.remove(key)
+                table
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // The choice can still be made without a preview; the grid stays empty.
+                // The choice can still be made without a preview; the grid stays empty until a
+                // later request loads it.
                 crashlyticsService.recordException(e)
-                Timetable(key, emptyList())
+                failedPreviews.add(key)
+                _previews.value[key] ?: Timetable(key, emptyList())
             } finally {
                 loadingPreviews.remove(key)
             }

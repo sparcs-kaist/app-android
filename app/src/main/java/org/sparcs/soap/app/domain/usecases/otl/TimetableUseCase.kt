@@ -156,21 +156,25 @@ class TimetableUseCase @Inject constructor(
         val key = id.toString()
         val context = CrashContext(feature, metadata = mapOf("timetableID" to key))
 
-        return execute(context) {
-            try {
-                val version = editVersion(id)
-                val result = otlTimetableRepository.getTimetable(id)
-                currentCoroutineContext().ensureActive()
-                // An edit finished while this was in flight: its answer is at least as new as this one.
-                if (editVersion(id) != version) return@execute edits[id]?.table ?: result
-                timetableCache.store(result, key)
-                wearableDataManager.pushToWatchIfSelected(result, timetableID = id, currentSemester = timetableCache.currentSemester())
-                result
-            } catch (e: Exception) {
-                if (e is CancellationException || forceRefresh || !(e is NetworkError.NoConnection || e is NetworkError.Timeout || (e is NetworkError.ServerError && e.code >= 500))) throw e
-                // Offline launch can still show the last complete table, including activities.
-                timetableCache.timetable(key) ?: throw e
-            }
+        return execute(context) { fetchTable(id, forceRefresh) }
+    }
+
+    /** [getTable] without its error reporting, for callers already inside [execute]. */
+    private suspend fun fetchTable(id: Int, forceRefresh: Boolean): Timetable {
+        val key = id.toString()
+        return try {
+            val version = editVersion(id)
+            val result = otlTimetableRepository.getTimetable(id)
+            currentCoroutineContext().ensureActive()
+            // An edit finished while this was in flight: its answer is at least as new as this one.
+            if (editVersion(id) != version) return edits[id]?.table ?: result
+            timetableCache.store(result, key)
+            wearableDataManager.pushToWatchIfSelected(result, timetableID = id, currentSemester = timetableCache.currentSemester())
+            result
+        } catch (e: Exception) {
+            if (e is CancellationException || forceRefresh || !(e is NetworkError.NoConnection || e is NetworkError.Timeout || (e is NetworkError.ServerError && e.code >= 500))) throw e
+            // Offline launch can still show the last complete table, including activities.
+            timetableCache.timetable(key) ?: throw e
         }
     }
 
@@ -373,7 +377,8 @@ class TimetableUseCase @Inject constructor(
         if (edited != null) return edited.also { keepEdit(it, timetableID) }
         // Fetches that began before the edit can't tell their table from the edit's.
         recordEdit(timetableID, null)
-        return otlTimetableRepository.getTimetable(timetableID).also { keep(it, timetableID) }
+        // Version-checked, so an edit that finishes while this is in flight keeps its table.
+        return fetchTable(timetableID, forceRefresh = true)
     }
 
     /** Keeps the table an edit answered with, and marks the edit finished. */

@@ -195,14 +195,23 @@ class FriendsListViewModel @Inject constructor(
     }
 
     // MARK: - Helpers
+    /**
+     * Bumped by every reload, so only the newest one shows: an older one, such as a refresh that
+     * began before a delete, could otherwise answer last with the list from before.
+     */
+    private var reloadGeneration = 0
+
     private suspend fun reload() {
+        val request = ++reloadGeneration
         try {
             val list = friendUseCase.fetchFriends()
+            if (request != reloadGeneration) return
             apply(list.friends)
             analyticsService.logEvent(FriendsListViewEvent.FriendsLoaded)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (request != reloadGeneration) return
             crashlyticsService.recordException(e)
             _state.value = ViewState.Error(e)
         }
