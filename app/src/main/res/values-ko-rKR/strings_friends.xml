@@ -23,6 +23,7 @@
     <string name="friends_load_error_title">친구 목록을 불러오지 못했습니다</string>
     <string name="friends_try_again">다시 시도</string>
     <string name="friends_in_class_now">수업 중</string>
+    <string name="friends_not_in_class">수업 없음</string>
     <string name="friends_favorite">즐겨찾기에 추가</string>
     <string name="friends_unfavorite">즐겨찾기에서 삭제</string>
     <string name="friends_favorite_badge">즐겨찾기</string>

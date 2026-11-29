@@ -62,6 +62,17 @@ class FriendDataTest {
         assertEquals(expected, gson.fromJson(plain, FriendListResponseDTO::class.java).toModel().checkedAt)
     }
 
+    @Test fun `hasScheduleNow keeps true, false and null from the server`() {
+        val json = """{"checkedAt":null,"friends":[
+            {"id":1,"name":"A","isFavorite":false,"hasScheduleNow":true},
+            {"id":2,"name":"B","isFavorite":false,"hasScheduleNow":false},
+            {"id":3,"name":"C","isFavorite":false,"hasScheduleNow":null},
+            {"id":4,"name":"D","isFavorite":false}
+        ]}"""
+        val friends = gson.fromJson(json, FriendListResponseDTO::class.java).toModel().friends
+        assertEquals(listOf(true, false, null, null), friends.map { it.hasScheduleNow })
+    }
+
     @Test fun `missing or malformed checkedAt and friends degrade gracefully`() {
         val list = gson.fromJson("""{"checkedAt":"yesterday"}""", FriendListResponseDTO::class.java).toModel()
         assertNull(list.checkedAt)
@@ -127,6 +138,8 @@ class FriendDataTest {
         assertEquals("GET /api/v2/friends/lectures/11/overlaps", requests.single().line())
         assertEquals("Sujin", friends.sameLecture.single().friend.name)
         assertTrue(friends.sameLecture.single().friend.isFavorite)
+        // The overlaps endpoint doesn't say whether the friend is in class now.
+        assertNull(friends.sameLecture.single().friend.hasScheduleNow)
         assertEquals(FriendTimetableTerm(2025, SemesterType.SPRING), friends.sameCourse.single().term)
     }
 

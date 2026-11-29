@@ -42,11 +42,11 @@ class PreviewLectureDetailViewModel(initialState: LectureDetailViewModel.ViewSta
     override val friends: StateFlow<LectureFriends?> = MutableStateFlow(
         LectureFriends(
             sameLecture = listOf(
-                LectureFriends.Entry(Friend(1, "Sujin Park", isFavorite = true, hasScheduleNow = false), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
-                LectureFriends.Entry(Friend(2, "Minho Lee", isFavorite = false, hasScheduleNow = false), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
+                LectureFriends.Entry(Friend(1, "Sujin Park", isFavorite = true, hasScheduleNow = null), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
+                LectureFriends.Entry(Friend(2, "Minho Lee", isFavorite = false, hasScheduleNow = null), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
             ),
             sameCourse = listOf(
-                LectureFriends.Entry(Friend(3, "Ari Kim", isFavorite = false, hasScheduleNow = false), FriendTimetableTerm(2025, SemesterType.AUTUMN)),
+                LectureFriends.Entry(Friend(3, "Ari Kim", isFavorite = false, hasScheduleNow = null), FriendTimetableTerm(2025, SemesterType.AUTUMN)),
             ),
         )
     )

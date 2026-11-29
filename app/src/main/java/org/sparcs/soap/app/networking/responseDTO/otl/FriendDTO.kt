@@ -10,7 +10,7 @@ data class FriendDTO(
     val id: Int,
     val name: String,
     val isFavorite: Boolean,
-    val hasScheduleNow: Boolean,
+    val hasScheduleNow: Boolean?,
 ) {
     fun toModel(): Friend = Friend(
         id = id,

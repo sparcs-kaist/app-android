@@ -99,7 +99,7 @@ class LectureDetailViewModelTest {
         val lecture = Lecture.mock()
         val friends = LectureFriends(
             sameLecture = listOf(
-                LectureFriends.Entry(Friend(1, "Sujin", isFavorite = true, hasScheduleNow = false), FriendTimetableTerm(2026, SemesterType.AUTUMN))
+                LectureFriends.Entry(Friend(1, "Sujin", isFavorite = true, hasScheduleNow = null), FriendTimetableTerm(2026, SemesterType.AUTUMN))
             ),
             sameCourse = emptyList(),
         )

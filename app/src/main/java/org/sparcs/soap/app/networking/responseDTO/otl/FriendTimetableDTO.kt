@@ -66,7 +66,7 @@ data class LectureFriendsDTO(
 
         fun toModel() = LectureFriends.Entry(
             // This endpoint doesn't say whether the friend is in class now.
-            friend = Friend(id = id, name = name, isFavorite = isFavorite, hasScheduleNow = false),
+            friend = Friend(id = id, name = name, isFavorite = isFavorite, hasScheduleNow = null),
             term = FriendTimetableTerm(timetable.year, SemesterType.fromRawValue(timetable.semester)),
         )
     }

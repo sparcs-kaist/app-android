@@ -399,10 +399,22 @@ private fun FriendRow(
             shapes = shapes,
             colors = settingsSegmentedColors(),
             leadingContent = { FriendAvatar(friend) },
-            supportingContent = if (friend.hasScheduleNow) {
-                { Text(stringResource(R.string.friends_in_class_now)) }
-            } else {
-                null
+            // Like iOS: green "In class now", grey "Not in class", nothing when
+            // the server can't tell (null, e.g. between semesters). The row's
+            // merged semantics read this text out with the name.
+            supportingContent = when (friend.hasScheduleNow) {
+                true -> {
+                    { Text(stringResource(R.string.friends_in_class_now), color = inClassColor()) }
+                }
+                false -> {
+                    {
+                        Text(
+                            stringResource(R.string.friends_not_in_class),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                null -> null
             },
             trailingContent = {
                 Box {
@@ -539,7 +551,7 @@ private fun NoSearchResults(query: String, modifier: Modifier = Modifier) {
 private fun FriendAvatar(friend: Friend) {
     Box {
         InitialsAvatar(name = friend.name)
-        if (friend.hasScheduleNow) {
+        if (friend.hasScheduleNow == true) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

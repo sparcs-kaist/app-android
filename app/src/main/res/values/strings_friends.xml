@@ -25,6 +25,7 @@
     <string name="friends_load_error_title">Couldn’t load friends</string>
     <string name="friends_try_again">Try again</string>
     <string name="friends_in_class_now">In class now</string>
+    <string name="friends_not_in_class">Not in class</string>
     <string name="friends_favorite">Add to favorites</string>
     <string name="friends_unfavorite">Remove from favorites</string>
     <string name="friends_favorite_badge">Favorite</string>
