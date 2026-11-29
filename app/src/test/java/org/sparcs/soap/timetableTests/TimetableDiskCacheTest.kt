@@ -1,5 +1,7 @@
 package org.sparcs.soap.timetableTests
 
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.TimetableSharing
 import android.app.Application
 import androidx.room.Room
 import kotlinx.coroutines.flow.first
@@ -99,10 +101,16 @@ class TimetableDiskCacheTest {
         override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft) = error("Unexpected write")
         override suspend fun deleteActivity(timetableID: Int, activityID: Int) = error("Unexpected write")
         override suspend fun createTable(year: Int, semester: SemesterType): TimetableCreation = error("Unexpected write")
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation = error("unused")
         override suspend fun deleteTable(timetableID: Int) = error("Unexpected write")
         override suspend fun renameTable(timetableID: Int, title: String) = error("Unexpected write")
         override suspend fun addLecture(timetableID: Int, lectureID: Int) = error("Unexpected write")
         override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = error("Unexpected write")
-        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): List<Int> = error("Unexpected write")
+        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("Unexpected write")
+        override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = error("unused")
+        override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = error("unused")
+        override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit = error("unused")
     }
 }

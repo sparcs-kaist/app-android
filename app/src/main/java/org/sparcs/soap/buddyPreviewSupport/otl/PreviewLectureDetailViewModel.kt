@@ -1,5 +1,9 @@
 package org.sparcs.soap.buddyPreviewSupport.otl
 
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.domain.models.otl.Friend
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.LectureFriends
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -35,6 +39,17 @@ class PreviewLectureDetailViewModel(initialState: LectureDetailViewModel.ViewSta
 
     private val _writtenReview = MutableStateFlow<LectureReview?>(null)
     override val writtenReview: StateFlow<LectureReview?> = _writtenReview.asStateFlow()
+    override val friends: StateFlow<LectureFriends?> = MutableStateFlow(
+        LectureFriends(
+            sameLecture = listOf(
+                LectureFriends.Entry(Friend(1, "Sujin Park", isFavorite = true, hasScheduleNow = null), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
+                LectureFriends.Entry(Friend(2, "Minho Lee", isFavorite = false, hasScheduleNow = null), FriendTimetableTerm(2026, SemesterType.AUTUMN)),
+            ),
+            sameCourse = listOf(
+                LectureFriends.Entry(Friend(3, "Ari Kim", isFavorite = false, hasScheduleNow = null), FriendTimetableTerm(2025, SemesterType.AUTUMN)),
+            ),
+        )
+    )
 
     private val _canWriteReview = MutableStateFlow(false)
     override val canWriteReview: StateFlow<Boolean> = _canWriteReview.asStateFlow()

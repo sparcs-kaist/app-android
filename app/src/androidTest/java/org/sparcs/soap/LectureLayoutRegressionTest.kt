@@ -55,7 +55,7 @@ class LectureLayoutRegressionTest {
                 },
             )
         }
-        compose.onNodeWithText(text(R.string.add_to_timetable, "My Table")).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.add_to_timetable, "Academic Timetable")).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(R.string.hide_timetable_preview)).performClick()
         compose.runOnIdle { assertEquals(false, session.showPreview) }
         compose.onNodeWithContentDescription(text(R.string.show_timetable_preview)).performClick()

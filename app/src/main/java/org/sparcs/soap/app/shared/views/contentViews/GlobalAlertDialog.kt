@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,8 +31,9 @@ fun GlobalAlertDialog(
     onDismiss: () -> Unit
 ) {
     if (isPresented && state != null) {
-        val mainDescription = state.messageResId?.let { stringResource(it) }
-            ?: stringResource(R.string.error_unknown_try_again)
+        val mainDescription = state.messageResId?.let { id ->
+            state.messageQuantity?.let { pluralStringResource(id, it, it) } ?: stringResource(id)
+        } ?: stringResource(R.string.error_unknown_try_again)
 
         val fullMessage = if (!state.message.isNullOrBlank()) {
             "$mainDescription (${state.message})"

@@ -8,13 +8,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -30,6 +36,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.models.otl.LectureClass
 import org.sparcs.soap.app.domain.models.otl.LectureItem
 import org.sparcs.soap.app.domain.models.otl.subtitleTopic
@@ -44,6 +51,8 @@ fun TimetableGridCell(
     modifier: Modifier = Modifier,
     isConflict: Boolean = false,
     placement: TimetablePlacement = TimetablePlacement.View,
+    /** The user takes this lecture too, as on a friend's timetable. */
+    isShared: Boolean = false,
 ) {
     val theme = LocalTimetableTheme.current
     val courseColor = theme.colorFor(lectureItem.lecture.courseID)
@@ -109,6 +118,19 @@ fun TimetableGridCell(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
+            }
+
+            if (isShared) {
+                // A glyph rather than a "Shared" label, so it fits the narrowest cell.
+                Icon(
+                    Icons.Rounded.Group,
+                    contentDescription = stringResource(R.string.lecture_shared),
+                    tint = contentColor,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(4.dp)
+                        .size(12.dp),
+                )
             }
         }
     }

@@ -64,6 +64,7 @@ import org.sparcs.soap.app.features.timetable.components.CompactTimetableSelecto
 import org.sparcs.soap.app.features.timetable.components.LectureList
 import org.sparcs.soap.app.features.timetable.components.TimetableAddButton
 import org.sparcs.soap.app.features.timetable.components.TimetableCreditGraph
+import org.sparcs.soap.app.features.timetable.components.TimetableFriendsButton
 import org.sparcs.soap.app.features.timetable.components.TimetableGrid
 import org.sparcs.soap.app.features.timetable.components.TimetableOfflineStatus
 import org.sparcs.soap.app.features.timetable.components.TimetableOnboardingTips
@@ -136,6 +137,7 @@ fun TimetableView(
     val isOverlapping by viewModel.isCandidateOverlapping.collectAsState()
 
     val tipStore = LocalTipStore.current
+    val openFriends = rememberOpenFriends(navController)
     val openLectureSearch: () -> Unit = {
         tipStore?.invalidate(BuddyTip.AddEvent)
         navController.navigate(
@@ -170,6 +172,7 @@ fun TimetableView(
                         isButtonEnabled = isEditable,
                         onClick = openLectureSearch,
                         onActivityClick = openActivityCreation,
+                        onFriendsClick = openFriends,
                         scrollBehavior = topBarScrollBehavior
                     )
                 }
@@ -312,7 +315,8 @@ private fun TimetableLandscapeLayout(
                     onShareClick = onShareClick,
                     onDialogVisibilityChange = onSelectorDialogChange,
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                TimetableFriendsButton(onClick = rememberOpenFriends(navController))
                 TimetableAddButton(
                     enabled = isEditable, onAddClass = onAddClick, onAddActivity = onActivityClick
                 )
@@ -510,5 +514,17 @@ private fun Preview() {
             navController = rememberNavController(),
             viewModel = PreviewTimetableViewModel()
         )
+    }
+}
+
+/** Opens the friends list, which is where the Add Friends tip points, so the tip is done with. */
+@Composable
+private fun rememberOpenFriends(navController: NavController): () -> Unit {
+    val tipStore = LocalTipStore.current
+    return remember(navController, tipStore) {
+        {
+            tipStore?.invalidate(BuddyTip.AddFriends)
+            navController.navigate(Channel.FriendsList.name)
+        }
     }
 }

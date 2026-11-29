@@ -1,5 +1,6 @@
 package org.sparcs.soap.app.shared.tips
 
+import androidx.compose.material.icons.outlined.Group
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddBox
@@ -67,6 +68,10 @@ enum class BuddyTip(
     ThemeActions(
         "settings.themeActions", R.string.tip_theme_actions_title, R.string.tip_theme_actions_message,
         Icons.Outlined.Palette, maxDisplayCount = 3,
+    ),
+    AddFriends(
+        "timetable.addFriends", R.string.tip_add_friends_title, R.string.tip_add_friends_message,
+        Icons.Outlined.Group, maxDisplayCount = 3,
     );
 
     val isOnboarding: Boolean get() = onboardingStep != null

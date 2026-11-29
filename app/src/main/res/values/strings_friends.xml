@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Friends list -->
+    <string name="friends_title">Friends</string>
+    <string name="add_friend_error_title">Couldn’t add friend</string>
+    <string name="add_friend_error_invalid_code">No one has this code. Check it with your friend.</string>
+    <string name="add_friend_error_own_code">This is your own code. Enter your friend’s code instead.</string>
+    <string name="add_friend_error_unavailable">Adding friends by code isn’t available right now. Try again later.</string>
+    <string name="add_friend_error_too_many_later">Too many attempts. Try again later.</string>
+    <plurals name="add_friend_error_too_many_minutes">
+        <item quantity="one">Too many attempts. Try again in %d minute.</item>
+        <item quantity="other">Too many attempts. Try again in %d minutes.</item>
+    </plurals>
+    <plurals name="add_friend_error_too_many_hours">
+        <item quantity="one">Too many attempts. Try again in %d hour.</item>
+        <item quantity="other">Too many attempts. Try again in %d hours.</item>
+    </plurals>
+    <string name="friends_search_placeholder">Search friends</string>
+    <string name="friends_search_empty_title">No results</string>
+    <string name="friends_search_empty_message">No friend’s name matches “%1$s”.</string>
+    <string name="friends_section_favorites">Favorites</string>
+    <string name="friends_add_friend">Add friend</string>
+    <string name="friends_empty_title">No friends yet</string>
+    <string name="friends_empty_message">Add a friend with their code to see them here.</string>
+    <string name="friends_load_error_title">Couldn’t load friends</string>
+    <string name="friends_try_again">Try again</string>
+    <string name="friends_in_class_now">In class now</string>
+    <string name="friends_not_in_class">Not in class</string>
+    <string name="friends_favorite">Add to favorites</string>
+    <string name="friends_unfavorite">Remove from favorites</string>
+    <string name="friends_favorite_badge">Favorite</string>
+    <string name="friends_more_options">More options</string>
+    <string name="friends_delete_title">Delete friend?</string>
+    <string name="friends_delete_message">%1$s will be removed from your friends.</string>
+    <string name="friends_error_title">Something went wrong</string>
+    <string name="friend_timetable_empty_title">No timetable</string>
+    <string name="friend_timetable_empty_message">%1$s hasn’t shared a timetable or enrolled in any lectures yet.</string>
+    <string name="friend_timetable_error_title">Couldn’t load timetable</string>
+    <string name="friend_timetable_shared">Shared timetable</string>
+    <string name="friend_timetable_choose_semester">Choose semester</string>
+    <string name="lecture_shared">Shared</string>
+    <plurals name="friend_timetable_shared_count">
+        <item quantity="one">%d shared</item>
+        <item quantity="other">%d shared</item>
+    </plurals>
+    <string name="timetable_sharing_title">Timetable sharing</string>
+    <string name="timetable_sharing_notice">All of your friends can see the timetable you choose for each semester.</string>
+    <string name="timetable_sharing_error">Couldn’t change sharing</string>
+    <string name="timetable_sharing_choose">Choose what friends see</string>
+    <string name="friends_sharing_row_message">Set the timetable you share for each semester.</string>
+    <string name="lecture_friends_same_lecture">Taking this class</string>
+    <string name="lecture_friends_same_course">Took this course</string>
+    <string name="lecture_friends_open_timetable">Show timetable</string>
+
+    <!-- Add friends -->
+    <string name="add_friends_title">Add friends</string>
+    <string name="add_friends_close">Close</string>
+    <string name="add_friends_via_code">Add friend with code</string>
+    <string name="add_friends_code_dialog_title">Add friend</string>
+    <string name="add_friends_code_dialog_message">Enter your friend’s code to add them.</string>
+    <string name="add_friends_code_placeholder">6-character code</string>
+    <string name="add_friends_add">Add</string>
+    <string name="add_friends_your_code">Your code</string>
+    <string name="add_friends_code_unavailable">Unavailable</string>
+    <string name="add_friends_reset_code">Reset code</string>
+    <string name="add_friends_reset_code_title">Reset your code?</string>
+    <string name="add_friends_reset_code_message">Your current code will stop working. Friends you’ve already added stay.</string>
+    <string name="add_friends_reset_code_error">Couldn’t reset code</string>
+    <string name="add_friends_copy_code">Copy code</string>
+    <string name="add_friends_code_copied">Code copied</string>
+    <string name="add_friends_code_only_title">Add friends with a code</string>
+    <string name="add_friends_code_only_message">Share your code with a friend, or enter theirs to add them.</string>
+
+    <!-- Nearby friends -->
+    <string name="nearby_title">Nearby friends</string>
+    <string name="nearby_searching">Searching</string>
+    <string name="nearby_searching_title">Looking for friends nearby…</string>
+    <string name="nearby_searching_message">Ask your friend to open Add friends on their phone too.</string>
+    <string name="nearby_permission_required_title">Find friends nearby</string>
+    <string name="nearby_permission_required_message">Allow access to nearby devices so Buddy can find friends who have Add friends open next to you.</string>
+    <string name="nearby_permission_required_action">Allow</string>
+    <string name="nearby_permission_denied_title">Nearby devices permission needed</string>
+    <string name="nearby_permission_denied_message">Buddy needs the Nearby devices permission to find friends nearby. You can allow it in Settings.</string>
+    <string name="nearby_open_settings">Open settings</string>
+    <string name="nearby_bluetooth_off_title">Bluetooth is off</string>
+    <string name="nearby_bluetooth_off_message">Turn on Bluetooth in Quick Settings or Settings to find friends nearby.</string>
+    <string name="nearby_bluetooth_settings">Bluetooth settings</string>
+    <string name="nearby_unsupported_title">Not available on this device</string>
+    <string name="nearby_unsupported_message">This device can’t find friends nearby. You can still add friends with a code.</string>
+    <string name="nearby_service_unavailable_title">Nearby Friends Unavailable</string>
+    <string name="nearby_service_unavailable_message">Nearby friends isn’t available right now. You can still add friends with a code.</string>
+    <string name="nearby_status_idle">Tap to add</string>
+    <string name="nearby_status_requested">Waiting…</string>
+    <string name="nearby_status_declined">Declined</string>
+    <string name="nearby_status_incoming">Wants to add you</string>
+    <string name="nearby_status_adding">Adding…</string>
+    <string name="nearby_status_added">Added</string>
+    <string name="nearby_status_failed">Tap to retry</string>
+    <string name="nearby_action_request">Send friend request</string>
+    <string name="nearby_action_cancel">Cancel request</string>
+    <string name="nearby_action_accept">Accept request</string>
+    <string name="nearby_action_retry">Try again</string>
+    <string name="nearby_incoming_message">wants to add you as a friend</string>
+    <string name="nearby_accept">Accept</string>
+    <string name="nearby_decline">Decline</string>
+    <string name="nearby_scan_only_hint">This phone can find others, but others can’t find it. Ask them to wait for your request.</string>
+    <plurals name="nearby_more_requests">
+        <item quantity="one">%d more request</item>
+        <item quantity="other">%d more requests</item>
+    </plurals>
+</resources>

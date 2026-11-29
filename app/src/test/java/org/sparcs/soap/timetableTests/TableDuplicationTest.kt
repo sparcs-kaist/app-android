@@ -30,40 +30,51 @@ class TableDuplicationTest {
         TimetableUseCase(repository, null, cache, WearableDataManager(RuntimeEnvironment.getApplication()))
 
     @Test fun replaysEveryLectureAndActivityIntoTheNewTable() = runBlocking {
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertTrue(result.isComplete)
         assertEquals(repository.source.lectures.map { it.id }, repository.addedLectures.map { it.second })
         assertTrue(repository.addedLectures.all { it.first == 77 })
         assertEquals(listOf("Study" to 77), repository.addedActivities.map { it.second.title to it.first })
-        assertEquals(77 to "My Table Copy", repository.renamed)
+        assertEquals(77 to "Academic Timetable Copy", repository.renamed)
     }
 
     @Test fun copiesTheServerTableRatherThanTheCachedOne() = runBlocking {
         // The cache can hold an older copy from another device; the duplicate must not inherit it.
         cache.store(Timetable("myTable", emptyList()), "${semester.year}-${semester.semesterType.name}-myTable")
 
-        useCase().duplicateTable(semester, null, "My Table Copy")
+        useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(repository.source.lectures.size, repository.addedLectures.size)
         assertTrue(repository.calls.first() == "getMyTimetable")
     }
 
-    @Test fun copiesTheGivenTableInsteadOfMyTable() = runBlocking {
+    @Test fun theServerCopiesTheUsersOwnTableInOneRequestThenItIsNamed() = runBlocking {
         val result = useCase().duplicateTable(semester, 5, "Plan B Copy")
 
         assertEquals(77, result.id)
-        assertEquals(listOf("getTimetable:5", "createTable"), repository.calls)
-        assertEquals(repository.other.lectures.map { it.id }, repository.addedLectures.map { it.second })
+        assertTrue(result.isComplete)
+        assertEquals(listOf("copyTable:5"), repository.calls)
+        assertTrue(repository.addedLectures.isEmpty())
+        assertTrue(repository.addedActivities.isEmpty())
         assertEquals(77 to "Plan B Copy", repository.renamed)
+    }
+
+    @Test fun aCopyThatCantBeNamedIsStillMade() = runBlocking {
+        repository.rejectRename = true
+
+        val result = useCase().duplicateTable(semester, 5, "Plan B Copy")
+
+        assertEquals(77, result.id)
+        assertTrue(result.isComplete)
     }
 
     @Test fun rejectedItemsAreSkippedAndCountedInsteadOfFailingTheCopy() = runBlocking {
         repository.rejectLectureIDs = setOf(repository.source.lectures.first().id)
         repository.rejectActivities = true
 
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertEquals(1, result.skippedLectureCount)
@@ -76,7 +87,7 @@ class TableDuplicationTest {
     @Test fun aFailedRenameStillLeavesAUsableTable() = runBlocking {
         repository.rejectRename = true
 
-        val result = useCase().duplicateTable(semester, null, "My Table Copy")
+        val result = useCase().duplicateTable(semester, null, "Academic Timetable Copy")
 
         assertEquals(77, result.id)
         assertTrue(result.isComplete)
@@ -94,7 +105,7 @@ class TableDuplicationTest {
         repository.rejectCreate = true
 
         try {
-            useCase().duplicateTable(semester, null, "My Table Copy")
+            useCase().duplicateTable(semester, null, "Academic Timetable Copy")
             fail("Expected the create failure to surface")
         } catch (_: NetworkError.NoConnection) {
         }
@@ -137,14 +148,21 @@ class TableDuplicationTest {
             return TimetableCreation(77)
         }
 
-        override suspend fun addLecture(timetableID: Int, lectureID: Int) {
-            if (lectureID in rejectLectureIDs) throw NetworkError.NoConnection()
-            addedLectures += timetableID to lectureID
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): TimetableCreation {
+            calls += "copyTable:$timetableID"
+            return TimetableCreation(77)
         }
 
-        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft) {
+        override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? {
+            if (lectureID in rejectLectureIDs) throw NetworkError.NoConnection()
+            addedLectures += timetableID to lectureID
+            return null
+        }
+
+        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? {
             if (rejectActivities) throw NetworkError.NoConnection()
             addedActivities += timetableID to draft
+            return null
         }
 
         override suspend fun renameTable(timetableID: Int, title: String) {
@@ -158,12 +176,17 @@ class TableDuplicationTest {
             calls += "getTimetable:$timetableID"
             return other
         }
-        override suspend fun deleteActivity(timetableID: Int, activityID: Int) = Unit
+        override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable? = null
         override suspend fun getTimetables(year: Int, semester: SemesterType) = emptyList<TimetableSummary>()
         override suspend fun deleteTable(timetableID: Int) = Unit
-        override suspend fun deleteLecture(timetableID: Int, lectureID: Int) = Unit
+        override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable? = null
         override suspend fun getSemesters() = emptyList<Semester>()
         override suspend fun getCurrentSemester(): Semester = error("unused")
-        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): List<Int> = error("unused")
+        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("unused")
+        override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = error("unused")
+        override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = error("unused")
+        override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit = error("unused")
     }
 }

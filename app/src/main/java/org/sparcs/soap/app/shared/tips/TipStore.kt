@@ -91,6 +91,8 @@ class TipStore internal constructor(
             BuddyTip.PostTools -> eventCount(TipEvent.PostOpened) >= 3
             BuddyTip.ThemeActions -> eventCount(TipEvent.ThemeSettingsOpened) >= 2
             BuddyTip.SummariseReview -> true
+            // Once the timetable has been set up, so it doesn't crowd the first-run tips.
+            BuddyTip.AddFriends -> step == TimetableOnboarding.Step.Done
         }
     }
 

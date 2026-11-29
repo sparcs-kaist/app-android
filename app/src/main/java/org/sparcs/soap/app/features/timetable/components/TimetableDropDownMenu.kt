@@ -151,7 +151,7 @@ private fun TimetableManagementItems(
                 }
                 onDismiss()
             },
-            shape = menuItemShape(0, 2),
+            shape = menuItemShape(0, 1),
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Filled.Add,
@@ -159,26 +159,12 @@ private fun TimetableManagementItems(
                 )
             }
         )
-
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.timetable_duplicate)) },
-            onClick = {
-                viewModel.duplicateTable()
-                onDismiss()
-            },
-            shape = menuItemShape(1, 2),
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = null
-                )
-            },
-            enabled = !isDuplicating && !loadState.isReadOnly
-        )
     }
 
     MenuGroup(index = 1, count = 3) {
-        val actionCount = if (onShareClick != null) 2 else 1
+        // Share, then Duplicate under it, then Rename: what can be done with the table on screen.
+        val actionCount = if (onShareClick != null) 3 else 2
+        val duplicateIndex = actionCount - 2
         if (onShareClick != null) {
             val semester by viewModel.selectedSemester.collectAsState()
             val timetable by viewModel.selectedTimetable.collectAsState()
@@ -190,6 +176,22 @@ private fun TimetableManagementItems(
                 shape = menuItemShape(0, actionCount),
             )
         }
+
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.timetable_duplicate)) },
+            onClick = {
+                viewModel.duplicateTable()
+                onDismiss()
+            },
+            shape = menuItemShape(duplicateIndex, actionCount),
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Outlined.ContentCopy,
+                    contentDescription = null
+                )
+            },
+            enabled = !isDuplicating && !loadState.isReadOnly
+        )
 
         DropdownMenuItem(
             text = { Text(stringResource(R.string.timetable_rename)) },

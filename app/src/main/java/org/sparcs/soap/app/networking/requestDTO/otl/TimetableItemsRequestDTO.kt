@@ -4,16 +4,23 @@ import com.google.gson.annotations.SerializedName
 import org.sparcs.soap.app.domain.models.otl.ActivityDraft
 import org.sparcs.soap.app.domain.models.otl.TimetableItemChange
 
-data class TimetableItemsRequestDTO(val changes: List<ItemChangeDTO>) {
-    data class ItemChangeDTO(
-        val op: String,
-        val kind: String,
-        val lectureId: Int? = null,
-        val id: Int? = null,
-        val data: ActivityDataDTO? = null,
-    )
+/**
+ * The grouped body of `PATCH /api/v2/timetables/{id}/items`, as the web sends it. The server
+ * applies deletes, then updates, then adds, all at once, and answers with the whole timetable.
+ * Every group must be present, even when empty; the `{changes}` body is its legacy form.
+ */
+data class TimetableItemsRequestDTO(
+    val adds: Adds,
+    val deletes: Deletes,
+    val updates: Updates,
+) {
+    data class Adds(val lectureIds: List<Int>, val customBlocks: List<ActivityDataDTO>)
+    data class Deletes(val lectureIds: List<Int>, val customBlockIds: List<Int>)
+    data class Updates(val customBlocks: List<ActivityDataDTO>)
 
+    /** `times` carries every range and replaces a block's existing ones on update. */
     data class ActivityDataDTO(
+        val id: Int? = null,
         @SerializedName("block_name") val title: String,
         @SerializedName("place") val location: String,
         val times: List<TimeDTO>,
@@ -22,24 +29,33 @@ data class TimetableItemsRequestDTO(val changes: List<ItemChangeDTO>) {
     data class TimeDTO(val day: Int, val begin: Int, val end: Int)
 
     companion object {
-        fun of(changes: List<TimetableItemChange>) = TimetableItemsRequestDTO(changes.map(::change))
+        fun of(changes: List<TimetableItemChange>): TimetableItemsRequestDTO {
+            val addLectureIDs = mutableListOf<Int>()
+            val addBlocks = mutableListOf<ActivityDataDTO>()
+            val deleteLectureIDs = mutableListOf<Int>()
+            val deleteBlockIDs = mutableListOf<Int>()
+            val updateBlocks = mutableListOf<ActivityDataDTO>()
 
-        private fun change(change: TimetableItemChange) = when (change) {
-            is TimetableItemChange.AddLecture -> ItemChangeDTO("add", "lecture", lectureId = change.lectureID)
-            is TimetableItemChange.RemoveLecture -> ItemChangeDTO("remove", "lecture", id = change.lectureID)
-            is TimetableItemChange.AddActivity -> ItemChangeDTO("add", "custom", data = data(change.draft))
-            is TimetableItemChange.UpdateActivity -> ItemChangeDTO("update", "custom", id = change.activityID, data = data(change.draft))
-            is TimetableItemChange.RemoveActivity -> ItemChangeDTO("remove", "custom", id = change.activityID)
+            for (change in changes) when (change) {
+                is TimetableItemChange.AddLecture -> addLectureIDs += change.lectureID
+                is TimetableItemChange.RemoveLecture -> deleteLectureIDs += change.lectureID
+                is TimetableItemChange.AddActivity -> addBlocks += data(change.draft)
+                is TimetableItemChange.UpdateActivity -> updateBlocks += data(change.draft, id = change.activityID)
+                is TimetableItemChange.RemoveActivity -> deleteBlockIDs += change.activityID
+            }
+
+            return TimetableItemsRequestDTO(
+                adds = Adds(addLectureIDs, addBlocks),
+                deletes = Deletes(deleteLectureIDs, deleteBlockIDs),
+                updates = Updates(updateBlocks),
+            )
         }
 
-        private fun data(draft: ActivityDraft) = ActivityDataDTO(
+        private fun data(draft: ActivityDraft, id: Int? = null) = ActivityDataDTO(
+            id = id,
             title = draft.title.trim(),
             location = draft.location.trim(),
             times = draft.times.map { TimeDTO(it.day, it.begin, it.end) },
         )
     }
-}
-
-data class TimetableItemsResponseDTO(val results: List<Result> = emptyList()) {
-    data class Result(val index: Int, val id: Int)
 }

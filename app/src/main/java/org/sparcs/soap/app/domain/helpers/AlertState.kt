@@ -7,5 +7,7 @@ data class AlertState(
     val id: String = UUID.randomUUID().toString(),
     val titleResId: Int = R.string.error,
     val message: String? = null,
-    val messageResId: Int? = null
+    val messageResId: Int? = null,
+    /** When set, [messageResId] is a plurals resource, shown for this count. */
+    val messageQuantity: Int? = null,
 )

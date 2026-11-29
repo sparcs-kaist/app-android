@@ -141,6 +141,13 @@ class TimetableViewModel @Inject constructor(
 
     private var refreshJob: Job? = null
     private val addLectureMutex = Mutex()
+
+    /**
+     * Lecture edits under way, and whether any two overlapped. Their answers can arrive in any
+     * order, so after an overlap none is trusted and the table is loaded afresh instead.
+     */
+    private var editsInFlight = 0
+    private var editsOverlapped = false
     private var refreshPending = false
     private var loadGeneration = 0L
     private var listGeneration = 0L
@@ -180,6 +187,9 @@ class TimetableViewModel @Inject constructor(
 
     private val selectionStore = TimetableSelectionStore(context)
     private var selectionRevision = 0L
+
+    /** Whether the user moved to a semester during this run, which a late current semester must not undo. */
+    private var userChoseSemester = false
 
     override suspend fun refreshActivityTable(timetableID: Int): Timetable =
         timetableUseCase.getTable(timetableID, forceRefresh = true).also(::activityTableUpdated)
@@ -289,20 +299,29 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Picks the semester to show: the current semester once it is known, unless the user chose a
+     * semester themselves during this run, and until then the semester last viewed. Each semester
+     * shows the timetable last chosen there.
+     */
     private fun restoreSelection(current: Semester?, authoritative: Boolean) {
         val previous = _selectedSemester.value
-        if (previous != null && previous in _semesters.value) return
-        val saved = selectionStore.selection
-        val preferred = _semesters.value.firstOrNull { it.id == saved?.semesterID }
-        if (saved != null && preferred == null && !authoritative) return
-        val semester = preferred ?: current ?: return
+        val list = _semesters.value
+        val currentIsListed = current != null && current in list
+        if (previous != null && previous in list && (userChoseSemester || !currentIsListed || current == previous)) return
+        val semester = if (current != null && currentIsListed) current else {
+            val saved = selectionStore.selection
+            val lastViewed = list.firstOrNull { it.id == saved?.semesterID }
+            if (saved != null && lastViewed == null && !authoritative) return
+            lastViewed ?: current ?: return
+        }
         if (previous != semester) {
             _timetable.value = null
             _timetableList.value = emptyList()
             _loadState.value = _loadState.value.copy(lastUpdated = null, isShowingSavedData = false)
         }
         _selectedSemester.value = semester
-        _selectedTimetableID.value = if (semester.id == saved?.semesterID) saved.timetableID else null
+        _selectedTimetableID.value = selectionStore.timetableID(semester.id)
         persistSelection()
     }
 
@@ -430,7 +449,7 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    /** Copies the selected table, "My Table" included, into a new table and selects the copy. */
+    /** Copies the selected table, "Academic Timetable" included, into a new table and selects the copy. */
     override fun duplicateTable() {
         if (_loadState.value.isReadOnly) return
         val semester = _selectedSemester.value ?: return
@@ -466,7 +485,7 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
-    /** The name shown for table [id] among [list]: My Table, its title, or a stand-in. */
+    /** The name shown for table [id] among [list]: the Academic Timetable, its title, or a stand-in. */
     private fun tableName(id: Int?, list: List<TimetableSummary>): String = when {
         id == null || id == MY_TABLE_ID -> context.getString(R.string.my_table)
         else -> {
@@ -518,30 +537,52 @@ class TimetableViewModel @Inject constructor(
         val approvedLectureIDs = shown?.conflictingLectures(lecture).orEmpty().map { it.id }.toSet()
         val approvedActivityIDs = shown?.conflictingActivities(lecture).orEmpty().map { it.id }.toSet()
         viewModelScope.launch {
+            beginEdit()
             addLectureMutex.withLock {
-                try {
+                val latest = try {
                     replaceConflictsAndAdd(tableId, lecture, approvedLectureIDs, approvedActivityIDs)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Timber.e(e, "Error adding lecture")
                     handleException(e, ErrorType.AddLecture)
+                    null
                 }
-                if (_selectedTimetableID.value == tableId) loadTimetable()
+                // The server's copy is already in hand, unless the add failed.
+                endEdit(latest, tableId)
             }
         }
     }
 
+    private fun beginEdit() {
+        if (editsInFlight > 0) editsOverlapped = true
+        editsInFlight += 1
+    }
+
+    /**
+     * Shows what the last edit left, or, after edits overlapped or when the edit has no answer to
+     * show (it failed), loads the table afresh.
+     */
+    private suspend fun endEdit(table: Timetable?, tableId: Int) {
+        editsInFlight -= 1
+        if (editsInFlight > 0) return
+        val overlapped = editsOverlapped
+        editsOverlapped = false
+        if (!overlapped && table != null) activityTableUpdated(table)
+        else if (_selectedTimetableID.value == tableId) loadTimetable()
+    }
+
+    /** Returns the server's latest copy of the table: after the add, or as read before it. */
     private suspend fun replaceConflictsAndAdd(
         tableId: Int,
         lecture: Lecture,
         approvedLectureIDs: Set<Int>,
         approvedActivityIDs: Set<Int>,
-    ) {
+    ): Timetable {
         val table = timetableUseCase.getTable(tableId, forceRefresh = true)
         if (table.contains(lecture)) {
             _candidateLecture.value = null
-            return
+            return table
         }
         val lectureConflicts = table.conflictingLectures(lecture)
         val activityConflicts = table.conflictingActivities(lecture)
@@ -553,29 +594,36 @@ class TimetableViewModel @Inject constructor(
                 messageResId = R.string.timetable_changed_message,
             )
             isAlertPresented = true
-            return
+            return table
         }
         val changes = activityConflicts.map { TimetableItemChange.RemoveActivity(it.id) } +
             lectureConflicts.map { TimetableItemChange.RemoveLecture(it.id) } +
             TimetableItemChange.AddLecture(lecture.id)
-        timetableUseCase.updateItems(tableId, changes)
+        val edited = timetableUseCase.updateItems(tableId, changes)
         _candidateLecture.value = null
         tipStore.lectureAdded()
         analyticsService.logEvent(TimetableViewEvent.LectureAdded)
+        return edited
     }
 
     override fun deleteLecture(lecture: Lecture) {
         if (_loadState.value.isReadOnly) return
         val tableId = _selectedTimetableID.value ?: return
         viewModelScope.launch {
-            try {
-                timetableUseCase.deleteLecture(tableId, lecture.id)
-                loadTimetable()
-                analyticsService.logEvent(TimetableViewEvent.LectureDeleted)
+            beginEdit()
+            val edited = try {
+                timetableUseCase.deleteLecture(tableId, lecture.id).also {
+                    analyticsService.logEvent(TimetableViewEvent.LectureDeleted)
+                }
+            } catch (e: CancellationException) {
+                editsInFlight -= 1
+                throw e
             } catch (e: Exception) {
                 Timber.e(e, "Error deleting lecture")
                 handleException(e, ErrorType.DeleteLecture)
+                null
             }
+            endEdit(edited, tableId)
         }
     }
 
@@ -616,8 +664,9 @@ class TimetableViewModel @Inject constructor(
         if (targetIndex in list.indices) {
             val newSemester = list[targetIndex]
             selectionRevision++
+            userChoseSemester = true
             _selectedSemester.value = newSemester
-            _selectedTimetableID.value = null
+            _selectedTimetableID.value = selectionStore.timetableID(newSemester.id)
             _timetableList.value = emptyList()
             _timetable.value = null
             _loadState.value = _loadState.value.copy(lastUpdated = null, isShowingSavedData = false, loadError = null)

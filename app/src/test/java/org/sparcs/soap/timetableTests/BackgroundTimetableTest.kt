@@ -1,5 +1,7 @@
 package org.sparcs.soap.timetableTests
 
+import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
+import org.sparcs.soap.app.domain.models.otl.TimetableSharing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -100,12 +102,18 @@ class BackgroundTimetableTest {
         override suspend fun getSemesters(): Nothing = error("Unexpected call")
         override suspend fun getTimetables(year: Int, semester: SemesterType): Nothing = error("Unexpected call")
         override suspend fun createTable(year: Int, semester: SemesterType): Nothing = error("Unexpected call")
+        override suspend fun copyTable(timetableID: Int, year: Int, semester: SemesterType): Nothing = error("Unexpected call")
         override suspend fun deleteTable(timetableID: Int): Unit = error("Unexpected call")
         override suspend fun renameTable(timetableID: Int, title: String): Unit = error("Unexpected call")
-        override suspend fun addLecture(timetableID: Int, lectureID: Int): Unit = error("Unexpected call")
-        override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Unit = error("Unexpected call")
-        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Unit = error("Unexpected call")
-        override suspend fun deleteActivity(timetableID: Int, activityID: Int): Unit = error("Unexpected call")
-        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): List<Int> = error("Unexpected call")
+        override suspend fun addLecture(timetableID: Int, lectureID: Int): Timetable? = error("Unexpected call")
+        override suspend fun deleteLecture(timetableID: Int, lectureID: Int): Timetable? = error("Unexpected call")
+        override suspend fun saveActivity(timetableID: Int, activityID: Int?, draft: ActivityDraft): Timetable? = error("Unexpected call")
+        override suspend fun deleteActivity(timetableID: Int, activityID: Int): Timetable? = error("Unexpected call")
+        override suspend fun updateItems(timetableID: Int, changes: List<TimetableItemChange>): Timetable? = error("Unexpected call")
+        override suspend fun getSharing(year: Int, semester: SemesterType): TimetableSharing = error("unused")
+        override suspend fun getSharedTimetable(year: Int, semester: SemesterType): Timetable = error("unused")
+        override suspend fun getSharedSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun getTimetableSemesters(): List<FriendTimetableTerm> = error("unused")
+        override suspend fun setSharedTimetable(year: Int, semester: SemesterType, timetableID: Int?): Unit = error("unused")
     }
 }

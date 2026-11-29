@@ -52,7 +52,7 @@ class PreviewTimetableViewModel(
     private val _isEditable = MutableStateFlow(true)
     override val isEditable: StateFlow<Boolean> = _isEditable.asStateFlow()
 
-    private val _timetableName = MutableStateFlow("My Table")
+    private val _timetableName = MutableStateFlow("Academic Timetable")
     override val timetableName: StateFlow<String> = _timetableName.asStateFlow()
 
     private val _isDuplicatingTable = MutableStateFlow(false)

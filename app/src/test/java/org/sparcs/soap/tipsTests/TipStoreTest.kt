@@ -82,6 +82,18 @@ class TipStoreTest {
         assertFalse(store.isEligible(BuddyTip.ShareTimetable))
     }
 
+    @Test fun `the add friends tip waits for the end of onboarding and stops once friends are opened`() {
+        val store = store()
+        store.checkForExistingTables(hasTables = true)
+        assertFalse(store.isEligible(BuddyTip.AddFriends))
+
+        store.skipPreviewSteps()
+        assertTrue(store.isEligible(BuddyTip.AddFriends))
+
+        store.invalidate(BuddyTip.AddFriends)
+        assertFalse(store.isEligible(BuddyTip.AddFriends))
+    }
+
     @Test fun `only one new feature tip shows per day`() {
         val store = store()
         repeat(2) { store.donate(TipEvent.ActivityCreationOpened) }

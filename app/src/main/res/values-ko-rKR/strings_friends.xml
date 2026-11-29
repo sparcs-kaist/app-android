@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Friends list -->
+    <string name="friends_title">친구</string>
+    <string name="add_friend_error_title">친구를 추가할 수 없음</string>
+    <string name="add_friend_error_invalid_code">이 코드를 사용하는 사람이 없습니다. 친구에게 코드를 다시 확인해 주세요.</string>
+    <string name="add_friend_error_own_code">내 코드입니다. 친구의 코드를 입력해 주세요.</string>
+    <string name="add_friend_error_unavailable">지금은 코드로 친구를 추가할 수 없습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="add_friend_error_too_many_later">시도 횟수가 너무 많습니다. 잠시 후 다시 시도해 주세요.</string>
+    <plurals name="add_friend_error_too_many_minutes">
+        <item quantity="other">시도 횟수가 너무 많습니다. %d분 후에 다시 시도해 주세요.</item>
+    </plurals>
+    <plurals name="add_friend_error_too_many_hours">
+        <item quantity="other">시도 횟수가 너무 많습니다. %d시간 후에 다시 시도해 주세요.</item>
+    </plurals>
+    <string name="friends_search_placeholder">친구 검색</string>
+    <string name="friends_search_empty_title">검색 결과 없음</string>
+    <string name="friends_search_empty_message">“%1$s”와 일치하는 친구 이름이 없습니다.</string>
+    <string name="friends_section_favorites">즐겨찾기</string>
+    <string name="friends_add_friend">친구 추가</string>
+    <string name="friends_empty_title">아직 친구가 없습니다</string>
+    <string name="friends_empty_message">친구의 코드로 친구를 추가하면 여기에 표시됩니다.</string>
+    <string name="friends_load_error_title">친구 목록을 불러오지 못했습니다</string>
+    <string name="friends_try_again">다시 시도</string>
+    <string name="friends_in_class_now">수업 중</string>
+    <string name="friends_not_in_class">수업 없음</string>
+    <string name="friends_favorite">즐겨찾기에 추가</string>
+    <string name="friends_unfavorite">즐겨찾기에서 삭제</string>
+    <string name="friends_favorite_badge">즐겨찾기</string>
+    <string name="friends_more_options">더보기</string>
+    <string name="friends_delete_title">친구를 삭제하시겠습니까?</string>
+    <string name="friends_delete_message">%1$s 님이 친구 목록에서 삭제됩니다.</string>
+    <string name="friends_error_title">문제가 발생했습니다</string>
+    <string name="friend_timetable_empty_title">시간표 없음</string>
+    <string name="friend_timetable_empty_message">%1$s 님이 아직 시간표를 공유하거나 수강 신청한 과목이 없습니다.</string>
+    <string name="friend_timetable_error_title">시간표를 불러올 수 없음</string>
+    <string name="friend_timetable_shared">공유된 시간표</string>
+    <string name="friend_timetable_choose_semester">학기 선택</string>
+    <string name="lecture_shared">같이 듣는 수업</string>
+    <plurals name="friend_timetable_shared_count">
+        <item quantity="other">같이 듣는 수업 %d개</item>
+    </plurals>
+    <string name="timetable_sharing_title">시간표 공유</string>
+    <string name="timetable_sharing_notice">학기마다 선택한 시간표는 모든 친구가 볼 수 있습니다.</string>
+    <string name="timetable_sharing_error">공유 설정을 바꿀 수 없음</string>
+    <string name="timetable_sharing_choose">친구에게 보여줄 시간표 선택</string>
+    <string name="friends_sharing_row_message">학기별로 공유할 시간표를 정할 수 있습니다.</string>
+    <string name="lecture_friends_same_lecture">이 수업을 같이 듣는 친구</string>
+    <string name="lecture_friends_same_course">이 과목을 수강한 친구</string>
+    <string name="lecture_friends_open_timetable">시간표 보기</string>
+
+    <!-- Add friends -->
+    <string name="add_friends_title">친구 추가</string>
+    <string name="add_friends_close">닫기</string>
+    <string name="add_friends_via_code">코드로 친구 추가</string>
+    <string name="add_friends_code_dialog_title">친구 추가</string>
+    <string name="add_friends_code_dialog_message">친구의 코드를 입력해 친구를 추가하세요.</string>
+    <string name="add_friends_code_placeholder">6자리 코드</string>
+    <string name="add_friends_add">추가</string>
+    <string name="add_friends_your_code">내 코드</string>
+    <string name="add_friends_code_unavailable">사용할 수 없음</string>
+    <string name="add_friends_reset_code">코드 재발급</string>
+    <string name="add_friends_reset_code_title">코드를 재발급하시겠습니까?</string>
+    <string name="add_friends_reset_code_message">지금 코드는 더 이상 사용할 수 없게 됩니다. 이미 추가한 친구는 그대로 유지됩니다.</string>
+    <string name="add_friends_reset_code_error">코드를 재발급할 수 없음</string>
+    <string name="add_friends_copy_code">코드 복사</string>
+    <string name="add_friends_code_copied">코드를 복사했습니다</string>
+    <string name="add_friends_code_only_title">코드로 친구 추가하기</string>
+    <string name="add_friends_code_only_message">내 코드를 친구에게 알려 주거나, 친구의 코드를 입력해 추가하세요.</string>
+
+    <!-- Nearby friends -->
+    <string name="nearby_title">주변 친구</string>
+    <string name="nearby_searching">찾는 중</string>
+    <string name="nearby_searching_title">주변 친구를 찾는 중…</string>
+    <string name="nearby_searching_message">친구도 휴대폰에서 친구 추가 화면을 열어 달라고 해 주세요.</string>
+    <string name="nearby_permission_required_title">주변 친구 찾기</string>
+    <string name="nearby_permission_required_message">근처 기기 권한을 허용하면 옆에서 친구 추가 화면을 연 친구를 찾을 수 있습니다.</string>
+    <string name="nearby_permission_required_action">허용</string>
+    <string name="nearby_permission_denied_title">근처 기기 권한이 필요합니다</string>
+    <string name="nearby_permission_denied_message">주변 친구를 찾으려면 근처 기기 권한이 필요합니다. 설정에서 허용할 수 있습니다.</string>
+    <string name="nearby_open_settings">설정 열기</string>
+    <string name="nearby_bluetooth_off_title">블루투스가 꺼져 있습니다</string>
+    <string name="nearby_bluetooth_off_message">빠른 설정이나 설정에서 블루투스를 켜면 주변 친구를 찾을 수 있습니다.</string>
+    <string name="nearby_bluetooth_settings">블루투스 설정</string>
+    <string name="nearby_unsupported_title">이 기기에서는 사용할 수 없습니다</string>
+    <string name="nearby_unsupported_message">이 기기에서는 주변 친구를 찾을 수 없습니다. 코드로는 계속 친구를 추가할 수 있습니다.</string>
+    <string name="nearby_service_unavailable_title">근처의 친구를 사용할 수 없음</string>
+    <string name="nearby_service_unavailable_message">지금은 근처의 친구를 찾을 수 없습니다. 코드로는 친구를 추가할 수 있습니다.</string>
+    <string name="nearby_status_idle">탭하여 추가</string>
+    <string name="nearby_status_requested">응답 기다리는 중…</string>
+    <string name="nearby_status_declined">거절됨</string>
+    <string name="nearby_status_incoming">친구 요청</string>
+    <string name="nearby_status_adding">추가하는 중…</string>
+    <string name="nearby_status_added">추가됨</string>
+    <string name="nearby_status_failed">탭하여 재시도</string>
+    <string name="nearby_action_request">친구 요청 보내기</string>
+    <string name="nearby_action_cancel">요청 취소</string>
+    <string name="nearby_action_accept">요청 수락</string>
+    <string name="nearby_action_retry">다시 시도</string>
+    <string name="nearby_incoming_message">님이 친구 요청을 보냈습니다</string>
+    <string name="nearby_accept">수락</string>
+    <string name="nearby_decline">거절</string>
+    <string name="nearby_scan_only_hint">이 기기는 다른 사람을 찾을 수 있지만, 다른 사람에게는 보이지 않습니다. 친구에게 요청을 기다려 달라고 하세요.</string>
+    <plurals name="nearby_more_requests">
+        <item quantity="other">요청 %d개 더</item>
+    </plurals>
+</resources>

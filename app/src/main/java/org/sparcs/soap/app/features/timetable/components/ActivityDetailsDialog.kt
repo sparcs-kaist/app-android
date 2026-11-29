@@ -98,6 +98,25 @@ internal fun ActivityDetailsDialog(
     )
 }
 
+/** An activity's place and every time it takes, with nothing to change, such as a friend's. */
+@Composable
+fun ActivityInfoDialog(activity: TimetableActivity?, onDismiss: () -> Unit) {
+    if (activity == null) return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(activity.title) },
+        text = {
+            Column {
+                if (activity.location.isNotBlank()) Text(activity.location)
+                activity.ranges.forEach { Text(activityTimeRange(it)) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.activity_close)) }
+        },
+    )
+}
+
 @Composable
 @Preview
 private fun ActivityDetailsDialogPreview() {

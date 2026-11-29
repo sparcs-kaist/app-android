@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Buddy</string>
-    <string name="main_timetable">My Timetable</string>
+    <string name="main_timetable">Academic Timetable</string>
     <string name="semester">Semester</string>
 
 
@@ -81,7 +81,7 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="new_posts">New posts</string>
-    <string name="my_table">My Table</string>
+    <string name="my_table">Academic Timetable</string>
     <string name="br">BR</string>
     <string name="be">BE</string>
     <string name="mr">MR</string>
@@ -122,8 +122,8 @@
     <string name="timetable_delete">Delete</string>
     <string name="timetable_delete_confirm_title">Delete \"%1$s\"?</string>
     <string name="timetable_delete_confirm_message">This timetable and its courses will be permanently deleted.</string>
-    <string name="timetable_duplicate">Duplicate This Table</string>
-    <string name="timetable_duplicate_title">My Table Copy</string>
+    <string name="timetable_duplicate">Duplicate</string>
+    <string name="timetable_duplicate_title">Academic Timetable Copy</string>
     <string name="timetable_duplicate_title_of">%1$s Copy</string>
     <string name="timetable_duplicate_partial_title">Timetable partially duplicated.</string>
     <string name="timetable_duplicate_partial_message">Some lectures or activities could not be copied.</string>
