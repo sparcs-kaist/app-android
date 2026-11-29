@@ -394,7 +394,7 @@ class TimetableViewModelTest {
     }
 
     @Test
-    fun `new view model restores the chosen semester and timetable`() = runTest {
+    fun `launch selects the current semester even when another semester was viewed last`() = runTest {
         val semesters = configureSelection()
         createViewModel()
         viewModel.selectPreviousSemester()
@@ -402,7 +402,102 @@ class TimetableViewModelTest {
 
         createViewModel()
 
+        assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        assertNull(viewModel.selectedTimetableID.value)
+        assertEquals("my", viewModel.selectedTimetable.value?.id)
+
+        viewModel.selectPreviousSemester()
+
         assertEquals(semesters[1], viewModel.selectedSemester.value)
+        assertEquals(5, viewModel.selectedTimetableID.value)
+        assertEquals("5", viewModel.selectedTimetable.value?.id)
+    }
+
+    @Test
+    fun `each semester remembers its own timetable across switches and restarts`() = runTest {
+        val semesters = configureSelection()
+        mockTimetableUseCase.getTimetableListResult = Result.success(listOf(
+            TimetableSummary(5, "Plan", semesters[1].year, semesters[1].semesterType),
+            TimetableSummary(6, "Other", semesters[1].year, semesters[1].semesterType),
+        ))
+        createViewModel()
+        viewModel.selectTimetable(5)
+
+        viewModel.selectPreviousSemester()
+        assertNull(viewModel.selectedTimetableID.value)
+        viewModel.selectTimetable(6)
+
+        viewModel.selectNextSemester()
+        assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        assertEquals(5, viewModel.selectedTimetableID.value)
+        viewModel.selectPreviousSemester()
+        assertEquals(6, viewModel.selectedTimetableID.value)
+        viewModel.selectPreviousSemester()
+        assertEquals(semesters[0], viewModel.selectedSemester.value)
+        assertNull(viewModel.selectedTimetableID.value)
+
+        createViewModel()
+        assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        assertEquals(5, viewModel.selectedTimetableID.value)
+        viewModel.selectPreviousSemester()
+        assertEquals(6, viewModel.selectedTimetableID.value)
+        viewModel.selectPreviousSemester()
+        assertNull(viewModel.selectedTimetableID.value)
+    }
+
+    @Test
+    fun `offline cold launch without a current semester opens the semester viewed last`() = runTest {
+        val semesters = configureSelection()
+        TimetableSelectionStore(context).save(semesters[1], 5)
+        mockTimetableUseCase.getCurrentSemesterResult = Result.failure(Exception("Offline"))
+
+        createViewModel()
+
+        assertEquals(semesters[1], viewModel.selectedSemester.value)
+        assertEquals(5, viewModel.selectedTimetableID.value)
+
+        mockTimetableUseCase.getCurrentSemesterResult = Result.success(semesters.last())
+        viewModel.fetchData()
+
+        assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        assertNull(viewModel.selectedTimetableID.value)
+        assertEquals(5, TimetableSelectionStore(context).timetableID(semesters[1].id))
+    }
+
+    @Test
+    fun `a late current semester does not override a semester the user picked`() = runTest {
+        val semesters = configureSelection()
+        TimetableSelectionStore(context).save(semesters[1], 5)
+        val current = CompletableDeferred<Semester>()
+        val api = object : TimetableUseCaseProtocol by mockTimetableUseCase {
+            override suspend fun refreshCurrentSemester() = current.await()
+        }
+        createViewModel(api)
+        assertEquals(semesters[1], viewModel.selectedSemester.value)
+
+        viewModel.selectPreviousSemester()
+        current.complete(semesters.last())
+        assertEquals(semesters[0], viewModel.selectedSemester.value)
+
+        viewModel.fetchData()
+        assertEquals(semesters[0], viewModel.selectedSemester.value)
+    }
+
+    @Test
+    fun `a selection saved by older builds becomes its semester's remembered choice`() = runTest {
+        val semesters = configureSelection()
+        context.getSharedPreferences("timetable_selection", Context.MODE_PRIVATE).edit()
+            .clear()
+            .putString("semester_id", semesters[1].id)
+            .putInt("timetable_id", 5)
+            .commit()
+
+        assertEquals(5, TimetableSelectionStore(context).timetableID(semesters[1].id))
+        assertNull(TimetableSelectionStore(context).timetableID(semesters.last().id))
+
+        createViewModel()
+        assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        viewModel.selectPreviousSemester()
         assertEquals(5, viewModel.selectedTimetableID.value)
         assertEquals("5", viewModel.selectedTimetable.value?.id)
     }
@@ -416,6 +511,7 @@ class TimetableViewModelTest {
         viewModel.selectTimetable(TimetableViewModel.MY_TABLE_ID)
 
         createViewModel()
+        viewModel.selectPreviousSemester()
 
         assertEquals(semesters[1], viewModel.selectedSemester.value)
         assertNull(viewModel.selectedTimetableID.value)
@@ -443,11 +539,12 @@ class TimetableViewModelTest {
         mockTimetableUseCase.getTimetableListResult = Result.success(emptyList())
 
         createViewModel()
+        viewModel.selectPreviousSemester()
 
         assertEquals(semesters[1], viewModel.selectedSemester.value)
         assertNull(viewModel.selectedTimetableID.value)
         assertEquals("my", viewModel.selectedTimetable.value?.id)
-        assertNull(TimetableSelectionStore(context).selection?.timetableID)
+        assertNull(TimetableSelectionStore(context).timetableID(semesters[1].id))
     }
 
     @Test
@@ -469,14 +566,16 @@ class TimetableViewModelTest {
         mockTimetableUseCase.getTimetableListResult = Result.failure(Exception("Offline"))
 
         createViewModel()
+        viewModel.selectPreviousSemester()
 
         assertFalse(viewModel.isAlertPresented)
         assertTrue(viewModel.loadState.value.isReadOnly)
         assertEquals(semesters[1], viewModel.selectedSemester.value)
         assertEquals(5, viewModel.selectedTimetableID.value)
-        assertEquals(5, TimetableSelectionStore(context).selection?.timetableID)
+        assertEquals(5, TimetableSelectionStore(context).timetableID(semesters[1].id))
         configureSelection()
         createViewModel()
+        viewModel.selectPreviousSemester()
         assertEquals("5", viewModel.selectedTimetable.value?.id)
     }
 
@@ -516,10 +615,12 @@ class TimetableViewModelTest {
         viewModel.selectPreviousSemester()
         viewModel.createTable()
         createViewModel()
+        viewModel.selectPreviousSemester()
         assertEquals(5, viewModel.selectedTimetableID.value)
 
         viewModel.deleteTable()
         createViewModel()
+        viewModel.selectPreviousSemester()
 
         assertEquals(semesters[1], viewModel.selectedSemester.value)
         assertNull(viewModel.selectedTimetableID.value)
@@ -568,12 +669,20 @@ class TimetableViewModelTest {
     @Test
     fun `clearing session preference starts with the default selection`() = runTest {
         val semesters = configureSelection()
-        TimetableSelectionStore(context).save(semesters[1], 5)
-        TimetableSelectionStore(context).clear()
+        val store = TimetableSelectionStore(context)
+        store.save(semesters[1], 5)
+        store.save(semesters.last(), 6)
+        store.clear()
+
+        assertNull(store.selection)
+        assertNull(store.timetableID(semesters[1].id))
+        assertNull(TimetableSelectionStore(context).timetableID(semesters.last().id))
 
         createViewModel()
 
         assertEquals(semesters.last(), viewModel.selectedSemester.value)
+        assertNull(viewModel.selectedTimetableID.value)
+        viewModel.selectPreviousSemester()
         assertNull(viewModel.selectedTimetableID.value)
     }
 

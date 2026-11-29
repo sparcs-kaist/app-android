@@ -37,13 +37,9 @@ class WearableDataManager @Inject constructor(
         timetableID: Int? = null,
         currentSemester: Semester? = null
     ) {
-        val saved = TimetableSelectionStore(context).selection
-        val isSelected = when {
-            saved == null -> timetableID == null && semester != null && semester == currentSemester
-            timetableID != null -> saved.timetableID == timetableID
-            else -> saved.timetableID == null && saved.semesterID == semester?.id
+        if (isWatchTimetable(TimetableSelectionStore(context), semester, timetableID, currentSemester)) {
+            sendTimetableToWatch(timetable, semester)
         }
-        if (isSelected) sendTimetableToWatch(timetable, semester)
     }
 
     fun sendTimetableToWatch(timetable: Timetable, semester: Semester? = null) {
@@ -120,4 +116,20 @@ private fun Semester.toWatchModel(context: Context): WatchSemester {
         beginDateMillis = beginDate.time,
         endDateMillis = endDate.time
     )
+}
+
+/**
+ * Whether a table is the one the watch shows: the current semester's remembered choice, or, before
+ * the current semester is known, the choice in the semester last viewed. [timetableID] names a user
+ * timetable; without it the table is [semester]'s Academic Timetable.
+ */
+internal fun isWatchTimetable(
+    store: TimetableSelectionStore,
+    semester: Semester?,
+    timetableID: Int?,
+    currentSemester: Semester?,
+): Boolean {
+    val semesterID = currentSemester?.id ?: store.selection?.semesterID ?: return false
+    val choice = store.timetableID(semesterID)
+    return if (timetableID != null) choice == timetableID else choice == null && semester?.id == semesterID
 }

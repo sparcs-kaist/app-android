@@ -188,6 +188,9 @@ class TimetableViewModel @Inject constructor(
     private val selectionStore = TimetableSelectionStore(context)
     private var selectionRevision = 0L
 
+    /** Whether the user moved to a semester during this run, which a late current semester must not undo. */
+    private var userChoseSemester = false
+
     override suspend fun refreshActivityTable(timetableID: Int): Timetable =
         timetableUseCase.getTable(timetableID, forceRefresh = true).also(::activityTableUpdated)
 
@@ -296,20 +299,29 @@ class TimetableViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Picks the semester to show: the current semester once it is known, unless the user chose a
+     * semester themselves during this run, and until then the semester last viewed. Each semester
+     * shows the timetable last chosen there.
+     */
     private fun restoreSelection(current: Semester?, authoritative: Boolean) {
         val previous = _selectedSemester.value
-        if (previous != null && previous in _semesters.value) return
-        val saved = selectionStore.selection
-        val preferred = _semesters.value.firstOrNull { it.id == saved?.semesterID }
-        if (saved != null && preferred == null && !authoritative) return
-        val semester = preferred ?: current ?: return
+        val list = _semesters.value
+        val currentIsListed = current != null && current in list
+        if (previous != null && previous in list && (userChoseSemester || !currentIsListed || current == previous)) return
+        val semester = if (current != null && currentIsListed) current else {
+            val saved = selectionStore.selection
+            val lastViewed = list.firstOrNull { it.id == saved?.semesterID }
+            if (saved != null && lastViewed == null && !authoritative) return
+            lastViewed ?: current ?: return
+        }
         if (previous != semester) {
             _timetable.value = null
             _timetableList.value = emptyList()
             _loadState.value = _loadState.value.copy(lastUpdated = null, isShowingSavedData = false)
         }
         _selectedSemester.value = semester
-        _selectedTimetableID.value = if (semester.id == saved?.semesterID) saved.timetableID else null
+        _selectedTimetableID.value = selectionStore.timetableID(semester.id)
         persistSelection()
     }
 
@@ -652,8 +664,9 @@ class TimetableViewModel @Inject constructor(
         if (targetIndex in list.indices) {
             val newSemester = list[targetIndex]
             selectionRevision++
+            userChoseSemester = true
             _selectedSemester.value = newSemester
-            _selectedTimetableID.value = null
+            _selectedTimetableID.value = selectionStore.timetableID(newSemester.id)
             _timetableList.value = emptyList()
             _timetable.value = null
             _loadState.value = _loadState.value.copy(lastUpdated = null, isShowingSavedData = false, loadError = null)

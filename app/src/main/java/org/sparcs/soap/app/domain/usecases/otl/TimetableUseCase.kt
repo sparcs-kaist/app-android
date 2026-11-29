@@ -164,7 +164,7 @@ class TimetableUseCase @Inject constructor(
                 // An edit finished while this was in flight: its answer is at least as new as this one.
                 if (editVersion(id) != version) return@execute edits[id]?.table ?: result
                 timetableCache.store(result, key)
-                wearableDataManager.pushToWatchIfSelected(result, timetableID = id)
+                wearableDataManager.pushToWatchIfSelected(result, timetableID = id, currentSemester = timetableCache.currentSemester())
                 result
             } catch (e: Exception) {
                 if (e is CancellationException || forceRefresh || !(e is NetworkError.NoConnection || e is NetworkError.Timeout || (e is NetworkError.ServerError && e.code >= 500))) throw e
@@ -392,7 +392,7 @@ class TimetableUseCase @Inject constructor(
     /** Saves a fresh copy of a table and passes it on to the watch. */
     private suspend fun keep(table: Timetable, timetableID: Int) {
         timetableCache.store(table, timetableID.toString())
-        wearableDataManager.pushToWatchIfSelected(table, timetableID = timetableID)
+        wearableDataManager.pushToWatchIfSelected(table, timetableID = timetableID, currentSemester = timetableCache.currentSemester())
     }
 
     private suspend fun refreshAfterActivityWrite(timetableID: Int): Timetable {
