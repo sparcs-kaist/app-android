@@ -4,9 +4,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-/** In-memory UI state. No authentication, HTTP client, or production persistence. */
-class CampusMapViewModel(val data: CampusMapData) : ViewModel() {
+class CampusMapViewModel(
+    initialData: CampusMapData,
+    private val fetchWalk: (suspend (WalkingEndpoints) -> WalkingRoute)? = null,
+    private val fetchDetail: (suspend (CampusPlace) -> CampusPlace)? = null,
+) : ViewModel() {
+    private val walkLock = Mutex()
+    private val sessionRoutes = mutableMapOf<WalkingEndpoints, WalkingRoute>()
+    var activeWalk by mutableStateOf<Pair<WalkingEndpoints, WalkingRoute>?>(null)
+        private set
+
+    suspend fun showWalk(start: String, end: String) = walkLock.withLock {
+        val endpoints = WalkingEndpoints(start, end)
+        val route = sessionRoutes[endpoints] ?: requireNotNull(fetchWalk)(endpoints).also {
+            require(it.points.size >= 2 && it.meters >= 0 && it.seconds >= 0)
+            sessionRoutes[endpoints] = it
+        }
+        activeWalk = endpoints to route
+    }
+
+    var data by mutableStateOf(initialData)
+        private set
+
+    suspend fun loadDetail(id: String) {
+        val load = fetchDetail ?: return
+        val detail = load(place(id) ?: return)
+        data = data.copy(places = data.places.map { if (it.id == id) detail else it })
+    }
+
     var pinnedIds by mutableStateOf(data.pinnedIds)
         private set
     var reviews by mutableStateOf(data.reviews)

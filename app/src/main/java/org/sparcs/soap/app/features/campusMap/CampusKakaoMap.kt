@@ -5,7 +5,19 @@ package org.sparcs.soap.app.features.campusMap
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Typeface
+import android.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import org.sparcs.soap.app.features.campusMap.components.icon
+import com.kakao.vectormap.label.LabelTextBuilder
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
@@ -67,6 +79,7 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
     val onPrimary = MaterialTheme.colorScheme.onPrimary.toArgb()
     val normal = MaterialTheme.colorScheme.surface.toArgb()
     val onNormal = MaterialTheme.colorScheme.onSurface.toArgb()
+    val glyphs = CampusCategory.entries.associateWith { rememberVectorPainter(it.icon) }
     val markerCache = remember(primary, onPrimary, normal, onNormal, density.density) { mutableMapOf<String, Bitmap>() }
 
     DisposableEffect(mapView, lifecycle) {
@@ -116,20 +129,27 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
         if (map == null && !failed) { delay(20_000); if (map == null) failed = true }
     }
 
-    LaunchedEffect(map, viewport.places, viewport.selectedPlace?.id, primary, normal) {
+    LaunchedEffect(map, viewport.places, viewport.selectedPlace?.id, viewport.origin, primary, onPrimary, normal, onNormal, density.density) {
         val layer = map?.labelManager?.layer ?: return@LaunchedEffect
         layer.removeAll()
         viewport.places.forEach { place ->
             val selected = place.id == viewport.selectedPlace?.id
-            val title = place.code ?: place.name.take(12)
-            val bitmap = markerCache.getOrPut("$title-$selected") { buildingMarker(title, density.density,
-                if (selected) primary else normal, if (selected) onPrimary else onNormal) }
+            val bitmap = markerCache.getOrPut("place-${place.category}-$selected") {
+                placeMarker(density, glyphs.getValue(place.category),
+                    if (selected) primary else markerColor(place.category), if (selected) onPrimary else android.graphics.Color.WHITE, selected)
+            }
+            val icon = LabelStyle.from(bitmap).setAnchorPoint(0.5f, 1f)
+            val labeled = LabelStyle.from(bitmap).setAnchorPoint(0.5f, 1f)
+                .setTextStyles((12 * density.density).toInt(), android.graphics.Color.rgb(42, 52, 60),
+                    (2 * density.density).toInt(), android.graphics.Color.WHITE)
+            val styles = if (selected) LabelStyles.from(labeled)
+                else LabelStyles.from(icon, labeled.setZoomLevel(17))
             layer.addLabel(LabelOptions.from(place.id, LatLng.from(place.latitude, place.longitude))
-                .setStyles(LabelStyles.from(LabelStyle.from(bitmap).setAnchorPoint(0.5f, 0.5f)))
+                .setStyles(styles).setTexts(LabelTextBuilder().setTexts(if (selected) place.name else place.code ?: place.name))
                 .setClickable(true).setTag(place.id).setRank(if (selected) 200L else 100L))
         }
         layer.addLabel(LabelOptions.from("campus-origin", LatLng.from(viewport.origin.latitude, viewport.origin.longitude))
-            .setStyles(LabelStyles.from(LabelStyle.from(markerCache.getOrPut("origin") { originMarker(density.density, primary) })))
+            .setStyles(LabelStyles.from(LabelStyle.from(markerCache.getOrPut("origin") { originMarker(density.density, primary) }).setAnchorPoint(0.5f, 0.5f)))
             .setClickable(false).setRank(300L))
     }
 
@@ -137,7 +157,7 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
     LaunchedEffect(busLayer, viewport.buses, primary, onPrimary) {
         busLayer?.removeAll()
         viewport.buses.forEachIndexed { index, coordinate ->
-            val bitmap = markerCache.getOrPut("bus") { buildingMarker("BUS", density.density, primary, onPrimary) }
+            val bitmap = markerCache.getOrPut("bus") { placeMarker(density, glyphs.getValue(CampusCategory.OlevStop), primary, onPrimary, false) }
             busLayer?.addLabel(LabelOptions.from("campus-bus-$index", LatLng.from(coordinate.latitude, coordinate.longitude))
                 .setStyles(LabelStyles.from(LabelStyle.from(bitmap))).setClickable(false).setRank(400L))
         }
@@ -157,11 +177,15 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
         map?.setSafeArea(margin, viewport.topInset + margin, margin, viewport.bottomInset + margin,
             margin, viewport.bottomInset + margin)
     }
-    LaunchedEffect(map, viewport.selectedPlace, viewport.places, viewport.topInset, viewport.bottomInset) {
+    val walkPoints = viewport.route.takeIf { viewport.walking }
+    LaunchedEffect(map, viewport.selectedPlace, viewport.places, viewport.topInset, viewport.bottomInset, walkPoints) {
         val readyMap = map ?: return@LaunchedEffect
         delay(200) // Wait for the sheet's new safe area before focusing the place.
         val selected = viewport.selectedPlace
-        val update = if (selected != null) {
+        val update = if (!walkPoints.isNullOrEmpty()) {
+            CameraUpdateFactory.fitMapPoints(walkPoints.map { LatLng.from(it.latitude, it.longitude) }.toTypedArray(),
+                with(density) { 24.dp.roundToPx() }, 18)
+        } else if (selected != null) {
             CameraUpdateFactory.newCenterPosition(LatLng.from(selected.latitude, selected.longitude), 18)
         } else if (viewport.places.isNotEmpty()) CameraUpdateFactory.fitMapPoints(
             viewport.places.map { LatLng.from(it.latitude, it.longitude) }.toTypedArray(), with(density) { 36.dp.roundToPx() }, 17)
@@ -196,46 +220,74 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
                 }
             }
         }
-        if (map != null) Column(Modifier.align(Alignment.TopEnd)
-            .padding(top = with(density) { viewport.topInset.toDp() } + 12.dp, end = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilledTonalIconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomIn()) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Rounded.Add, stringResource(R.string.campus_zoom_in))
-            }
-            FilledTonalIconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomOut()) }, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Rounded.Remove, stringResource(R.string.campus_zoom_out))
+        if (map != null) Surface(
+            modifier = Modifier.align(Alignment.TopEnd)
+                .padding(top = with(density) { viewport.topInset.toDp() } + 8.dp, end = 12.dp),
+            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                IconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomIn()) }) {
+                    Icon(Icons.Rounded.Add, stringResource(R.string.campus_zoom_in), Modifier.size(20.dp))
+                }
+                HorizontalDivider(Modifier.width(24.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                IconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomOut()) }) {
+                    Icon(Icons.Rounded.Remove, stringResource(R.string.campus_zoom_out), Modifier.size(20.dp))
+                }
             }
         }
     }
 }
 
 private fun originMarker(density: Float, color: Int): Bitmap {
-    val size = (28 * density).toInt().coerceAtLeast(1)
-    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
-        val canvas = Canvas(it)
+    val size = kotlin.math.ceil(28f * density).toInt()
+    return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         val center = size / 2f
-        canvas.drawCircle(center, center, center, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = android.graphics.Color.WHITE })
-        canvas.drawCircle(center, center, center * 0.7f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        paint.alpha = 40
+        canvas.drawCircle(center, center, center, paint)
+        paint.color = android.graphics.Color.WHITE
+        canvas.drawCircle(center, center, 8f * density, paint)
+        paint.color = color
+        canvas.drawCircle(center, center, 5.75f * density, paint)
     }
 }
 
-private fun buildingMarker(code: String, density: Float, background: Int, foreground: Int): Bitmap {
-    val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = foreground
-        textSize = 13f * density
-        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-        textAlign = Paint.Align.CENTER
+private fun markerColor(category: CampusCategory): Int = when (category) {
+    CampusCategory.Cafe, CampusCategory.Cafeteria, CampusCategory.Restaurant -> 0xFF966039.toInt()
+    CampusCategory.OlevStop, CampusCategory.Parking -> 0xFF426F91.toInt()
+    CampusCategory.Hospital, CampusCategory.SportsField -> 0xFF407568.toInt()
+    else -> 0xFF586B78.toInt()
+}
+
+private fun placeMarker(density: Density, glyph: Painter, fill: Int, ink: Int, selected: Boolean): Bitmap {
+    val width = if (selected) 31f else 23f
+    val height = width * 1.16f
+    val pixels = density.density
+    val bitmap = Bitmap.createBitmap(kotlin.math.ceil(width * pixels).toInt(),
+        kotlin.math.ceil(height * pixels).toInt(), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.save()
+    canvas.scale(width * pixels / 24f, height * pixels / 28f)
+    val pin = Path().apply {
+        moveTo(12f, 27f)
+        cubicTo(10.6f, 27f, 1.1f, 19f, 1.1f, 12f)
+        cubicTo(1.1f, -2.5f, 22.9f, -2.5f, 22.9f, 12f)
+        cubicTo(22.9f, 19f, 13.4f, 27f, 12f, 27f)
+        close()
     }
-    val width = (textPaint.measureText(code) + 24f * density).toInt().coerceAtLeast(1)
-    val height = (36f * density).toInt().coerceAtLeast(1)
-    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bitmap ->
-        val canvas = Canvas(bitmap)
-        val border = 1f * density
-        val radius = 12f * density
-        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = foreground })
-        canvas.drawRoundRect(border, border, width - border, height - border, radius, radius,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = background })
-        canvas.drawText(code, width / 2f, height / 2f - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill }
+    canvas.drawPath(pin, paint)
+    paint.apply { style = Paint.Style.STROKE; color = android.graphics.Color.WHITE; strokeWidth = 1.5f }
+    canvas.drawPath(pin, paint)
+    canvas.restore()
+
+    val iconSize = width * pixels * 0.55f
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(bitmap.asImageBitmap()),
+        Size(bitmap.width.toFloat(), bitmap.height.toFloat())) {
+        translate((size.width - iconSize) / 2, width * pixels * 0.49f - iconSize / 2) {
+            with(glyph) { draw(Size(iconSize, iconSize), colorFilter = ColorFilter.tint(Color(ink))) }
+        }
     }
+    return bitmap
 }

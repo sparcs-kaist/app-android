@@ -1,5 +1,6 @@
 package org.sparcs.soap.app.features.campusMap.detail
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -12,13 +13,18 @@ import org.sparcs.soap.app.features.campusMap.CampusPlace
 internal class CampusPlaceActions(private val context: Context) {
     private fun link(place: CampusPlace) = "https://map.kakao.com/link/map/${Uri.encode(place.name)},${place.latitude},${place.longitude}"
     private fun launch(intent: Intent) {
-        try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {
+        try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
             Toast.makeText(context, R.string.campus_no_handler, Toast.LENGTH_SHORT).show()
         }
     }
     fun open(place: CampusPlace) = launch(Intent(Intent.ACTION_VIEW, Uri.parse(link(place))))
-    fun directions(place: CampusPlace) = launch(Intent(Intent.ACTION_VIEW,
-        Uri.parse("https://map.kakao.com/link/to/${Uri.encode(place.name)},${place.latitude},${place.longitude}")))
+    fun directions(start: CampusPlace, end: CampusPlace) {
+        val route = Uri.parse("https://map.kakao.com/link/by/walk").buildUpon()
+        for (place in listOf(start, end)) {
+            route.appendEncodedPath("${Uri.encode(place.name)},${place.latitude},${place.longitude}")
+        }
+        launch(Intent(Intent.ACTION_VIEW, route.build()))
+    }
     fun call(place: CampusPlace) {
         val number = place.phone?.filter { it.isDigit() || it == '+' }?.takeIf { it.isNotEmpty() } ?: return
         launch(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))

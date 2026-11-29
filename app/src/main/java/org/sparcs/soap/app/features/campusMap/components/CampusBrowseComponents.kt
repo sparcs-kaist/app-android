@@ -22,23 +22,25 @@ import java.time.LocalDateTime
 
 @Composable
 internal fun CampusFilters(selected: CampusFilter?, onSelect: (CampusFilter?) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier.testTag("campus-filters")) {
         items(CampusFilter.entries, key = { it.name }) { filter ->
             FilterChip(selected = selected == filter, onClick = { onSelect(if (selected == filter) null else filter) },
                 label = { Text(stringResource(filter.titleRes)) },
-                leadingIcon = { Icon(filter.icon, null, Modifier.size(FilterChipDefaults.IconSize)) },
+                shape = androidx.compose.foundation.shape.CircleShape,
+                leadingIcon = if (selected == filter) ({ Icon(filter.icon, null, Modifier.size(16.dp)) }) else null,
                 modifier = Modifier.testTag("campus-filter-${filter.name}"),
-                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow))
+                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface,
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer))
         }
     }
 }
 
 @Composable
 internal fun CampusPlaceIcon(place: CampusPlace, modifier: Modifier = Modifier) {
-    Surface(modifier.size(48.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
+    Surface(modifier.size(40.dp), shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(place.category.icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(place.category.icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -67,9 +69,10 @@ internal fun CampusPlaceCarousel(places: List<CampusPlace>, model: CampusMapView
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.testTag("campus-place-carousel")) {
         items(places, key = { it.id }) { place ->
-            ElevatedCard(onClick = { onSelect(place.id) }, shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.width(280.dp).testTag("campus-place-${place.id}")) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ElevatedCard(onClick = { onSelect(place.id) }, shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.width(248.dp).testTag("campus-place-${place.id}")) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CampusPlaceIcon(place)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(place.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

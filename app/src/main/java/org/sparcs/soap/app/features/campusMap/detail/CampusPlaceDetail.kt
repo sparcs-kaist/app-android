@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package org.sparcs.soap.app.features.campusMap.detail
 
@@ -15,12 +15,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.*
 import org.sparcs.soap.app.features.campusMap.components.*
-import org.sparcs.soap.app.shared.views.contentViews.SegmentedSection
 import java.time.LocalDateTime
 
 @Composable
@@ -29,6 +31,9 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
     modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val actions = remember(context) { CampusPlaceActions(context) }
+    var choosingStart by rememberSaveable(place.id) { mutableStateOf(false) }
+    val walk = model.activeWalk?.takeIf { it.first.end == place.id }
+    if (choosingStart) CampusWalkDialog(place, model, actions) { choosingStart = false }
     val menu = model.data.menus.firstOrNull { it.placeId == place.id }
     val facilities = model.facilities(place)
     val building = model.building(place)
@@ -52,10 +57,10 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
             }
         }
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.weight(1f).testTag("campus-details-list")) {
+            verticalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.weight(1f).testTag("campus-details-list")) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = { actions.directions(place) }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
+                    Button(onClick = { choosingStart = true }, shapes = ButtonDefaults.shapes(), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.DirectionsWalk, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.campus_directions))
                     }
@@ -69,9 +74,18 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
                         Icon(Icons.Rounded.Call, stringResource(R.string.campus_call))
                     }
                 }
-                Text(stringResource(R.string.campus_distance, distanceText(model.distance(place))),
+                val distanceLabel = if (walk == null) stringResource(R.string.campus_distance, distanceText(model.distance(place)))
+                    else stringResource(R.string.campus_walk_summary, model.place(walk.first.start)?.name.orEmpty(),
+                        (walk.second.seconds + 59) / 60, distanceText(walk.second.meters.toDouble()))
+                Text(distanceLabel,
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
+                if (walk?.second?.offline == true) {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    TextButton(onClick = { uriHandler.openUri("https://www.openstreetmap.org/copyright") }) {
+                        Text(stringResource(R.string.campus_walk_attribution), style = MaterialTheme.typography.labelSmall)
+                    }
+                }
                 if (model.data.isPreview) Text(stringResource(R.string.campus_sample_notice),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp))
@@ -82,23 +96,29 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
             }
             if (menu != null) item { CampusMenuSection(menu) }
             if (place.description != null) item {
-                SegmentedSection(stringResource(R.string.campus_about), 1, icon = Icons.Rounded.Info) {
+                CampusDetailSection(stringResource(R.string.campus_about)) {
                     Text(place.description, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("campus-place-description"))
                 }
             }
             if (facilities.isNotEmpty()) item {
-                SegmentedSection(stringResource(R.string.campus_inside), facilities.size, icon = Icons.Rounded.Storefront,
-                    contentPadding = PaddingValues(0.dp)) { index -> CampusPlaceRow(facilities[index], model, now, onSelect) }
+                CampusDetailSection(stringResource(R.string.campus_inside)) {
+                    facilities.forEach { CampusPlaceRow(it, model, now, onSelect) }
+                }
             }
             if (place.hours.isNotEmpty() || place.hoursNote != null) item {
-                SegmentedSection(stringResource(R.string.campus_hours), 1, icon = Icons.Rounded.Schedule) {
+                CampusDetailSection(stringResource(R.string.campus_hours)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (place.hours.isNotEmpty()) {
-                            TextButton(onClick = { hoursExpanded = !hoursExpanded }, modifier = Modifier.fillMaxWidth().testTag("campus-hours-toggle")) {
+                            val hoursState = stringResource(if (hoursExpanded) R.string.campus_expanded else R.string.campus_collapsed)
+                            TextButton(
+                                onClick = { hoursExpanded = !hoursExpanded },
+                                modifier = Modifier.fillMaxWidth().semantics { stateDescription = hoursState }.testTag("campus-hours-toggle")
+                            ) {
                                 Text(stringResource(place.openingState(now).titleRes), Modifier.weight(1f))
                                 Icon(if (hoursExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
                             }
                             if (hoursExpanded) {
+                                HorizontalDivider()
                                 val days = stringArrayResource(R.array.campus_weekdays)
                                 place.hours.sortedBy { it.day }.forEach { day ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -115,8 +135,15 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
                 }
             }
             if (building != null) item {
-                SegmentedSection(stringResource(R.string.campus_located_in), 1, contentPadding = PaddingValues(0.dp)) {
+                CampusDetailSection(stringResource(R.string.campus_located_in)) {
                     CampusPlaceRow(building, model, now, onSelect)
+                }
+            }
+            place.phone?.let { phone ->
+                item {
+                    CampusDetailSection(stringResource(R.string.campus_phone)) {
+                        TextButton(onClick = { actions.call(place) }) { Text(phone) }
+                    }
                 }
             }
             item { CampusReviews(place, model) }
@@ -135,4 +162,17 @@ internal fun CampusPlaceDetail(place: CampusPlace, model: CampusMapViewModel, no
             }
         }
     }
+}
+
+@Composable
+internal fun CampusDetailSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        CampusDetailHeading(title)
+        content()
+    }
+}
+
+@Composable
+internal fun CampusDetailHeading(title: String) {
+    Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLargeEmphasized)
 }

@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package org.sparcs.soap.app.features.campusMap.detail
 
@@ -33,7 +33,7 @@ internal fun CampusReviews(place: CampusPlace, model: CampusMapViewModel) {
     val mine = reviews.firstOrNull { it.isMine }
     var editing by rememberSaveable(place.id) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.campus_reviews), style = MaterialTheme.typography.titleLarge)
+        CampusDetailHeading(stringResource(R.string.campus_reviews))
         if (reviews.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.primary)
             Text(String.format(Locale.getDefault(), "%.1f", reviews.map { it.rating }.average()), style = MaterialTheme.typography.headlineMedium)

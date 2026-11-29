@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package org.sparcs.soap.app.features.campusMap.detail
 
@@ -15,14 +15,11 @@ import androidx.compose.ui.unit.dp
 import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.CampusMenu
 import org.sparcs.soap.app.features.campusMap.components.priceText
-import org.sparcs.soap.app.shared.views.contentViews.SegmentedSection
 
 @Composable
 internal fun CampusMenuSection(menu: CampusMenu) {
     var selection by rememberSaveable(menu.placeId) { mutableIntStateOf(0) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(if (menu.cafeteria) R.string.campus_today_menu else R.string.campus_menu),
-            style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 8.dp))
+    CampusDetailSection(stringResource(if (menu.cafeteria) R.string.campus_today_menu else R.string.campus_menu)) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(menu.sections) { index, section ->
                 FilterChip(selection == index, onClick = { selection = index }, label = { Text(section.title) })
@@ -30,8 +27,8 @@ internal fun CampusMenuSection(menu: CampusMenu) {
         }
         menu.sections.getOrNull(selection)?.let { section ->
             section.serving?.let { Text(it, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp)) }
-            SegmentedSection(section.title, section.items.size) { index ->
-                val item = section.items[index]
+            section.items.forEachIndexed { index, item ->
+                if (index > 0) HorizontalDivider()
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(item.name, style = MaterialTheme.typography.titleSmall)

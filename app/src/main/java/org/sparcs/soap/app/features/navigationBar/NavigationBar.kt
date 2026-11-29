@@ -10,9 +10,11 @@ import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Feed
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.filled.LocalTaxi
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.outlined.LocalTaxi
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Icon
@@ -46,6 +48,7 @@ import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.helpers.Constants
 import org.sparcs.soap.app.features.boardList.BoardListView
 import org.sparcs.soap.app.features.boardList.BoardListViewModel
+import org.sparcs.soap.app.features.campusMap.CampusMapRoute
 import org.sparcs.soap.app.features.course.CourseView
 import org.sparcs.soap.app.features.course.CourseViewModel
 import org.sparcs.soap.app.features.courseCompose.CourseComposeView
@@ -158,6 +161,7 @@ enum class Channel(@param:StringRes val title: Int) {
 
     //Search
     SearchView(title = R.string.search),
+    CampusMap(title = R.string.campus_map_tab),
 
     //CourseCompose (Everytime Style Split View)
     CourseCompose(title = R.string.timetable),
@@ -225,6 +229,12 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
             stringResource(R.string.search),
             Icons.Filled.Search,
             Icons.Outlined.Search
+        ),
+        TabItem(
+            Channel.CampusMap,
+            stringResource(Channel.CampusMap.title),
+            Icons.Filled.Map,
+            Icons.Outlined.Map
         )
     )
 
@@ -234,14 +244,7 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
         return base == target.name
     }
 
-    val isMainTab = when {
-        isTabActive(currentRoute, Channel.Start) -> true
-        isTabActive(currentRoute, Channel.Boards) -> true
-        isTabActive(currentRoute, Channel.TimeTable) -> true
-        isTabActive(currentRoute, Channel.Taxi) -> true
-        isTabActive(currentRoute, Channel.SearchView) -> true
-        else -> false
-    }
+    val isMainTab = navigationItems.any { isTabActive(currentRoute, it.channel) }
 
     val onTabClick: (Channel) -> Unit = { channel ->
         if (!isTabActive(currentRoute, channel)) {
@@ -765,6 +768,10 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                         taxiPreviewViewModel = taxiPreviewViewModel,
                         navController = navController
                     )
+                }
+
+                composable(Channel.CampusMap.name) {
+                    CampusMapRoute(onClose = { navController.popBackStack() })
                 }
 
                 composable(

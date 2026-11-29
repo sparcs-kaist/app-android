@@ -23,6 +23,7 @@ class CampusMapPreviewTest {
     }
 
     @Test fun standaloneMapLoadsAndSurvivesRecreation() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         ActivityScenario.launch(CampusMapPreviewActivity::class.java).use { scenario ->
             compose.waitUntil(30_000) {
                 compose.onAllNodesWithTag("campus-map-ready").fetchSemanticsNodes().isNotEmpty() ||
@@ -33,16 +34,16 @@ class CampusMapPreviewTest {
             compose.onNodeWithTag("campus-place-N11").performClick()
             compose.onNodeWithTag("campus-detail-name").assertTextEquals("학생식당")
             screenshot("campus-map-building")
-            compose.onNodeWithContentDescription("상세 정보 펼치기").performClick()
+            compose.onNodeWithContentDescription(context.getString(R.string.campus_detail_expand)).performClick()
             screenshot("campus-map-details")
-            compose.onNodeWithContentDescription("상세 정보 접기").performClick()
+            compose.onNodeWithContentDescription(context.getString(R.string.campus_detail_collapse)).performClick()
             scenario.recreate()
             compose.waitUntil(30_000) {
                 compose.onAllNodesWithTag("campus-map-ready").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithTag("campus-detail-name").assertTextEquals("학생식당")
             screenshot("campus-map-recreated")
-            compose.onNodeWithContentDescription("장소 정보 닫기").performClick()
+            compose.onNodeWithContentDescription(context.getString(R.string.campus_detail_close)).performClick()
             compose.onNodeWithTag("campus-filter-Olev").performClick()
             screenshot("campus-map-olev")
         }

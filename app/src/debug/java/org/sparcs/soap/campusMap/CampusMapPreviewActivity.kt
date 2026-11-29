@@ -12,6 +12,7 @@ import org.sparcs.soap.BuildConfig
 import org.sparcs.soap.app.features.campusMap.CampusMapScreen
 import org.sparcs.soap.app.features.campusMap.CampusMapData
 import org.sparcs.soap.app.features.campusMap.CampusMapViewModel
+import org.sparcs.soap.app.features.campusMap.CampusOfflineRouter
 import org.sparcs.soap.app.theme.ui.Theme
 
 /** Debug-only launcher for UI development; does not create or modify a login session. */
@@ -24,7 +25,7 @@ class CampusMapPreviewActivity : ComponentActivity() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 val data = assets.open("campus-map.json").bufferedReader().use { Gson().fromJson(it, CampusMapData::class.java) }
-                return CampusMapViewModel(data) as T
+                return CampusMapViewModel(data, fetchWalk = CampusOfflineRouter(assets).forPlaces(data.places)) as T
             }
         })[CampusMapViewModel::class.java]
         setContent {

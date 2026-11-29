@@ -1,14 +1,17 @@
 package org.sparcs.soap.app.features.campusMap
 
+import androidx.annotation.Keep
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import kotlin.math.*
 
+@Keep
 enum class CampusCategory {
     Building, AcademicBuilding, Parking, Cafe, Cafeteria, Restaurant, Dormitory, Library,
     SportsField, Hospital, OlevStop, Store, Gate, Theater, PostOffice, PrintShop,
 }
 
+@Keep
 data class CampusCoordinate(val latitude: Double, val longitude: Double) {
     fun distanceTo(other: CampusCoordinate): Double {
         val latitudeDelta = Math.toRadians(other.latitude - latitude)
@@ -19,6 +22,7 @@ data class CampusCoordinate(val latitude: Double, val longitude: Double) {
     }
 }
 
+@Keep
 data class CampusPlace(
     val id: String,
     val name: String,
@@ -55,8 +59,10 @@ data class CampusPlace(
 }
 
 enum class CampusOpeningState { Unknown, AllDay, Open, ClosingSoon, Closed }
+@Keep
 data class CampusHoursInterval(val opens: Int, val closes: Int)
 /** ISO weekday: Monday = 1, Sunday = 7. */
+@Keep
 data class CampusDayHours(val day: Int, val intervals: List<CampusHoursInterval>)
 
 enum class CampusFilter(val categories: Set<CampusCategory>) {
@@ -70,14 +76,19 @@ enum class CampusFilter(val categories: Set<CampusCategory>) {
     Health(setOf(CampusCategory.Hospital, CampusCategory.SportsField)),
 }
 
+@Keep
 data class CampusMenu(val placeId: String, val cafeteria: Boolean, val sections: List<CampusMenuSection>)
+@Keep
 data class CampusMenuSection(val title: String, val serving: String? = null, val items: List<CampusMenuItem>)
+@Keep
 data class CampusMenuItem(val name: String, val description: String? = null, val price: Int,
     val popular: Boolean = false, val calories: Int? = null)
+@Keep
 data class CampusReview(val id: String, val placeId: String, val author: String, val rating: Int,
     val text: String, val photos: List<String> = emptyList(), val upvotes: Int = 0,
     val isUpvoted: Boolean = false, val isMine: Boolean = false)
 
+@Keep
 data class CampusMapData(
     val places: List<CampusPlace>,
     val origin: CampusCoordinate,
@@ -88,7 +99,9 @@ data class CampusMapData(
     val isPreview: Boolean = false,
 )
 
+@Keep
 data class CampusOlevStop(val placeId: String, val offset: Int, val path: List<CampusCoordinate>)
+@Keep
 data class CampusOlevTimetable(val departures: List<Int> = emptyList(), val stops: List<CampusOlevStop> = emptyList()) {
     /** Weekday schedule only; demo offsets are not live bus arrival estimates. */
     fun upcoming(placeId: String, now: LocalDateTime, limit: Int = 3): List<LocalDateTime> {
@@ -126,6 +139,12 @@ data class CampusOlevTimetable(val departures: List<Int> = emptyList(), val stop
     }
 }
 
+@Keep
+data class WalkingEndpoints(val start: String, val end: String)
+
+@Keep
+data class WalkingRoute(val meters: Int, val seconds: Int, val points: List<CampusCoordinate>, val offline: Boolean = false)
+
 data class CampusMapViewport(
     val places: List<CampusPlace>,
     val selectedPlace: CampusPlace?,
@@ -137,4 +156,5 @@ data class CampusMapViewport(
     val satellite: Boolean = false,
     val route: List<CampusCoordinate> = emptyList(),
     val buses: List<CampusCoordinate> = emptyList(),
+    val walking: Boolean = false,
 )

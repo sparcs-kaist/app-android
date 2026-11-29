@@ -1,7 +1,6 @@
 # 학교 지도 미리보기
 
-로그인 없이 실행하는 개발용 지도 화면이다. 메인 앱의 인증과 내비게이션을 수정하지 않는다.
-`CampusMapScreen`과 `CampusMapViewModel`에 데이터를 제공하면 나중에 앱 메뉴에서 같은 화면을 열 수 있다.
+로그인 후 하단 바에서 **택시 → 검색 → 지도** 순서의 마지막 탭을 연다. 디버그 빌드에서는 앱 목록의 **학교 지도 미리보기**로 로그인 없이 같은 화면을 열 수 있다.
 
 ## 실행
 
@@ -14,7 +13,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n org.sparcs.soap/org.sparcs.soap.campusMap.CampusMapPreviewActivity
 ```
 
-미리보기 Activity·런처·데이터는 `src/debug`에만 포함된다. 카카오맵은 인터넷 연결과 기존 앱 키/서명 키 해시 등록이 필요하다.
+미리보기 Activity와 전용 런처는 `src/debug`에만 포함된다. 카카오맵은 인터넷 연결과 기존 앱 키/서명 키 해시 등록이 필요하다.
 지도 오류가 발생해도 장소 목록과 검색을 사용할 수 있으며 지도는 재시도할 수 있다.
 
 ## 구성과 참고 구현
@@ -29,7 +28,7 @@ adb shell am start -n org.sparcs.soap/org.sparcs.soap.campusMap.CampusMapPreview
 - `CampusMapModels`, `CampusMapViewModel`: 화면 데이터와 메모리 내 저장/리뷰 상태
 - `src/debug/assets/campus-map.json`: iOS 예시의 장소 57개, 메뉴 13개, 정류장 11개
 
-기존 앱의 `Theme`(MaterialExpressiveTheme), 검색창, SegmentedSection을 import하여 재사용한다.
+기존 앱의 `Theme`(MaterialExpressiveTheme), 검색창을 재사용한다. 장소 상세는 섹션 제목과 간격으로 내용을 구분한다.
 버튼의 Expressive shapes, 강조 타이포그래피, LoadingIndicator, Material 카드/칩/시트를 사용한다.
 iOS의 glass UI를 복제하지 않는다.
 
@@ -43,23 +42,19 @@ iOS의 glass UI를 복제하지 않는다.
 - 일반/위성 지도, 확대/축소, 예시 기준 위치로 이동
 - 사용자 조작 시 카카오맵 길찾기/장소 열기, 전화 앱 열기, Android 공유, 위치 복사, 정보 수정 메일 초안
 
-모든 장소·메뉴·시간표·리뷰는 미리보기 데이터다. 기준 위치는 GPS가 아닌 고정 좌표다.
+디버그 미리보기에서 사용하는 장소·메뉴·시간표·리뷰는 예시 데이터다. 기준 위치는 GPS가 아닌 고정 좌표다.
 iOS 원본도 OLEV 정류장 사이 시간을 2분으로 가정하므로 이 화면의 도착/버스 위치는 실시간 정보가 아니다.
 설명/메뉴는 iOS 디자인용 예시를 그대로 사용하며 실제 운영 정보로 검증하지 않았다.
 리뷰 사진은 기기에서 선택한 URI만 사용하며 업로드하지 않는다. 리뷰/저장 목록은 서버에 전송하거나 디스크에 저장하지 않는다.
 Activity 재생성에서는 ViewModel이 유지하고, 프로세스 종료 후에는 초기 예시로 돌아간다.
 
-## 나중에 앱에 연결
+## 일반 지도 탭
 
-sparcsapp API 응답을 `CampusMapData`로 변환하여 ViewModel에 전달하고, 앱 내비게이션에서 아래 화면을 호출한다.
-MainActivity는 이미 KakaoMapSdk를 초기화한다. 다른 호스트에서는 SDK 초기화가 필요하다.
+앱은 저장된 캠퍼스 장소 220개를 먼저 표시하고 Buddy 서버의 장소 목록과 상세 정보를 조회한다. 목록을 갱신할 수 없으면 학교 지도 제목의 메뉴에서 다시 시도할 수 있다.
 
-```kotlin
-CampusMapScreen(model = campusMapViewModel, onClose = { navController.popBackStack() })
-```
+도보 길찾기는 출발 장소를 고른 뒤 기기에 저장된 캠퍼스 보행로로 계산한다. 서버에서 받은 장소 사이에 로컬 경로가 없으면 인증된 Buddy 도보 경로 API를 호출한다. 같은 지도 세션에서는 조회한 경로를 재사용한다.
 
-서버 연결 시 목록 로딩/실패 상태, 저장·리뷰 영속화, 실제 위치 권한/좌표, 검증된 시간표를 추가해야 한다.
-이 미리보기는 HTTP Repository를 만들지 않으며 Taxi 백엔드를 호출하지 않는다.
+보행로 데이터의 출처는 [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)이며 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공된다.
 
 ## 검증 명령
 

@@ -3,8 +3,6 @@ package org.sparcs.soap.app.features.campusMap.detail
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.*
 import org.sparcs.soap.app.features.campusMap.components.*
-import org.sparcs.soap.app.shared.views.contentViews.SegmentedSection
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -22,7 +19,7 @@ import java.time.LocalDateTime
 internal fun CampusOlevArrivals(place: CampusPlace, timetable: CampusOlevTimetable, now: LocalDateTime, preview: Boolean) {
     val arrivals = timetable.upcoming(place.id, now, 26)
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("campus-olev-arrivals")) {
-        Text(stringResource(R.string.campus_departures), style = MaterialTheme.typography.titleLarge)
+        CampusDetailHeading(stringResource(R.string.campus_departures))
         if (preview) Text(stringResource(R.string.campus_schedule_preview), style = MaterialTheme.typography.bodySmall)
         if (arrivals.isEmpty()) Text(stringResource(R.string.campus_no_departures))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -45,9 +42,10 @@ internal fun CampusOlevArrivals(place: CampusPlace, timetable: CampusOlevTimetab
 @Composable
 internal fun CampusOlevStops(selectedId: String, model: CampusMapViewModel, now: LocalDateTime, onSelect: (String) -> Unit) {
     val stops = model.data.timetable.stops.mapNotNull { model.place(it.placeId) }
-    SegmentedSection(stringResource(R.string.campus_stops), stops.size, icon = Icons.Rounded.DirectionsBus,
-        contentPadding = PaddingValues(0.dp)) { index ->
-        CampusPlaceRow(stops[index], model, now, onSelect,
-            modifier = Modifier.testTag(if (stops[index].id == selectedId) "campus-current-stop" else "campus-route-stop-$index"))
+    CampusDetailSection(stringResource(R.string.campus_stops)) {
+        stops.forEachIndexed { index, stop ->
+            CampusPlaceRow(stop, model, now, onSelect,
+                modifier = Modifier.testTag(if (stop.id == selectedId) "campus-current-stop" else "campus-route-stop-$index"))
+        }
     }
 }
