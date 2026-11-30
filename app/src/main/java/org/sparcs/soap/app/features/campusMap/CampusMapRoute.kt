@@ -1,9 +1,14 @@
 ﻿package org.sparcs.soap.app.features.campusMap
 
 import android.content.Context
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -12,23 +17,21 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Named
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import retrofit2.Retrofit
 import timber.log.Timber
+import javax.inject.Inject
+import javax.inject.Named
 
 @HiltViewModel
 internal class CampusLocationsViewModel @Inject constructor(
-    @Named("Auth") retrofit: Retrofit,
-    @Named("FeedBackend") signedRetrofit: Retrofit,
+    @Named("FeedBackend") retrofit: Retrofit,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
     private val api = retrofit.create(CampusLocationsApi::class.java)
-    private val walks = signedRetrofit.create(CampusLocationsApi::class.java)
     private val offlineRouter = CampusOfflineRouter(context.assets)
     var model by mutableStateOf<CampusMapViewModel?>(null)
         private set
@@ -60,7 +63,7 @@ internal class CampusLocationsViewModel @Inject constructor(
                     try {
                         localWalk(endpoints)
                     } catch (e: IllegalArgumentException) {
-                        walks.walk(endpoints)
+                        api.walk(endpoints)
                     }
                 }) { place ->
                     val detail = api.detail(place.id)
