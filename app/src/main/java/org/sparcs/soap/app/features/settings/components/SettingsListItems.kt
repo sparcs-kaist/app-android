@@ -309,6 +309,14 @@ fun SettingsSwitchItem(
         supportingContent = supportingText?.let { { Text(it) } },
         leadingContent = leadingContent,
         trailingContent = switch,
+        colors = if (enabled) ListItemDefaults.colors() else {
+            val disabled = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            ListItemDefaults.colors(
+                headlineColor = disabled,
+                supportingColor = disabled,
+                leadingIconColor = disabled
+            )
+        },
         modifier = modifier.toggleable(
             value = checked,
             enabled = enabled,

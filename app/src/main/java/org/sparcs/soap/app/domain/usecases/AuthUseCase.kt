@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -320,6 +321,17 @@ class AuthUseCase @Inject constructor(
             // Let a refresh already in flight finish first, so logout revokes the rotated token
             // instead of one the server has already replaced.
             refreshCoordinator.awaitInFlight()
+            // While still signed in, so the backend knows whose device to forget. Briefly, as signing
+            // out must work offline too: the next account to register this device takes it over anyway.
+            withTimeoutOrNull(5_000) {
+                try {
+                    fcmUseCase.unregister()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.e(e, "Failed to unregister from notifications")
+                }
+            }
             clearSession()
         } finally {
             isSigningOut = false
@@ -343,6 +355,10 @@ class AuthUseCase @Inject constructor(
                     Timber.e(e, "Logout request failed")
                 }
             }
+            // A session that expired can't unregister this device any more, so it stays registered
+            // to this account until another signs in; forgetting it makes that sign-in take it over.
+            runCatching { fcmUseCase.forgetRegistration() }
+                .onFailure { Timber.e(it, "Failed to forget this device's registration") }
             scheduledRefreshJob?.cancel()
             widgetSyncHelper.clearAllWidgets()
             ChannelManager.clearIdentity()

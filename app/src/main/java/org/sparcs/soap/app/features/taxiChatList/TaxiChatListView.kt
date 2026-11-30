@@ -45,6 +45,7 @@ fun TaxiChatListView(
     viewModel: TaxiChatListViewModelProtocol = hiltViewModel<TaxiChatListViewModel>(),
     navController: NavController,
 ) {
+    val unreadCounts by viewModel.unreadCounts.collectAsState()
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
@@ -92,7 +93,8 @@ fun TaxiChatListView(
                                 val json = Uri.encode(Gson().toJson(room))
                                 navController.navigate(Channel.TaxiChatView.name + "?room_json=$json")
                             },
-                            contentPadding = PaddingValues(vertical = 8.dp) + innerPadding.onlyBottom()
+                            contentPadding = PaddingValues(vertical = 8.dp) + innerPadding.onlyBottom(),
+                            unreadCounts = unreadCounts
                         )
                     }
 
