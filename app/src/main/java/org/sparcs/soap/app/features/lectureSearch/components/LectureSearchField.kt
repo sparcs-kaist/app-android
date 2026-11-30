@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.models.otl.CourseFilterCategory
 import org.sparcs.soap.app.domain.models.otl.CourseFilterState
+import org.sparcs.soap.app.domain.models.otl.LectureSearchOrder
 import org.sparcs.soap.app.domain.models.otl.LectureTimeFilter
 import org.sparcs.soap.app.features.search.components.CourseFilterRow
 import org.sparcs.soap.app.shared.views.contentViews.MaterialSearchField
@@ -25,11 +26,13 @@ fun LectureSearchField(
     searchText: String,
     filter: CourseFilterState,
     time: LectureTimeFilter,
+    order: LectureSearchOrder,
     onSearchTextChange: (String) -> Unit,
     onCategoryClick: (CourseFilterCategory) -> Unit,
     onTimeClick: () -> Unit,
     onReset: () -> Unit,
     onFocusChange: (Boolean) -> Unit,
+    onOrderChange: (LectureSearchOrder) -> Unit,
 ) {
     val hasAnyFilterSelected = !filter.isEmpty() || !time.isEmpty
 
@@ -59,6 +62,8 @@ fun LectureSearchField(
             showReset = hasAnyFilterSelected,
             showLeadingDivider = false,
             showPeriod = false,
+            order = order,
+            onOrderChange = onOrderChange,
         )
     }
 }
@@ -71,11 +76,13 @@ private fun SearchFieldPreview() {
             searchText = "",
             filter = CourseFilterState(),
             time = LectureTimeFilter(),
+            order = LectureSearchOrder.CODE,
             onSearchTextChange = {},
             onCategoryClick = {},
             onTimeClick = {},
             onReset = {},
-            onFocusChange = {}
+            onFocusChange = {},
+            onOrderChange = {},
         )
     }
 }

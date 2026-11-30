@@ -22,11 +22,15 @@ import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
 import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
 import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
 import org.sparcs.soap.app.domain.usecases.otl.TimetableSharingUseCaseProtocol
+import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCaseProtocol
 import org.sparcs.soap.app.features.friends.event.FriendTimetableViewEvent
 import javax.inject.Inject
 
 interface FriendTimetableViewModelProtocol {
     val friendName: String
+
+    /** Whether the friend was in class when the screen was opened; `null` when the server couldn't tell. */
+    val isInClass: Boolean?
     val state: StateFlow<FriendTimetableViewModel.ViewState>
 
     /** The semesters the friend has a timetable for, newest first. */
@@ -60,13 +64,14 @@ interface FriendTimetableViewModelProtocol {
 /**
  * A friend's timetable, one semester at a time: the one they share, or their enrolled lectures
  * when they share none. Opens on the semester it was given, such as the one a lecture they share
- * with the user is in, or else the newest.
+ * with the user is in, or else the current semester, or the newest when the friend has none for it.
  */
 @HiltViewModel
 class FriendTimetableViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val friendUseCase: FriendUseCaseProtocol,
     private val sharingUseCase: TimetableSharingUseCaseProtocol,
+    private val timetableUseCase: TimetableUseCaseProtocol,
     private val crashlyticsService: CrashlyticsServiceProtocol,
     private val analyticsService: AnalyticsServiceProtocol,
 ) : ViewModel(), FriendTimetableViewModelProtocol {
@@ -82,6 +87,11 @@ class FriendTimetableViewModel @Inject constructor(
 
     private val friendID: Int = checkNotNull(savedStateHandle[ARG_FRIEND_ID])
     override val friendName: String = savedStateHandle.get<String>(ARG_NAME).orEmpty()
+    override val isInClass: Boolean? = when (savedStateHandle.get<Int>(ARG_IN_CLASS)) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
 
     private val _state = MutableStateFlow<ViewState>(ViewState.Loading)
     override val state: StateFlow<ViewState> = _state.asStateFlow()
@@ -114,12 +124,20 @@ class FriendTimetableViewModel @Inject constructor(
         load()
     }
 
-    /** Loads the friend's semesters, then the selected one's timetable, keeping the selection across reloads. */
+    /**
+     * Loads the friend's semesters, then the selected one's timetable, keeping the selection across
+     * reloads. With nothing selected yet it opens on the current semester, or else the newest.
+     */
     override fun load() {
         job?.cancel()
         job = viewModelScope.launch {
             try {
-                val terms = friendUseCase.fetchSharedTimetableTerms(friendID)
+                val terms = coroutineScope {
+                    val current = if (_selectedTerm.value == null) async { currentTerm() } else null
+                    val terms = friendUseCase.fetchSharedTimetableTerms(friendID)
+                    current?.await()?.takeIf { it in terms }?.let { _selectedTerm.value = it }
+                    terms
+                }
                 _terms.value = terms
                 val term = _selectedTerm.value?.takeIf { it in terms } ?: terms.firstOrNull()
                 if (term == null) {
@@ -197,6 +215,15 @@ class FriendTimetableViewModel @Inject constructor(
         }
     }
 
+    /** The semester under way, or `null` when it can't be read. */
+    private suspend fun currentTerm(): FriendTimetableTerm? = try {
+        timetableUseCase.getCurrentSemester().let { FriendTimetableTerm(it.year, it.semesterType) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     /**
      * Compared with what the user shares for the semester, as the web does. Nothing is marked
      * when it can't be read.
@@ -213,6 +240,7 @@ class FriendTimetableViewModel @Inject constructor(
         const val ARG_FRIEND_ID = "friendId"
         const val ARG_NAME = "name"
         const val ARG_FAVORITE = "favorite"
+        const val ARG_IN_CLASS = "inClass"
         const val ARG_YEAR = "year"
         const val ARG_SEMESTER = "semester"
 

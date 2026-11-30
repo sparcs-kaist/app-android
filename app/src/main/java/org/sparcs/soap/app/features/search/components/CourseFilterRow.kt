@@ -1,5 +1,6 @@
 package org.sparcs.soap.app.features.search.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -10,6 +11,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -17,6 +20,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +34,7 @@ import org.sparcs.soap.app.domain.models.otl.CourseFilterCategory
 import org.sparcs.soap.app.domain.models.otl.CourseFilterProvider
 import org.sparcs.soap.app.domain.models.otl.CourseFilterState
 import org.sparcs.soap.app.domain.models.otl.DepartmentOption
+import org.sparcs.soap.app.domain.models.otl.LectureSearchOrder
 import org.sparcs.soap.app.theme.ui.Theme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,7 +48,10 @@ fun CourseFilterRow(
     isTimeSelected: Boolean = false,
     showReset: Boolean = !courseFilterState.isEmpty(),
     showLeadingDivider: Boolean = true,
-    showPeriod: Boolean = true
+    showPeriod: Boolean = true,
+    /** Adds the sort chip, which only lecture search supports. Sorting isn't a filter, so reset leaves it alone. */
+    order: LectureSearchOrder? = null,
+    onOrderChange: (LectureSearchOrder) -> Unit = {},
 ) {
     Row(
         modifier = modifier,
@@ -100,6 +111,38 @@ fun CourseFilterRow(
 
         if (onTimeClick != null) {
             MenuFilterChip(isTimeSelected, stringResource(R.string.lecture_time_filter), onTimeClick)
+        }
+
+        if (order != null) {
+            OrderFilterChip(order, onOrderChange)
+        }
+    }
+}
+
+/** Shows its title until the order is changed from the default, like the filter chips. */
+@Composable
+private fun OrderFilterChip(order: LectureSearchOrder, onOrderChange: (LectureSearchOrder) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val title = stringResource(R.string.lecture_search_order)
+    val isSelected = order != LectureSearchOrder.CODE
+    Box {
+        MenuFilterChip(
+            selected = isSelected,
+            label = if (isSelected) "$title: ${stringResource(order.labelResId)}" else title,
+        ) { expanded = true }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            LectureSearchOrder.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.labelResId)) },
+                    onClick = {
+                        expanded = false
+                        onOrderChange(option)
+                    },
+                    leadingIcon = {
+                        if (option == order) Icon(Icons.Filled.Check, contentDescription = null)
+                    },
+                )
+            }
         }
     }
 }

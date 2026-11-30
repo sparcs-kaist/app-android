@@ -616,7 +616,7 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                     }
 
                     composable(
-                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}&favorite={favorite}&year={year}&semester={semester}",
+                        route = Channel.FriendTimetable.name + "/{friendId}?name={name}&favorite={favorite}&inClass={inClass}&year={year}&semester={semester}",
                         arguments = listOf(
                             navArgument("friendId") { type = NavType.IntType },
                             navArgument("name") {
@@ -626,6 +626,11 @@ fun MainTabBar(navController: NavHostController = rememberNavController()) {
                             navArgument("favorite") {
                                 type = NavType.BoolType
                                 defaultValue = false
+                            },
+                            // Whether the friend was in class when opened: 1, 0, or -1 when unknown.
+                            navArgument("inClass") {
+                                type = NavType.IntType
+                                defaultValue = -1
                             },
                             // A semester to open on; the newest when absent.
                             navArgument("year") {

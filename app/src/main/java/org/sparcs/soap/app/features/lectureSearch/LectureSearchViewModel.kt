@@ -25,6 +25,7 @@ import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.models.otl.CourseFilterState
 import org.sparcs.soap.app.domain.models.otl.CourseLecture
 import org.sparcs.soap.app.domain.models.otl.Lecture
+import org.sparcs.soap.app.domain.models.otl.LectureSearchOrder
 import org.sparcs.soap.app.domain.models.otl.LectureSearchRequest
 import org.sparcs.soap.app.domain.models.otl.LectureTimeFilter
 import org.sparcs.soap.app.domain.models.otl.Semester
@@ -48,6 +49,10 @@ interface LectureSearchViewModelProtocol {
     fun toggleWishlist(lecture: Lecture)
     fun fetchWishlist(semester: Semester)
     val time: StateFlow<LectureTimeFilter>
+
+    /** How the server orders the results. Changing it alone doesn't start a search. */
+    val order: StateFlow<LectureSearchOrder>
+    fun onOrderChange(order: LectureSearchOrder)
     val pagination: StateFlow<LectureSearchViewModel.PaginationState>
     fun onTimeChange(time: LectureTimeFilter)
     fun loadNextPage()
@@ -90,6 +95,9 @@ class LectureSearchViewModel @Inject constructor(
 
     private val _time = MutableStateFlow(LectureTimeFilter())
     override val time = _time.asStateFlow()
+
+    private val _order = MutableStateFlow(LectureSearchOrder.CODE)
+    override val order = _order.asStateFlow()
 
     private var currentSemester: Semester? = null
     private var isBound = false
@@ -207,6 +215,13 @@ class LectureSearchViewModel @Inject constructor(
         currentSemester?.let(::fetchLectures)
     }
 
+    override fun onOrderChange(order: LectureSearchOrder) {
+        if (_order.value == order) return
+        _order.value = order
+        analyticsService.logEvent(LectureSearchViewEvent.OrderChanged)
+        currentSemester?.let(::fetchLectures)
+    }
+
     @OptIn(FlowPreview::class)
     override fun bind(selectedSemester: Semester) {
         val changed = currentSemester != selectedSemester
@@ -245,6 +260,7 @@ class LectureSearchViewModel @Inject constructor(
             type = filter.classifications.ifEmpty { null },
             department = filter.departments.map { it.id }.ifEmpty { null },
             level = filter.levels.ifEmpty { null }, term = filter.period, time = _time.value,
+            order = _order.value,
         )
         _state.value = ViewState.Loading
         searchPage(isFirstPage = true)

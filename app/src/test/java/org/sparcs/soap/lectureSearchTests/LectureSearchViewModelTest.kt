@@ -17,7 +17,9 @@ import org.sparcs.soap.app.domain.enums.otl.DayType
 import org.sparcs.soap.app.domain.models.otl.CourseLecture
 import org.sparcs.soap.app.domain.models.otl.Lecture
 import org.sparcs.soap.app.domain.models.otl.LectureSearchRequest
+import org.sparcs.soap.app.domain.models.otl.LectureSearchOrder
 import org.sparcs.soap.app.domain.models.otl.LectureTimeFilter
+import org.sparcs.soap.app.networking.requestDTO.otl.LectureSearchRequestDTO
 import org.sparcs.soap.app.domain.models.otl.OTLUser
 import org.sparcs.soap.app.domain.models.otl.Semester
 import org.sparcs.soap.app.domain.repositories.otl.OTLUserRepositoryProtocol
@@ -144,6 +146,43 @@ class LectureSearchViewModelTest {
 
         assertEquals(0, mockLectureUseCase.searchLectureCallCount)
         assertEquals(LectureSearchViewModel.ViewState.Loaded(), viewModel.state.value)
+    }
+
+    @Test
+    fun `a search sends the chosen order and searches again when it changes`() = runTest {
+        viewModel.bind(semester)
+        viewModel.onSearchTextChange("algorithms")
+        viewModel.fetchLectures(semester)
+        assertEquals(LectureSearchOrder.CODE, mockLectureUseCase.lastRequest?.order)
+
+        viewModel.onOrderChange(LectureSearchOrder.POPULAR)
+
+        assertEquals(2, mockLectureUseCase.searchLectureCallCount)
+        assertEquals(LectureSearchOrder.POPULAR, mockLectureUseCase.lastRequest?.order)
+        assertEquals("algorithms", mockLectureUseCase.lastRequest?.keyword)
+    }
+
+    @Test
+    fun `changing the order with nothing to search for does not search`() = runTest {
+        viewModel.bind(semester)
+
+        viewModel.onOrderChange(LectureSearchOrder.STUDENT_COUNT)
+
+        assertEquals(LectureSearchOrder.STUDENT_COUNT, viewModel.order.value)
+        assertEquals(0, mockLectureUseCase.searchLectureCallCount)
+    }
+
+    @Test
+    fun `the order is sent as the server spells it`() {
+        val expected = mapOf(
+            LectureSearchOrder.CODE to "code",
+            LectureSearchOrder.POPULAR to "popular",
+            LectureSearchOrder.STUDENT_COUNT to "studentCount",
+        )
+        expected.forEach { (order, value) ->
+            val request = LectureSearchRequest(semester, "", limit = 100, offset = 0, order = order)
+            assertEquals(value, LectureSearchRequestDTO.fromModel(request).order)
+        }
     }
 
     @Test

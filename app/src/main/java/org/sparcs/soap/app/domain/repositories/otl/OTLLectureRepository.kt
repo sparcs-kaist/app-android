@@ -42,7 +42,8 @@ class OTLLectureRepository @Inject constructor(
             offset = dto.offset,
             day = dto.day?.value,
             begin = dto.begin,
-            end = dto.end
+            end = dto.end,
+            order = dto.order,
         ).courses.map { it.toModel() }
     }
 }

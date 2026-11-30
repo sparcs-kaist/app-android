@@ -14,6 +14,7 @@ import org.sparcs.soap.app.domain.error.NetworkError
 import org.sparcs.soap.app.domain.models.otl.FriendTimetable
 import org.sparcs.soap.app.domain.models.otl.FriendTimetableTerm
 import org.sparcs.soap.app.domain.models.otl.Lecture
+import org.sparcs.soap.app.domain.models.otl.Semester
 import org.sparcs.soap.app.domain.models.otl.Timetable
 import org.sparcs.soap.app.shared.mocks.otl.mockList
 import org.sparcs.soap.app.features.friends.FriendTimetableViewModel
@@ -23,6 +24,7 @@ import org.sparcs.soap.buddyTestSupport.MockCrashlyticsService
 import org.sparcs.soap.buddyTestSupport.RecordingAnalyticsService
 import org.sparcs.soap.buddyTestSupport.useCase.MockFriendUseCase
 import org.sparcs.soap.buddyTestSupport.useCase.MockTimetableSharingUseCase
+import org.sparcs.soap.buddyTestSupport.useCase.MockTimetableUseCase
 import org.sparcs.soap.testSupport.MainDispatcherRule
 
 class FriendTimetableViewModelTest {
@@ -35,6 +37,7 @@ class FriendTimetableViewModelTest {
     private lateinit var useCase: MockFriendUseCase
     private lateinit var analytics: RecordingAnalyticsService
     private lateinit var sharing: MockTimetableSharingUseCase
+    private lateinit var timetable: MockTimetableUseCase
 
     @Before
     fun setup() {
@@ -42,12 +45,14 @@ class FriendTimetableViewModelTest {
         useCase.fetchSharedTimetableTermsResult = Result.success(listOf(autumn, spring))
         analytics = RecordingAnalyticsService()
         sharing = MockTimetableSharingUseCase()
+        timetable = MockTimetableUseCase()
     }
 
     private fun viewModel(vararg args: Pair<String, Any?>) = FriendTimetableViewModel(
         SavedStateHandle(mapOf("friendId" to 7, "name" to "Sujin") + args),
         useCase,
         sharing,
+        timetable,
         MockCrashlyticsService(),
         analytics,
     )
@@ -62,6 +67,39 @@ class FriendTimetableViewModelTest {
         assertEquals(autumn, (viewModel.state.value as ViewState.Loaded).timetable.term)
         assertFalse(viewModel.isLoadingTimetable.value)
         assertTrue(FriendTimetableViewEvent.TimetableLoaded in analytics.events)
+    }
+
+    private fun currentSemester(term: FriendTimetableTerm) =
+        Semester.mockList().first().copy(year = term.year, semesterType = term.semester)
+
+    @Test
+    fun `opens on the current semester`() {
+        timetable.getCurrentSemesterResult = Result.success(currentSemester(spring))
+        val viewModel = viewModel()
+
+        assertEquals(spring, viewModel.selectedTerm.value)
+        assertEquals(listOf(spring), useCase.fetchedSharedTimetableTerms)
+    }
+
+    @Test
+    fun `a current semester the friend has no timetable for falls back to the newest`() {
+        timetable.getCurrentSemesterResult = Result.success(currentSemester(FriendTimetableTerm(2027, SemesterType.SPRING)))
+
+        assertEquals(autumn, viewModel().selectedTerm.value)
+    }
+
+    @Test
+    fun `an unreadable current semester falls back to the newest`() {
+        timetable.getCurrentSemesterResult = Result.failure(NetworkError.NoConnection())
+
+        assertEquals(autumn, viewModel().selectedTerm.value)
+    }
+
+    @Test
+    fun `a given semester wins over the current one`() {
+        timetable.getCurrentSemesterResult = Result.success(currentSemester(spring))
+
+        assertEquals(autumn, viewModel("year" to 2026, "semester" to 3).selectedTerm.value)
     }
 
     @Test
