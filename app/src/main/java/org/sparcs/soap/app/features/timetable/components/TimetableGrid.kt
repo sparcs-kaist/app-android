@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -100,6 +101,8 @@ fun TimetableGrid(
     onActivitySelected: (TimetableActivity, Boolean) -> Unit = { _, _ -> },
     /** Lectures the user takes too, marked on a friend's timetable. */
     sharedLectureIDs: Set<Int> = emptySet(),
+    /** Stands in for a timetable still loading: the day and hour labels are greyed. */
+    isPlaceholder: Boolean = false,
 ) {
     val layout = remember(timetable, candidateLecture) { TimetableGridLayout.of(timetable, candidateLecture) }
     val visibleDays = layout.visibleDays
@@ -112,11 +115,12 @@ fun TimetableGrid(
     ) {
         val height = maxHeight
 
-        DaysColumnHeader(visibleDays = visibleDays)
+        DaysColumnHeader(visibleDays = visibleDays, isPlaceholder = isPlaceholder)
 
         TimesRowHeader(
             minMinutes = minMinutes,
-            maxMinutes = maxMinutes
+            maxMinutes = maxMinutes,
+            isPlaceholder = isPlaceholder
         )
         Row(
             modifier = Modifier
@@ -266,7 +270,7 @@ private data class TimetableGridLayout(
 }
 
 @Composable
-private fun DaysColumnHeader(visibleDays: List<DayType>) {
+private fun DaysColumnHeader(visibleDays: List<DayType>, isPlaceholder: Boolean) {
     Row(
         modifier = Modifier
             .padding(start = TimetableConstructor.hoursWidth + 8.dp)
@@ -279,8 +283,7 @@ private fun DaysColumnHeader(visibleDays: List<DayType>) {
                 text = stringResource(day.stringValue),
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.weight(1f),
-                color = LocalTimetableTheme.current.gridLabelColor
-                    ?: MaterialTheme.colorScheme.onSurface,
+                color = gridLabelColor(isPlaceholder),
                 textAlign = TextAlign.Center
             )
         }
@@ -288,7 +291,7 @@ private fun DaysColumnHeader(visibleDays: List<DayType>) {
 }
 
 @Composable
-private fun TimesRowHeader(minMinutes: Int, maxMinutes: Int) {
+private fun TimesRowHeader(minMinutes: Int, maxMinutes: Int, isPlaceholder: Boolean) {
     val minHour = minMinutes / 60
     val maxHour = maxMinutes / 60
 
@@ -307,8 +310,7 @@ private fun TimesRowHeader(minMinutes: Int, maxMinutes: Int) {
                 text = context.formatHour(hour),
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
-                color = LocalTimetableTheme.current.gridLabelColor
-                    ?: MaterialTheme.colorScheme.onSurface,
+                color = gridLabelColor(isPlaceholder),
                 modifier = Modifier
                     .width(TimetableConstructor.hoursWidth)
                     .offset(y = spacing * index)
@@ -316,6 +318,12 @@ private fun TimesRowHeader(minMinutes: Int, maxMinutes: Int) {
             )
         }
     }
+}
+
+@Composable
+private fun gridLabelColor(isPlaceholder: Boolean): Color {
+    val color = LocalTimetableTheme.current.gridLabelColor ?: MaterialTheme.colorScheme.onSurface
+    return if (isPlaceholder) color.copy(alpha = 0.38f) else color
 }
 
 @Composable

@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -24,6 +23,12 @@ import org.sparcs.soap.app.features.settings.components.SettingsSegmentRow
 import org.sparcs.soap.app.features.settings.components.settingsSegmentedColors
 import org.sparcs.soap.app.shared.extensions.PullToRefreshHapticHandler
 import org.sparcs.soap.app.shared.views.contentViews.ExpressiveMenu
+import org.sparcs.soap.app.shared.views.contentViews.SkeletonBlock
+import org.sparcs.soap.app.shared.views.contentViews.SkeletonLine
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
 import org.sparcs.soap.app.shared.views.contentViews.MenuGroup
 import org.sparcs.soap.app.shared.views.contentViews.menuItemShape
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -166,10 +171,6 @@ fun FriendsListView(
                 .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
-                FriendsListViewModel.ViewState.Loading -> LoadingIndicator(
-                    modifier = Modifier.align(Alignment.Center)
-                )
-
                 FriendsListViewModel.ViewState.Empty -> FriendsMessage(
                     icon = Icons.Rounded.Group,
                     title = stringResource(R.string.friends_empty_title),
@@ -194,9 +195,13 @@ fun FriendsListView(
                     }
                 )
 
+                // Loading is the loaded list with placeholder rows, as on iOS: the search field
+                // and sharing row are there from the start, so nothing moves when friends arrive.
+                FriendsListViewModel.ViewState.Loading,
                 is FriendsListViewModel.ViewState.Loaded -> PullToRefreshBox(
                     isRefreshing = isRefreshing,
                     onRefresh = viewModel::refresh,
+                    enabled = current is FriendsListViewModel.ViewState.Loaded,
                     state = pullState,
                     indicator = {
                         PullToRefreshDefaults.LoadingIndicator(
@@ -207,7 +212,8 @@ fun FriendsListView(
                     },
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    val matches = current.friends.matching(query)
+                    val friends = (current as? FriendsListViewModel.ViewState.Loaded)?.friends
+                    val matches = friends?.matching(query).orEmpty()
                     // Favourites first, as their own group, as on iOS.
                     val (favorites, others) = matches.partition { it.isFavorite }
                     LazyColumn(
@@ -224,10 +230,14 @@ fun FriendsListView(
                             )
                         }
                         // Not while searching, when the rows below are what matters.
-                        if (query.isEmpty()) {
+                        if (query.isEmpty() || friends == null) {
                             item(key = "sharing") {
                                 SharingRow(onClick = openSharing, modifier = Modifier.animateItem())
                             }
+                        }
+                        if (friends == null) {
+                            friendsSkeleton(rows = 4)
+                            return@LazyColumn
                         }
                         if (matches.isEmpty()) {
                             item(key = "no-results") {
@@ -344,6 +354,53 @@ private fun LazyListScope.friendGroup(
                 onDelete = { onDelete(friend) },
             )
         }
+    }
+}
+
+/**
+ * Stands in for the friends while they load: a section header and [rows] friend rows the size of
+ * the real ones, with no in-class dot or star. They don't respond to taps and aren't read out.
+ */
+private fun LazyListScope.friendsSkeleton(rows: Int) {
+    item(key = "skeleton-header") {
+        Box(
+            // Lined up with SettingsSectionHeader, which sits 32dp in, over the cards.
+            modifier = Modifier
+                .padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 8.dp)
+                .clearAndSetSemantics {}
+        ) {
+            SkeletonLine(MaterialTheme.typography.titleSmall, Modifier.width(64.dp))
+        }
+    }
+    items(rows, key = { "skeleton-row-$it" }) { index ->
+        SettingsSegmentRow(index = index, count = rows, modifier = Modifier.clearAndSetSemantics {}) {
+            FriendSkeletonRow(
+                nameWidth = skeletonNameWidths[index % skeletonNameWidths.size],
+                shapes = ListItemDefaults.segmentedShapes(index, rows),
+            )
+        }
+    }
+}
+
+// Varied so the placeholders don't read as one repeated row; fixed so they don't change between
+// recompositions.
+private val skeletonNameWidths = listOf(96.dp, 72.dp, 120.dp, 84.dp)
+
+/** A [FriendRow] without a friend: a grey avatar and two grey bars, in the same list item. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun FriendSkeletonRow(nameWidth: Dp, shapes: ListItemShapes) {
+    SegmentedListItem(
+        shapes = shapes,
+        colors = settingsSegmentedColors(),
+        leadingContent = { SkeletonBlock(Modifier.size(40.dp), CircleShape) },
+        supportingContent = {
+            SkeletonLine(MaterialTheme.typography.bodyMedium, Modifier.width(64.dp))
+        },
+        // The real row's overflow button, invisible, so the rows are as tall.
+        trailingContent = { Spacer(Modifier.size(48.dp)) },
+    ) {
+        SkeletonLine(MaterialTheme.typography.bodyLarge, Modifier.width(nameWidth))
     }
 }
 
@@ -611,6 +668,17 @@ private fun FriendsListLoadedPreview() {
             viewModel = PreviewFriendsListViewModel(
                 FriendsListViewModel.ViewState.Loaded(Friend.mockList())
             ),
+            navController = rememberNavController()
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun FriendsListLoadingPreview() {
+    Theme {
+        FriendsListView(
+            viewModel = PreviewFriendsListViewModel(FriendsListViewModel.ViewState.Loading),
             navController = rememberNavController()
         )
     }

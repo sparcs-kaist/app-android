@@ -27,6 +27,9 @@ import javax.inject.Inject
 
 interface FriendTimetableViewModelProtocol {
     val friendName: String
+
+    /** Whether the friend was in class when the screen was opened; `null` when the server couldn't tell. */
+    val isInClass: Boolean?
     val state: StateFlow<FriendTimetableViewModel.ViewState>
 
     /** The semesters the friend has a timetable for, newest first. */
@@ -82,6 +85,11 @@ class FriendTimetableViewModel @Inject constructor(
 
     private val friendID: Int = checkNotNull(savedStateHandle[ARG_FRIEND_ID])
     override val friendName: String = savedStateHandle.get<String>(ARG_NAME).orEmpty()
+    override val isInClass: Boolean? = when (savedStateHandle.get<Int>(ARG_IN_CLASS)) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
 
     private val _state = MutableStateFlow<ViewState>(ViewState.Loading)
     override val state: StateFlow<ViewState> = _state.asStateFlow()
@@ -213,6 +221,7 @@ class FriendTimetableViewModel @Inject constructor(
         const val ARG_FRIEND_ID = "friendId"
         const val ARG_NAME = "name"
         const val ARG_FAVORITE = "favorite"
+        const val ARG_IN_CLASS = "inClass"
         const val ARG_YEAR = "year"
         const val ARG_SEMESTER = "semester"
 

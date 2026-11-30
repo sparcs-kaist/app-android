@@ -16,6 +16,7 @@ const val FRIENDS_CHANGED = "friendsChanged"
 fun NavController.navigateToFriendTimetable(friend: Friend, term: FriendTimetableTerm? = null) {
     val route = buildString {
         append("${Channel.FriendTimetable.name}/${friend.id}?name=${Uri.encode(friend.name)}&favorite=${friend.isFavorite}")
+        friend.hasScheduleNow?.let { append("&inClass=${if (it) 1 else 0}") }
         term?.let { append("&year=${it.year}&semester=${it.semester.intValue}") }
     }
     navigate(route)

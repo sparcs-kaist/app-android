@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.dp
  * A top bar selector, like iOS's toolbar menu: the current choice in semibold followed by an
  * up/down chevron, opening [menu] below it. While [isLoading] a spinner takes the chevron's place
  * at the same size, so the selector keeps its width. Reads as "[label], [value]" to TalkBack.
+ * The selector is at least as wide as the widest of [reservedValues], so it doesn't change width
+ * when [value] does, say from a placeholder to the loaded choice.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -44,6 +47,7 @@ fun MenuSelector(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isLoading: Boolean = false,
+    reservedValues: List<String> = emptyList(),
     menu: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -63,7 +67,13 @@ fun MenuSelector(
                 }
             },
         ) {
-            Text(value, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box {
+                // Invisible, only to take up the room.
+                reservedValues.forEach {
+                    Text(it, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.alpha(0f))
+                }
+                Text(value, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             Spacer(Modifier.width(4.dp))
             Box(Modifier.size(ChevronSize), contentAlignment = Alignment.Center) {
                 if (isLoading) {

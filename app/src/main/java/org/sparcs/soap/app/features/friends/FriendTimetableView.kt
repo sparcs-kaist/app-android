@@ -8,7 +8,6 @@ import org.sparcs.soap.app.shared.views.contentViews.GlobalAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -23,6 +22,16 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import org.sparcs.soap.app.domain.enums.otl.SemesterType
+import org.sparcs.soap.app.shared.views.contentViews.SegmentedSection
+import org.sparcs.soap.app.shared.views.contentViews.SkeletonBlock
+import org.sparcs.soap.app.shared.views.contentViews.SkeletonLine
+import java.util.Calendar
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -116,28 +125,42 @@ fun FriendTimetableView(
     LaunchedEffect(isLoadingTimetable, state) { if (!isLoadingTimetable) isPullRefreshing = false }
     PullToRefreshHapticHandler(pullState, isPullRefreshing)
 
+    val isLoading = state is FriendTimetableViewModel.ViewState.Loading
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(viewModel.friendName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }, shapes = IconButtonDefaults.shapes()) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
-                    }
-                },
-                actions = {
-                    FavoriteButton(isFavorite = isFavorite, onClick = { viewModel.toggleFavorite(onFriendChanged) })
-                    if (terms.isNotEmpty()) {
-                        SemesterMenu(
-                            terms = terms,
-                            selected = selectedTerm,
-                            isLoading = isLoadingTimetable && state is FriendTimetableViewModel.ViewState.Loaded,
-                            onSelect = viewModel::select,
-                            modifier = Modifier.padding(end = 8.dp),
-                        )
-                    }
-                },
-            )
+            val title = @Composable {
+                Text(viewModel.friendName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            val navigationIcon = @Composable {
+                IconButton(onClick = { navController.popBackStack() }, shapes = IconButtonDefaults.shapes()) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                }
+            }
+            val actions: @Composable RowScope.() -> Unit = {
+                FavoriteButton(isFavorite = isFavorite, onClick = { viewModel.toggleFavorite(onFriendChanged) })
+                // There from the start, so the title and star don't move when the semesters
+                // arrive; gone only when there turn out to be none.
+                if (isLoading || terms.isNotEmpty()) {
+                    SemesterMenu(
+                        terms = terms,
+                        selected = selectedTerm,
+                        isLoading = isLoading || isLoadingTimetable,
+                        onSelect = viewModel::select,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                }
+            }
+            when (val inClass = viewModel.isInClass) {
+                null -> TopAppBar(title = title, navigationIcon = navigationIcon, actions = actions)
+                // As the friends list shows it, as of when the screen was opened.
+                else -> TopAppBar(
+                    title = title,
+                    subtitle = { InClassStatus(inClass) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.surface,
         modifier = Modifier.analyticsScreen("FriendTimetable")
@@ -148,8 +171,8 @@ fun FriendTimetableView(
                 .padding(innerPadding.exceptBottom())
         ) {
             when (val current = state) {
-                FriendTimetableViewModel.ViewState.Loading -> LoadingIndicator(
-                    modifier = Modifier.align(Alignment.Center)
+                FriendTimetableViewModel.ViewState.Loading -> FriendTimetableSkeleton(
+                    bottomInset = innerPadding.calculateBottomPadding()
                 )
 
                 FriendTimetableViewModel.ViewState.Empty -> FriendsMessage(
@@ -266,6 +289,83 @@ private fun FriendTimetableContent(
     ActivityInfoDialog(selectedActivity) { selectedActivity = null }
 }
 
+/**
+ * The loaded layout without a timetable: a grey bar for the header, an empty grid and grey lecture
+ * rows. The grid stays empty rather than showing sample lectures, which would read as real classes.
+ * Hidden from TalkBack, which hears the loading from the semester selector.
+ */
+@Composable
+private fun FriendTimetableSkeleton(bottomInset: Dp) {
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState(), enabled = false)
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = bottomInset + 16.dp)
+            .clearAndSetSemantics {},
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        // The source label's row: an 18dp icon beside a line of body text.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            SkeletonBlock(Modifier.size(18.dp))
+            SkeletonLine(MaterialTheme.typography.bodyMedium, Modifier.width(96.dp))
+        }
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((screenHeight * 0.66f).coerceAtLeast(500.dp)),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = LocalTimetableTheme.current.backgroundColor ?: MaterialTheme.colorScheme.background
+            ),
+        ) {
+            Box(modifier = Modifier.padding(8.dp)) {
+                TimetableGrid(timetable = null, isPlaceholder = true)
+            }
+        }
+
+        LectureListSkeleton(rows = 3)
+    }
+}
+
+/** [LectureList]'s card with [rows] grey rows the height of a lecture's. */
+@Composable
+private fun LectureListSkeleton(rows: Int) {
+    SegmentedSection(title = "", count = rows, contentPadding = PaddingValues()) { index ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+                .padding(vertical = 8.dp)
+        ) {
+            SkeletonBlock(Modifier.size(12.dp), CircleShape)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                SkeletonLine(
+                    MaterialTheme.typography.titleMedium,
+                    Modifier.fillMaxWidth(lectureNameWidths[index % lectureNameWidths.size])
+                )
+                SkeletonLine(MaterialTheme.typography.bodySmall, Modifier.width(120.dp))
+            }
+        }
+    }
+}
+
+private val lectureNameWidths = listOf(0.6f, 0.45f, 0.7f)
+
+/** "In class now" in green or "Not in class" in grey, as under a name in the friends list. */
+@Composable
+private fun InClassStatus(inClass: Boolean) {
+    if (inClass) {
+        Text(stringResource(R.string.friends_in_class_now), color = inClassColor())
+    } else {
+        Text(stringResource(R.string.friends_not_in_class), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
 /** Says whether this is a timetable the friend chose to share or their enrolled lectures. */
 @Composable
 private fun SourceLabel(source: FriendTimetable.Source) {
@@ -319,10 +419,18 @@ private fun SemesterMenu(
     onSelect: (FriendTimetableTerm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val placeholder = stringResource(R.string.semester)
+    // Room for the widest semester of the year, so the selector keeps its width as the name loads
+    // or changes, and the title and star beside it stay put.
+    val year = selected?.year ?: Calendar.getInstance().get(Calendar.YEAR)
+    val reserved = SemesterType.entries.map { termLabel(FriendTimetableTerm(year, it)) } + placeholder
     MenuSelector(
-        value = selected?.let { termLabel(it) } ?: stringResource(R.string.semester),
-        label = stringResource(R.string.semester),
+        value = selected?.let { termLabel(it) } ?: placeholder,
+        label = placeholder,
+        // Until the semesters arrive, greyed and with a spinner for the chevron.
+        enabled = terms.isNotEmpty(),
         isLoading = isLoading,
+        reservedValues = reserved,
         modifier = modifier,
     ) { dismiss ->
         MenuGroup(index = 0, count = 1, maxHeight = 400.dp) {
@@ -353,6 +461,22 @@ private fun termLabel(term: FriendTimetableTerm): String = "${term.year} ${strin
 private fun FriendTimetablePreview() {
     Theme {
         FriendTimetableView(PreviewFriendTimetableViewModel(), rememberNavController())
+    }
+}
+
+@Preview
+@Composable
+private fun FriendTimetableLoadingPreview() {
+    Theme {
+        FriendTimetableView(
+            PreviewFriendTimetableViewModel(
+                FriendTimetableViewModel.ViewState.Loading,
+                terms = emptyList(),
+                selectedTerm = FriendTimetableTerm(2026, SemesterType.AUTUMN),
+                isInClass = false,
+            ),
+            rememberNavController(),
+        )
     }
 }
 

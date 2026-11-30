@@ -28,11 +28,13 @@ class PreviewFriendTimetableViewModel(
         )
     ),
     terms: List<FriendTimetableTerm> = previewTerms,
+    selectedTerm: FriendTimetableTerm? = terms.firstOrNull(),
+    override val isInClass: Boolean? = true,
 ) : FriendTimetableViewModelProtocol {
     override val friendName: String = "Sujin Park"
     override val state: StateFlow<FriendTimetableViewModel.ViewState> = MutableStateFlow(initialState)
     override val terms: StateFlow<List<FriendTimetableTerm>> = MutableStateFlow(terms)
-    override val selectedTerm: StateFlow<FriendTimetableTerm?> = MutableStateFlow(terms.firstOrNull())
+    override val selectedTerm: StateFlow<FriendTimetableTerm?> = MutableStateFlow(selectedTerm)
     override val isLoadingTimetable: StateFlow<Boolean> = MutableStateFlow(false)
     override val sharedLectureIDs: StateFlow<Set<Int>> = MutableStateFlow(
         (initialState as? FriendTimetableViewModel.ViewState.Loaded)?.timetable?.timetable?.lectures
