@@ -22,6 +22,7 @@ import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
 import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
 import org.sparcs.soap.app.domain.usecases.otl.FriendUseCaseProtocol
 import org.sparcs.soap.app.domain.usecases.otl.TimetableSharingUseCaseProtocol
+import org.sparcs.soap.app.domain.usecases.otl.TimetableUseCaseProtocol
 import org.sparcs.soap.app.features.friends.event.FriendTimetableViewEvent
 import javax.inject.Inject
 
@@ -63,13 +64,14 @@ interface FriendTimetableViewModelProtocol {
 /**
  * A friend's timetable, one semester at a time: the one they share, or their enrolled lectures
  * when they share none. Opens on the semester it was given, such as the one a lecture they share
- * with the user is in, or else the newest.
+ * with the user is in, or else the current semester, or the newest when the friend has none for it.
  */
 @HiltViewModel
 class FriendTimetableViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val friendUseCase: FriendUseCaseProtocol,
     private val sharingUseCase: TimetableSharingUseCaseProtocol,
+    private val timetableUseCase: TimetableUseCaseProtocol,
     private val crashlyticsService: CrashlyticsServiceProtocol,
     private val analyticsService: AnalyticsServiceProtocol,
 ) : ViewModel(), FriendTimetableViewModelProtocol {
@@ -122,12 +124,20 @@ class FriendTimetableViewModel @Inject constructor(
         load()
     }
 
-    /** Loads the friend's semesters, then the selected one's timetable, keeping the selection across reloads. */
+    /**
+     * Loads the friend's semesters, then the selected one's timetable, keeping the selection across
+     * reloads. With nothing selected yet it opens on the current semester, or else the newest.
+     */
     override fun load() {
         job?.cancel()
         job = viewModelScope.launch {
             try {
-                val terms = friendUseCase.fetchSharedTimetableTerms(friendID)
+                val terms = coroutineScope {
+                    val current = if (_selectedTerm.value == null) async { currentTerm() } else null
+                    val terms = friendUseCase.fetchSharedTimetableTerms(friendID)
+                    current?.await()?.takeIf { it in terms }?.let { _selectedTerm.value = it }
+                    terms
+                }
                 _terms.value = terms
                 val term = _selectedTerm.value?.takeIf { it in terms } ?: terms.firstOrNull()
                 if (term == null) {
@@ -203,6 +213,15 @@ class FriendTimetableViewModel @Inject constructor(
         } finally {
             _isLoadingTimetable.value = false
         }
+    }
+
+    /** The semester under way, or `null` when it can't be read. */
+    private suspend fun currentTerm(): FriendTimetableTerm? = try {
+        timetableUseCase.getCurrentSemester().let { FriendTimetableTerm(it.year, it.semesterType) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     /**
