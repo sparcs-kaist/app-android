@@ -10,6 +10,7 @@ import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.models.otl.CourseFilterState
 import org.sparcs.soap.app.domain.models.otl.CourseLecture
 import org.sparcs.soap.app.domain.models.otl.Lecture
+import org.sparcs.soap.app.domain.models.otl.LectureSearchOrder
 import org.sparcs.soap.app.domain.models.otl.LectureTimeFilter
 import org.sparcs.soap.app.domain.models.otl.Semester
 import org.sparcs.soap.app.features.lectureSearch.LectureSearchViewModel
@@ -39,6 +40,8 @@ class PreviewLectureSearchViewModel(initialState: LectureSearchViewModel.ViewSta
     override val time = MutableStateFlow(LectureTimeFilter())
     override val pagination = MutableStateFlow(LectureSearchViewModel.PaginationState.Idle())
     override fun onTimeChange(time: LectureTimeFilter) { this.time.value = time }
+    override val order = MutableStateFlow(LectureSearchOrder.CODE)
+    override fun onOrderChange(order: LectureSearchOrder) { this.order.value = order }
     override fun loadNextPage() {}
 
     override fun bind(selectedSemester: Semester) {}

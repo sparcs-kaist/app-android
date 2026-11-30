@@ -27,6 +27,7 @@ interface OTLLectureApi {
         @Query("offset") offset: Int,
         @Query("day") day: Int? = null,
         @Query("begin") begin: Int? = null,
-        @Query("end") end: Int? = null
+        @Query("end") end: Int? = null,
+        @Query("order") order: String? = null,
     ): CourseLecturePageDTO
 }

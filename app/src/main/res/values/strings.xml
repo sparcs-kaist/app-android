@@ -680,6 +680,10 @@
     <string name="filter_period">Period</string>
     <string name="filter_all">All</string>
     <string name="filter_reset">Reset</string>
+    <string name="lecture_search_order">Sort</string>
+    <string name="lecture_search_order_code">By Course Code</string>
+    <string name="lecture_search_order_popular">By Popularity</string>
+    <string name="lecture_search_order_student_count">By Enrolment</string>
     <string name="filter_this_semester">This Semester</string>
     <string name="filter_within_1year">Within 1 Year</string>
     <string name="filter_within_3years">Within 3 Years</string>

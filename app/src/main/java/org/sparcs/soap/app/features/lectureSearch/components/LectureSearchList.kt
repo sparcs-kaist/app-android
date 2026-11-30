@@ -102,6 +102,7 @@ fun LectureSearchList(
     val searchText by viewModel.searchText.collectAsState()
     val filter by viewModel.courseFilterState.collectAsState()
     val time by viewModel.time.collectAsState()
+    val order by viewModel.order.collectAsState()
     val wishlistState by viewModel.wishlistState.collectAsState()
     val wishlistedLectureIDs by viewModel.wishlistedLectureIDs.collectAsState()
     val pagination by viewModel.pagination.collectAsState()
@@ -134,6 +135,7 @@ fun LectureSearchList(
                 searchText = searchText,
                 filter = filter,
                 time = time,
+                order = order,
                 onSearchTextChange = viewModel::onSearchTextChange,
                 onCategoryClick = { category = it },
                 onTimeClick = { showTimeFilter = true },
@@ -142,6 +144,7 @@ fun LectureSearchList(
                     viewModel.onTimeChange(LectureTimeFilter())
                 },
                 onFocusChange = onSearchFocusChange,
+                onOrderChange = viewModel::onOrderChange,
             )
         },
         results = { topInset ->

@@ -58,7 +58,8 @@ data class LectureSearchRequestDTO(
                 term = model.term,
                 day = model.time.day,
                 begin = model.time.begin,
-                end = model.time.end
+                end = model.time.end,
+                order = model.order.value,
             )
         }
     }

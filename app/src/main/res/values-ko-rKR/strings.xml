@@ -650,6 +650,10 @@
     <string name="filter_period">기간</string>
     <string name="filter_all">전체</string>
     <string name="filter_reset">초기화</string>
+    <string name="lecture_search_order">정렬</string>
+    <string name="lecture_search_order_code">과목코드순</string>
+    <string name="lecture_search_order_popular">인기순</string>
+    <string name="lecture_search_order_student_count">수강자 많은 순</string>
     <string name="filter_this_semester">이번 학기</string>
     <string name="filter_within_1year">최근 1년</string>
     <string name="filter_within_3years">최근 3년</string>
