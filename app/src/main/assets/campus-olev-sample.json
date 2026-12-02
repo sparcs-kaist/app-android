@@ -1,0 +1,566 @@
+{
+  "departures": [
+    520,
+    535,
+    555,
+    575,
+    595,
+    610,
+    625,
+    645,
+    665,
+    685,
+    705,
+    760,
+    775,
+    795,
+    815,
+    835,
+    850,
+    865,
+    885,
+    905,
+    925,
+    940,
+    955,
+    975,
+    995,
+    1015
+  ],
+  "stops": [
+    {
+      "placeId": "OV1",
+      "offset": 0,
+      "path": [
+        {
+          "latitude": 36.373453,
+          "longitude": 127.358923
+        },
+        {
+          "latitude": 36.373448,
+          "longitude": 127.359493
+        },
+        {
+          "latitude": 36.373499,
+          "longitude": 127.359885
+        },
+        {
+          "latitude": 36.37349,
+          "longitude": 127.361086
+        },
+        {
+          "latitude": 36.372619,
+          "longitude": 127.362159
+        }
+      ]
+    },
+    {
+      "placeId": "OV2",
+      "offset": 2,
+      "path": [
+        {
+          "latitude": 36.372619,
+          "longitude": 127.362159
+        },
+        {
+          "latitude": 36.372125,
+          "longitude": 127.362176
+        },
+        {
+          "latitude": 36.371873,
+          "longitude": 127.361729
+        },
+        {
+          "latitude": 36.371621,
+          "longitude": 127.361282
+        },
+        {
+          "latitude": 36.371178,
+          "longitude": 127.361896
+        },
+        {
+          "latitude": 36.371071,
+          "longitude": 127.362054
+        },
+        {
+          "latitude": 36.370928,
+          "longitude": 127.362337
+        },
+        {
+          "latitude": 36.370819,
+          "longitude": 127.362587
+        },
+        {
+          "latitude": 36.370778,
+          "longitude": 127.362796
+        }
+      ]
+    },
+    {
+      "placeId": "OV3",
+      "offset": 4,
+      "path": [
+        {
+          "latitude": 36.370778,
+          "longitude": 127.362796
+        },
+        {
+          "latitude": 36.370707,
+          "longitude": 127.363144
+        },
+        {
+          "latitude": 36.370697,
+          "longitude": 127.363481
+        },
+        {
+          "latitude": 36.370724,
+          "longitude": 127.363839
+        },
+        {
+          "latitude": 36.370809,
+          "longitude": 127.364202
+        },
+        {
+          "latitude": 36.370865,
+          "longitude": 127.364391
+        },
+        {
+          "latitude": 36.371055,
+          "longitude": 127.364753
+        },
+        {
+          "latitude": 36.371116,
+          "longitude": 127.364892
+        },
+        {
+          "latitude": 36.37115,
+          "longitude": 127.365027
+        },
+        {
+          "latitude": 36.371138,
+          "longitude": 127.365219
+        },
+        {
+          "latitude": 36.371024,
+          "longitude": 127.365375
+        },
+        {
+          "latitude": 36.370953,
+          "longitude": 127.365433
+        },
+        {
+          "latitude": 36.370291,
+          "longitude": 127.36597
+        }
+      ]
+    },
+    {
+      "placeId": "OV4",
+      "offset": 6,
+      "path": [
+        {
+          "latitude": 36.370291,
+          "longitude": 127.36597
+        },
+        {
+          "latitude": 36.369915,
+          "longitude": 127.366278
+        },
+        {
+          "latitude": 36.370058,
+          "longitude": 127.36656
+        },
+        {
+          "latitude": 36.370802,
+          "longitude": 127.367964
+        },
+        {
+          "latitude": 36.370466,
+          "longitude": 127.368473
+        },
+        {
+          "latitude": 36.370088,
+          "longitude": 127.369044
+        },
+        {
+          "latitude": 36.369676,
+          "longitude": 127.369391
+        },
+        {
+          "latitude": 36.369521,
+          "longitude": 127.36945
+        }
+      ]
+    },
+    {
+      "placeId": "OV5",
+      "offset": 8,
+      "path": [
+        {
+          "latitude": 36.369521,
+          "longitude": 127.36945
+        },
+        {
+          "latitude": 36.369319,
+          "longitude": 127.369474
+        },
+        {
+          "latitude": 36.369124,
+          "longitude": 127.369399
+        },
+        {
+          "latitude": 36.368993,
+          "longitude": 127.369299
+        },
+        {
+          "latitude": 36.368878,
+          "longitude": 127.369182
+        },
+        {
+          "latitude": 36.368801,
+          "longitude": 127.369075
+        },
+        {
+          "latitude": 36.368714,
+          "longitude": 127.368874
+        },
+        {
+          "latitude": 36.368675,
+          "longitude": 127.368761
+        },
+        {
+          "latitude": 36.368664,
+          "longitude": 127.368656
+        },
+        {
+          "latitude": 36.368702,
+          "longitude": 127.368271
+        },
+        {
+          "latitude": 36.368737,
+          "longitude": 127.368148
+        },
+        {
+          "latitude": 36.368969,
+          "longitude": 127.36795
+        },
+        {
+          "latitude": 36.369123,
+          "longitude": 127.367819
+        },
+        {
+          "latitude": 36.369133,
+          "longitude": 127.367781
+        },
+        {
+          "latitude": 36.369112,
+          "longitude": 127.367709
+        },
+        {
+          "latitude": 36.369035,
+          "longitude": 127.367557
+        },
+        {
+          "latitude": 36.368831,
+          "longitude": 127.367157
+        },
+        {
+          "latitude": 36.368656,
+          "longitude": 127.367274
+        },
+        {
+          "latitude": 36.368521,
+          "longitude": 127.367333
+        },
+        {
+          "latitude": 36.368347,
+          "longitude": 127.367373
+        },
+        {
+          "latitude": 36.368196,
+          "longitude": 127.367366
+        },
+        {
+          "latitude": 36.368039,
+          "longitude": 127.367327
+        },
+        {
+          "latitude": 36.367892,
+          "longitude": 127.367257
+        },
+        {
+          "latitude": 36.367726,
+          "longitude": 127.367102
+        },
+        {
+          "latitude": 36.367581,
+          "longitude": 127.366852
+        }
+      ]
+    },
+    {
+      "placeId": "OV6",
+      "offset": 10,
+      "path": [
+        {
+          "latitude": 36.367581,
+          "longitude": 127.366852
+        },
+        {
+          "latitude": 36.367411,
+          "longitude": 127.366534
+        },
+        {
+          "latitude": 36.36691,
+          "longitude": 127.36557
+        },
+        {
+          "latitude": 36.366562,
+          "longitude": 127.364946
+        },
+        {
+          "latitude": 36.366488,
+          "longitude": 127.364785
+        },
+        {
+          "latitude": 36.366438,
+          "longitude": 127.364658
+        },
+        {
+          "latitude": 36.366409,
+          "longitude": 127.364505
+        },
+        {
+          "latitude": 36.366381,
+          "longitude": 127.364016
+        },
+        {
+          "latitude": 36.366344,
+          "longitude": 127.363837
+        },
+        {
+          "latitude": 36.366255,
+          "longitude": 127.363621
+        }
+      ]
+    },
+    {
+      "placeId": "OV7",
+      "offset": 12,
+      "path": [
+        {
+          "latitude": 36.366255,
+          "longitude": 127.363621
+        },
+        {
+          "latitude": 36.36619,
+          "longitude": 127.36348
+        },
+        {
+          "latitude": 36.365982,
+          "longitude": 127.36318
+        },
+        {
+          "latitude": 36.365866,
+          "longitude": 127.363059
+        },
+        {
+          "latitude": 36.365568,
+          "longitude": 127.362851
+        },
+        {
+          "latitude": 36.365444,
+          "longitude": 127.362711
+        },
+        {
+          "latitude": 36.364929,
+          "longitude": 127.361724
+        }
+      ]
+    },
+    {
+      "placeId": "OV8",
+      "offset": 14,
+      "path": [
+        {
+          "latitude": 36.364929,
+          "longitude": 127.361724
+        },
+        {
+          "latitude": 36.364735,
+          "longitude": 127.36136
+        },
+        {
+          "latitude": 36.364363,
+          "longitude": 127.360707
+        },
+        {
+          "latitude": 36.364059,
+          "longitude": 127.360443
+        },
+        {
+          "latitude": 36.364003,
+          "longitude": 127.360371
+        },
+        {
+          "latitude": 36.363884,
+          "longitude": 127.360139
+        },
+        {
+          "latitude": 36.363524,
+          "longitude": 127.359433
+        },
+        {
+          "latitude": 36.363863,
+          "longitude": 127.359167
+        },
+        {
+          "latitude": 36.364275,
+          "longitude": 127.358799
+        },
+        {
+          "latitude": 36.364631,
+          "longitude": 127.358565
+        }
+      ]
+    },
+    {
+      "placeId": "OV9",
+      "offset": 16,
+      "path": [
+        {
+          "latitude": 36.364631,
+          "longitude": 127.358565
+        },
+        {
+          "latitude": 36.367318,
+          "longitude": 127.356808
+        },
+        {
+          "latitude": 36.368122,
+          "longitude": 127.356282
+        }
+      ]
+    },
+    {
+      "placeId": "OV10",
+      "offset": 18,
+      "path": [
+        {
+          "latitude": 36.368122,
+          "longitude": 127.356282
+        },
+        {
+          "latitude": 36.36932,
+          "longitude": 127.35551
+        },
+        {
+          "latitude": 36.369492,
+          "longitude": 127.355378
+        },
+        {
+          "latitude": 36.369727,
+          "longitude": 127.355263
+        },
+        {
+          "latitude": 36.370146,
+          "longitude": 127.355227
+        },
+        {
+          "latitude": 36.370997,
+          "longitude": 127.35523
+        },
+        {
+          "latitude": 36.371284,
+          "longitude": 127.355247
+        },
+        {
+          "latitude": 36.371418,
+          "longitude": 127.355293
+        },
+        {
+          "latitude": 36.371461,
+          "longitude": 127.355348
+        },
+        {
+          "latitude": 36.371474,
+          "longitude": 127.355408
+        },
+        {
+          "latitude": 36.371469,
+          "longitude": 127.355637
+        }
+      ]
+    },
+    {
+      "placeId": "OV11",
+      "offset": 20,
+      "path": [
+        {
+          "latitude": 36.371469,
+          "longitude": 127.355637
+        },
+        {
+          "latitude": 36.371456,
+          "longitude": 127.356194
+        },
+        {
+          "latitude": 36.371479,
+          "longitude": 127.356502
+        },
+        {
+          "latitude": 36.371585,
+          "longitude": 127.356919
+        },
+        {
+          "latitude": 36.371677,
+          "longitude": 127.357047
+        },
+        {
+          "latitude": 36.371783,
+          "longitude": 127.357142
+        },
+        {
+          "latitude": 36.371974,
+          "longitude": 127.356867
+        },
+        {
+          "latitude": 36.372195,
+          "longitude": 127.356628
+        },
+        {
+          "latitude": 36.372774,
+          "longitude": 127.356348
+        },
+        {
+          "latitude": 36.372938,
+          "longitude": 127.356297
+        },
+        {
+          "latitude": 36.373191,
+          "longitude": 127.356261
+        },
+        {
+          "latitude": 36.373341,
+          "longitude": 127.356259
+        },
+        {
+          "latitude": 36.373396,
+          "longitude": 127.356278
+        },
+        {
+          "latitude": 36.373466,
+          "longitude": 127.356323
+        },
+        {
+          "latitude": 36.37346,
+          "longitude": 127.357583
+        },
+        {
+          "latitude": 36.373453,
+          "longitude": 127.358923
+        }
+      ]
+    }
+  ]
+}

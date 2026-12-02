@@ -29,6 +29,9 @@ internal data class LocationDto(
     val category: String?,
     val latitude: Double?,
     val longitude: Double?,
+    val type: String?,
+    val priority: Int,
+    val notes: com.google.gson.JsonElement?,
     @SerializedName("is_visible") val visible: Boolean,
     val keywords: String?,
     @SerializedName("time_info") val time: LocationTimeDto?,
@@ -53,14 +56,50 @@ internal data class LocationDto(
             "PRINT_SHOP" -> CampusCategory.PrintShop
             "LIBRARY" -> CampusCategory.Library
             "OLEV" -> CampusCategory.OlevStop
-            else -> CampusCategory.Building
+            else -> when {
+                listOf("post office", "우체국", "우편").any { (name + english.orEmpty()).contains(it, true) } -> CampusCategory.PostOffice
+                listOf("clinic", "hospital", "클리닉", "병원").any { (name + english.orEmpty()).contains(it, true) } -> CampusCategory.Hospital
+                type == "SERVICE" -> CampusCategory.Store
+                else -> CampusCategory.Building
+            }
         }
         return CampusPlace(id, name, english?.takeIf { it.isNotBlank() } ?: name, kind, lat, lng,
-            code = code, buildingCode = parent?.code,
-            keywords = keywords.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() },
-            hoursNote = time?.let { hours ->
-                if (hours.opens_at != null && hours.closes_at != null)
-                    hours.opens_at.take(5) + " – " + hours.closes_at.take(5) else null
-            })
+            code = if (kind == CampusCategory.OlevStop && code?.matches(Regex("O[0-9]+")) == true)
+                "OV" + code.drop(1) else code, buildingCode = parent?.code, priority = priority
+        ).let(::mergeDetail)
     }
+
+    fun mergeDetail(place: CampusPlace): CampusPlace {
+        fun note(key: String) = notes?.takeIf { it.isJsonObject }?.asJsonObject?.get(key)
+            ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString?.takeIf { it.isNotBlank() }
+        val tags = keywords.orEmpty().split(',').map(String::trim).filter(String::isNotEmpty)
+        val summary = note("summary")
+        val hoursNote = note("hours_note")
+        return place.copy(
+            keywords = tags.ifEmpty { place.keywords },
+            description = summary ?: place.description,
+            descriptionKo = place.descriptionKo.takeIf { summary == null },
+            phone = note("phone_number") ?: place.phone,
+            floor = note("floor") ?: place.floor,
+            hoursNote = hoursNote ?: place.hoursNote,
+            hoursNoteKo = place.hoursNoteKo.takeIf { hoursNote == null },
+            hours = time?.dailyHours() ?: place.hours,
+        )
+    }
+}
+
+private fun LocationTimeDto.dailyHours(): List<CampusDayHours>? {
+    fun minutes(value: String?): Int? {
+        val time = value?.let { runCatching { java.time.LocalTime.parse(it) }.getOrNull() } ?: return null
+        return time.hour * 60 + time.minute
+    }
+    val opens = minutes(opens_at) ?: return null
+    val closes = minutes(closes_at) ?: return null
+    val periods = when {
+        opens == closes -> listOf(CampusHoursInterval(0, 1440))
+        closes == 0 -> listOf(CampusHoursInterval(opens, 1440))
+        closes > opens -> listOf(CampusHoursInterval(opens, closes))
+        else -> listOf(CampusHoursInterval(0, closes), CampusHoursInterval(opens, 1440))
+    }
+    return (1..7).map { CampusDayHours(it, periods) }
 }

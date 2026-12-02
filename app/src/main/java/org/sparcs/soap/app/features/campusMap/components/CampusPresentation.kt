@@ -2,6 +2,7 @@ package org.sparcs.soap.app.features.campusMap.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.*
@@ -78,3 +79,34 @@ internal fun minuteText(minute: Int) = String.format(Locale.getDefault(), "%02d:
 internal fun priceText(won: Int) = String.format(Locale.KOREA, "%,d원", won)
 internal fun departureText(departure: LocalDateTime, now: LocalDateTime): String =
     departure.format(DateTimeFormatter.ofPattern(if (departure.toLocalDate() == now.toLocalDate()) "HH:mm" else "E HH:mm"))
+
+internal val CampusPlace.displayName: String
+    @androidx.compose.runtime.Composable get() =
+        localizedName(androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language)
+
+internal val CampusCategory.poiColor: Color get() = when (this) {
+    CampusCategory.Building, CampusCategory.Gate -> Color(0xFF656971)
+    CampusCategory.AcademicBuilding -> Color(0xFF5651A8)
+    CampusCategory.Parking, CampusCategory.OlevStop -> Color(0xFF176BB3)
+    CampusCategory.Cafe -> Color(0xFF805538)
+    CampusCategory.Cafeteria, CampusCategory.Restaurant -> Color(0xFFBC5800)
+    CampusCategory.Dormitory -> Color(0xFF8546AA)
+    CampusCategory.Library -> Color(0xFF007D9D)
+    CampusCategory.SportsField -> Color(0xFF348049)
+    CampusCategory.Hospital, CampusCategory.PostOffice -> Color(0xFFC83F3E)
+    CampusCategory.Store -> Color(0xFFF2C43A)
+    CampusCategory.Theater -> Color(0xFFB73377)
+    CampusCategory.PrintShop -> Color(0xFF007F76)
+}
+
+internal val CampusCategory.poiContentColor: Color get() = if (this == CampusCategory.Store) Color.Black else Color.White
+
+internal val CampusFilter.tintCategory: CampusCategory get() = when (this) {
+    CampusFilter.Nearby, CampusFilter.Olev -> CampusCategory.OlevStop
+    CampusFilter.Dining -> CampusCategory.Cafeteria
+    CampusFilter.Cafes -> CampusCategory.Cafe
+    CampusFilter.Stores -> CampusCategory.Store
+    CampusFilter.Study -> CampusCategory.Library
+    CampusFilter.Housing -> CampusCategory.Dormitory
+    CampusFilter.Health -> CampusCategory.SportsField
+}

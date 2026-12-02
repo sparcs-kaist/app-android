@@ -3,7 +3,6 @@
 package org.sparcs.soap.app.features.campusMap
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -35,6 +34,7 @@ fun CampusMapScreen(
     modifier: Modifier = Modifier,
     onRefreshPlaces: (() -> Unit)? = null,
     refreshingPlaces: Boolean = false,
+    requestLocation: (() -> Unit)? = null,
     mapContent: @Composable (CampusMapViewport) -> Unit = { CampusKakaoMap(it) },
 ) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -46,6 +46,10 @@ fun CampusMapScreen(
     var topInset by remember { mutableIntStateOf(0) }
     var carouselInset by remember { mutableIntStateOf(0) }
     val filter = filterName?.let(CampusFilter::valueOf)
+    var waitingForLocation by remember { mutableStateOf(false) }
+    LaunchedEffect(model.deviceLocation) {
+        if (waitingForLocation && model.deviceLocation != null) { resetRequest++; waitingForLocation = false }
+    }
     val selected = selectedId?.let(model::place)
     val now by produceState(LocalDateTime.now(ZoneId.of("Asia/Seoul"))) {
         while (true) { delay(15_000); value = LocalDateTime.now(ZoneId.of("Asia/Seoul")) }
@@ -80,82 +84,117 @@ fun CampusMapScreen(
     val walk = model.activeWalk?.takeIf { it.first.end == selectedId }
 
     BoxWithConstraints(modifier.fillMaxSize().testTag("campus-map-screen")) {
+        val wide = maxWidth >= 840.dp
         val peekHeight = (maxHeight * 0.42f).coerceAtLeast(250.dp).coerceAtMost(maxHeight * 0.7f)
         val sheetHeight = maxHeight * 0.92f
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val bottomInset = if (selected == null) carouselInset else with(density) { peekHeight.roundToPx() }
-        BottomSheetScaffold(
-            scaffoldState = scaffoldState,
-            sheetPeekHeight = if (selected == null) 0.dp else peekHeight,
-            sheetSwipeEnabled = selected != null,
-            sheetDragHandle = { if (selected != null) BottomSheetDefaults.DragHandle() },
-            sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            sheetShadowElevation = if (selected == null) 0.dp else 4.dp,
-            sheetContent = {
-                if (selected != null) {
+        val bottomInset = if (wide && selected != null) 0 else if (selected == null) carouselInset else with(density) { peekHeight.roundToPx() }
+        Row(Modifier.fillMaxSize()) {
+            if (wide && selected != null) {
+                Surface(Modifier.width(360.dp).fillMaxHeight().testTag("campus-side-panel"),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest) {
                     key(selected.id) {
-                        CampusPlaceDetail(selected, model, now, onSelect = select,
-                            onClose = { selectedId = null },
-                            expanded = sheetState.targetValue == SheetValue.Expanded,
-                            onToggleExpanded = {
-                                scope.launch { if (sheetState.targetValue == SheetValue.Expanded) sheetState.partialExpand() else sheetState.expand() }
-                            }, modifier = Modifier.height(sheetHeight))
+                        CampusPlaceDetail(selected, model, now, select, onClose = { selectedId = null },
+                            expanded = true, onToggleExpanded = null, modifier = Modifier.systemBarsPadding().padding(top = 16.dp))
                     }
-                } else Spacer(Modifier.height(0.dp))
-            },
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                mapContent(CampusMapViewport(markers, selected, topInset, bottomInset, resetRequest, select,
-                    walk?.let { model.place(it.first.start)?.coordinate } ?: model.data.origin, satellite,
-                    route = walk?.second?.points ?: if (showsRoute) model.data.timetable.stops.flatMap { it.path } else emptyList(),
-                    buses = if (walk == null && showsRoute) model.data.timetable.busPositions(now) else emptyList(),
-                    walking = walk != null))
-                Column(Modifier.align(Alignment.TopCenter).onSizeChanged { topInset = it.height }.statusBarsPadding()) {
-                    Surface(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                        shape = MaterialTheme.shapes.large, shadowElevation = 2.dp) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = onClose) {
-                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.campus_close))
-                            }
-                            if (onRefreshPlaces != null) Box(Modifier.weight(1f)) {
-                                var expanded by remember { mutableStateOf(false) }
-                                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { expanded = true },
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(R.string.campus_title), style = MaterialTheme.typography.titleMedium)
-                                    Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            BottomSheetScaffold(
+                scaffoldState = scaffoldState,
+                sheetPeekHeight = if (wide || selected == null) 0.dp else peekHeight,
+                sheetSwipeEnabled = !wide && selected != null,
+                sheetDragHandle = { if (!wide && selected != null) BottomSheetDefaults.DragHandle() },
+                sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                sheetShadowElevation = if (selected == null) 0.dp else 4.dp,
+                sheetContent = {
+                    if (!wide && selected != null) {
+                        key(selected.id) {
+                            CampusPlaceDetail(selected, model, now, onSelect = select,
+                                onClose = { selectedId = null },
+                                expanded = sheetState.targetValue == SheetValue.Expanded,
+                                onToggleExpanded = {
+                                    scope.launch { if (sheetState.targetValue == SheetValue.Expanded) sheetState.partialExpand() else sheetState.expand() }
+                                }, modifier = Modifier.height(sheetHeight))
+                        }
+                    } else Spacer(Modifier.height(0.dp))
+                },
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    mapContent(CampusMapViewport(markers, selected, topInset, bottomInset, resetRequest, select,
+                        walk?.let { model.place(it.first.start)?.coordinate } ?: model.reference, satellite,
+                        showOrigin = walk != null || model.deviceLocation != null || model.data.isPreview,
+                        showAllPriorities = filter != null,
+                        route = walk?.second?.points ?: if (showsRoute) model.data.timetable.stops.flatMap { it.path } else emptyList(),
+                        buses = if (walk == null && showsRoute) model.data.timetable.busPositions(now) else emptyList(),
+                        walking = walk != null))
+                    Column(Modifier.align(Alignment.TopCenter).onSizeChanged { topInset = it.height }.statusBarsPadding()) {
+                        HorizontalFloatingToolbar(
+                            expanded = true,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                                toolbarContainerColor = CardDefaults.cardColors().containerColor),
+                        ) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.campus_close))
                                 }
-                                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                                    Text(stringResource(R.string.campus_map_offline),
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    DropdownMenuItem(text = { Text(stringResource(R.string.campus_retry)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Refresh, null) }, enabled = !refreshingPlaces,
-                                        onClick = { expanded = false; onRefreshPlaces() })
+                                TextButton(
+                                    onClick = { searching = true },
+                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                                    contentPadding = PaddingValues(horizontal = 8.dp),
+                                ) {
+                                    Icon(Icons.Rounded.Search, stringResource(R.string.campus_search), Modifier.size(20.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Column {
+                                        Text(stringResource(R.string.campus_search), style = MaterialTheme.typography.labelLarge)
+                                        if (model.data.isPreview) {
+                                            Text(stringResource(R.string.campus_preview), style = MaterialTheme.typography.labelSmall)
+                                        }
+                                    }
                                 }
-                            } else Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.campus_title), style = MaterialTheme.typography.titleMedium)
-                                if (model.data.isPreview) Text(stringResource(R.string.campus_preview),
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                FilledTonalIconToggleButton(checked = satellite, onCheckedChange = { satellite = it }, shapes = IconButtonDefaults.toggleableShapes()) {
+                                    Icon(if (satellite) Icons.Rounded.Map else Icons.Rounded.SatelliteAlt,
+                                        stringResource(if (satellite) R.string.campus_standard else R.string.campus_satellite))
+                                }
+                                FilledTonalIconButton(shapes = IconButtonDefaults.shapes(), onClick = {
+                                    selectedId = null
+                                    waitingForLocation = model.deviceLocation == null && requestLocation != null
+                                    requestLocation?.invoke()
+                                    resetRequest++
+                                }) {
+                                    Icon(Icons.Rounded.MyLocation, stringResource(R.string.campus_recenter))
+                                }
                             }
-                            IconButton(onClick = { satellite = !satellite }) {
-                                Icon(if (satellite) Icons.Rounded.Map else Icons.Rounded.SatelliteAlt,
-                                    stringResource(if (satellite) R.string.campus_standard else R.string.campus_satellite))
+                        }
+                        if (onRefreshPlaces != null) {
+                            Surface(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                                shape = MaterialTheme.shapes.medium,
+                                color = CardDefaults.cardColors().containerColor,
+                            ) {
+                                Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp))
+                                    Text(stringResource(R.string.campus_map_offline), Modifier.weight(1f).padding(horizontal = 8.dp),
+                                        style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = onRefreshPlaces, enabled = !refreshingPlaces) {
+                                        Text(stringResource(R.string.campus_retry))
+                                    }
+                                }
                             }
-                            IconButton(onClick = { selectedId = null; resetRequest++ }) {
-                                Icon(Icons.Rounded.MyLocation, stringResource(R.string.campus_recenter))
-                            }
-                            IconButton(onClick = { searching = true }) {
-                                Icon(Icons.Rounded.Search, stringResource(R.string.campus_search))
+                        }
+                        CampusFilters(filter) { filterName = it?.name; selectedId = null }
+                        if (showsRoute && walk == null && model.data.timetable.departures.isNotEmpty()) {
+                            Surface(Modifier.padding(start = 12.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                                Text(stringResource(R.string.campus_schedule_preview), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
-                    CampusFilters(filter) { filterName = it?.name; selectedId = null }
-                }
-                if (selected == null) {
-                    Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().onSizeChanged { carouselInset = it.height }) {
-                        CampusPlaceCarousel(cards, model, now, select)
+                    if (selected == null) {
+                        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().onSizeChanged { carouselInset = it.height }) {
+                            CampusPlaceCarousel(cards, model, now, select)
+                        }
                     }
                 }
             }

@@ -1,0 +1,499 @@
+[
+  {
+    "placeId": "N11",
+    "cafeteria": true,
+    "sections": [
+      {
+        "title": "아침",
+        "serving": "08:00–09:00",
+        "items": [
+          {
+            "name": "Korean",
+            "description": "백미밥 · 콩나물국 · 계란말이 · 김구이 · 배추김치",
+            "price": 1000,
+            "popular": false,
+            "calories": 640
+          },
+          {
+            "name": "Takeaway",
+            "description": "햄치즈 토스트 · 바나나 · 우유",
+            "price": 2500,
+            "popular": false,
+            "calories": 520
+          }
+        ]
+      },
+      {
+        "title": "점심",
+        "serving": "11:30–13:30",
+        "items": [
+          {
+            "name": "Korean",
+            "description": "흑미밥 · 된장찌개 · 제육볶음 · 숙주나물 · 깍두기",
+            "price": 5000,
+            "popular": false,
+            "calories": 890
+          },
+          {
+            "name": "Special",
+            "description": "돈까스 카레 · 양배추 샐러드 · 단무지 · 요구르트",
+            "price": 6000,
+            "popular": false,
+            "calories": 1020
+          },
+          {
+            "name": "Noodles",
+            "description": "얼큰 짬뽕 · 군만두 · 단무지",
+            "price": 5500,
+            "popular": false,
+            "calories": 870
+          }
+        ]
+      },
+      {
+        "title": "저녁",
+        "serving": "17:30–19:00",
+        "items": [
+          {
+            "name": "Korean",
+            "description": "백미밥 · 김치찌개 · 고등어구이 · 시금치나물 · 배추김치",
+            "price": 5000,
+            "popular": false,
+            "calories": 830
+          },
+          {
+            "name": "Rice bowl",
+            "description": "치킨마요 덮밥 · 미소된장국 · 단무지",
+            "price": 5500,
+            "popular": false,
+            "calories": 940
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Cafeteria"
+  },
+  {
+    "placeId": "poi_e-68",
+    "cafeteria": true,
+    "sections": [
+      {
+        "title": "점심",
+        "serving": "11:30–13:30",
+        "items": [
+          {
+            "name": "Set menu",
+            "description": "잡곡밥 · 순두부찌개 · 닭갈비 · 무생채 · 배추김치",
+            "price": 5500,
+            "popular": false,
+            "calories": 910
+          },
+          {
+            "name": "Special",
+            "description": "수제 함박스테이크 · 볶음밥 · 콘샐러드 · 음료",
+            "price": 6500,
+            "popular": false,
+            "calories": 1080
+          }
+        ]
+      },
+      {
+        "title": "저녁",
+        "serving": "17:30–19:00",
+        "items": [
+          {
+            "name": "Set menu",
+            "description": "백미밥 · 부대찌개 · 어묵볶음 · 배추김치",
+            "price": 5500,
+            "popular": false,
+            "calories": 860
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "East-Campus Cafeteria"
+  },
+  {
+    "placeId": "E5",
+    "cafeteria": true,
+    "sections": [
+      {
+        "title": "점심",
+        "serving": "11:30–13:30",
+        "items": [
+          {
+            "name": "Weekly special",
+            "description": "소불고기 전골 · 현미밥 · 잡채 · 샐러드바",
+            "price": 7000,
+            "popular": false,
+            "calories": 950
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Facility Club"
+  },
+  {
+    "placeId": "N6",
+    "cafeteria": true,
+    "sections": [
+      {
+        "title": "점심",
+        "serving": "11:30–13:30",
+        "items": [
+          {
+            "name": "Buffet",
+            "description": "오늘의 뷔페 · 샐러드바 · 디저트",
+            "price": 7500,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      },
+      {
+        "title": "저녁",
+        "serving": "17:30–19:00",
+        "items": [
+          {
+            "name": "Light",
+            "description": "비빔밥 · 미역국 · 배추김치",
+            "price": 6000,
+            "popular": false,
+            "calories": 720
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Faculty Hall"
+  },
+  {
+    "placeId": "poi_n-40",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Noodles",
+        "serving": null,
+        "items": [
+          {
+            "name": "짜장면",
+            "description": "Jjajangmyeon",
+            "price": 6000,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "짬뽕",
+            "description": "Spicy seafood noodles",
+            "price": 7500,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "간짜장",
+            "description": "Dry-fried black bean sauce",
+            "price": 7000,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      },
+      {
+        "title": "Rice",
+        "serving": null,
+        "items": [
+          {
+            "name": "볶음밥",
+            "description": "Fried rice",
+            "price": 7000,
+            "popular": false,
+            "calories": null
+          },
+          {
+            "name": "마파두부밥",
+            "description": "Mapo tofu rice",
+            "price": 7500,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      },
+      {
+        "title": "To share",
+        "serving": null,
+        "items": [
+          {
+            "name": "탕수육 (소)",
+            "description": "Sweet and sour pork, small",
+            "price": 15000,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "군만두",
+            "description": "Fried dumplings",
+            "price": 5000,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Wellchai"
+  },
+  {
+    "placeId": "poi_n-46",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Pasta",
+        "serving": null,
+        "items": [
+          {
+            "name": "토마토 파스타",
+            "description": "Tomato",
+            "price": 7900,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "크림 파스타",
+            "description": "Cream and bacon",
+            "price": 8900,
+            "popular": false,
+            "calories": null
+          },
+          {
+            "name": "로제 파스타",
+            "description": "Rosé",
+            "price": 8900,
+            "popular": true,
+            "calories": null
+          }
+        ]
+      },
+      {
+        "title": "Sides",
+        "serving": null,
+        "items": [
+          {
+            "name": "갈릭 브레드",
+            "description": "Garlic bread",
+            "price": 3000,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Rolling Pasta"
+  },
+  {
+    "placeId": "poi_n-42",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Pho",
+        "serving": null,
+        "items": [
+          {
+            "name": "소고기 쌀국수",
+            "description": "Beef pho",
+            "price": 8500,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "분짜",
+            "description": "Bún chả",
+            "price": 9500,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      },
+      {
+        "title": "Rice",
+        "serving": null,
+        "items": [
+          {
+            "name": "파인애플 볶음밥",
+            "description": "Pineapple fried rice",
+            "price": 8500,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Little HANOI"
+  },
+  {
+    "placeId": "poi_n-47",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Tacos",
+        "serving": null,
+        "items": [
+          {
+            "name": "Chicken taco (2)",
+            "description": null,
+            "price": 6500,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "Beef burrito",
+            "description": null,
+            "price": 8900,
+            "popular": false,
+            "calories": null
+          },
+          {
+            "name": "Quesadilla",
+            "description": null,
+            "price": 7900,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "BEARS TACO"
+  },
+  {
+    "placeId": "poi_e-43",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "15 cm",
+        "serving": null,
+        "items": [
+          {
+            "name": "Italian B.M.T.",
+            "description": null,
+            "price": 6900,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "Egg Mayo",
+            "description": null,
+            "price": 5500,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "Steak & Cheese",
+            "description": null,
+            "price": 7900,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "SUBWAY"
+  },
+  {
+    "placeId": "poi_n-54",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Soup",
+        "serving": null,
+        "items": [
+          {
+            "name": "설렁탕",
+            "description": "Ox bone soup",
+            "price": 9000,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "도가니탕",
+            "description": "Knee bone soup",
+            "price": 12000,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Insaeng Seolleongtang"
+  },
+  {
+    "placeId": "poi_n-55",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Udon",
+        "serving": null,
+        "items": [
+          {
+            "name": "옛날우동",
+            "description": "Classic udon",
+            "price": 4500,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "냉모밀",
+            "description": "Cold soba",
+            "price": 6000,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "Yukjeon Udon"
+  },
+  {
+    "placeId": "poi_n-37",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Buffet",
+        "serving": null,
+        "items": [
+          {
+            "name": "Salad & rice plate",
+            "description": "Per 100 g",
+            "price": 1700,
+            "popular": true,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "PULBITMARU"
+  },
+  {
+    "placeId": "poi_w-39",
+    "cafeteria": false,
+    "sections": [
+      {
+        "title": "Pizza",
+        "serving": null,
+        "items": [
+          {
+            "name": "Pepperoni (L)",
+            "description": null,
+            "price": 18900,
+            "popular": true,
+            "calories": null
+          },
+          {
+            "name": "Potato bacon (L)",
+            "description": null,
+            "price": 20900,
+            "popular": false,
+            "calories": null
+          }
+        ]
+      }
+    ],
+    "sampleNameEn": "DDDN Pizza"
+  }
+]

@@ -16,9 +16,12 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import org.sparcs.soap.app.features.campusMap.components.poiColor
+import org.sparcs.soap.app.features.campusMap.components.poiContentColor
 import org.sparcs.soap.app.features.campusMap.components.icon
 import com.kakao.vectormap.label.LabelTextBuilder
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -67,6 +70,7 @@ fun CampusKakaoMap(viewport: CampusMapViewport, modifier: Modifier = Modifier) {
 
 @Composable
 private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, onRetry: () -> Unit) {
+    val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val density = LocalDensity.current
@@ -74,7 +78,20 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
     val currentViewport by rememberUpdatedState(viewport)
     var map by remember { mutableStateOf<KakaoMap?>(null) }
     var failed by remember { mutableStateOf(false) }
-    val mapView = remember(context) { MapView(context).apply { setFinishManually(true) } }
+    val mapView = remember(context) {
+        try {
+            MapView(context).apply { setFinishManually(true) }
+        } catch (error: LinkageError) {
+            Timber.w(error, "Campus map native renderer unavailable")
+            null
+        }
+    }
+    if (mapView == null) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.campus_map_error), modifier = Modifier.testTag("campus-map-error"))
+        }
+        return
+    }
     val primary = MaterialTheme.colorScheme.primary.toArgb()
     val onPrimary = MaterialTheme.colorScheme.onPrimary.toArgb()
     val normal = MaterialTheme.colorScheme.surface.toArgb()
@@ -111,6 +128,14 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
                         readyMap.setOnLabelClickListener { _, _, label ->
                             (label.tag as? String)?.let { id -> mapView.post { if (!disposed) onSelect(id) } }
                         }
+                        readyMap.compass?.apply {
+                            setBackToNorthOnClick(true)
+                            hide()
+                        }
+                        readyMap.setOnCameraMoveEndListener { activeMap, position, _ ->
+                            if (kotlin.math.abs(kotlin.math.sin(position.rotationAngle / 2)) > 0.01)
+                                activeMap.compass?.show() else activeMap.compass?.hide()
+                        }
                         map = readyMap
                     }
                 }
@@ -129,26 +154,32 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
         if (map == null && !failed) { delay(20_000); if (map == null) failed = true }
     }
 
-    LaunchedEffect(map, viewport.places, viewport.selectedPlace?.id, viewport.origin, primary, onPrimary, normal, onNormal, density.density) {
+    LaunchedEffect(map, language, viewport.places, viewport.selectedPlace?.id, viewport.origin, viewport.showOrigin, viewport.showAllPriorities, primary, onPrimary, normal, onNormal, density.density) {
         val layer = map?.labelManager?.layer ?: return@LaunchedEffect
         layer.removeAll()
         viewport.places.forEach { place ->
             val selected = place.id == viewport.selectedPlace?.id
             val bitmap = markerCache.getOrPut("place-${place.category}-$selected") {
-                placeMarker(density, glyphs.getValue(place.category),
-                    if (selected) primary else markerColor(place.category), if (selected) onPrimary else android.graphics.Color.WHITE, selected)
+                placeMarker(density, glyphs.getValue(place.category), place.category.poiColor.toArgb(), place.category.poiContentColor.toArgb(), selected)
             }
             val icon = LabelStyle.from(bitmap).setAnchorPoint(0.5f, 1f)
             val labeled = LabelStyle.from(bitmap).setAnchorPoint(0.5f, 1f)
                 .setTextStyles((12 * density.density).toInt(), android.graphics.Color.rgb(42, 52, 60),
                     (2 * density.density).toInt(), android.graphics.Color.WHITE)
+            val minZoom = if (viewport.showAllPriorities) 0 else when (place.priority) {
+                0, 1 -> 0
+                2 -> 16
+                3 -> 17
+                else -> 18
+            }
             val styles = if (selected) LabelStyles.from(labeled)
-                else LabelStyles.from(icon, labeled.setZoomLevel(17))
+                else if (minZoom >= 17) LabelStyles.from(labeled.setZoomLevel(minZoom))
+                else LabelStyles.from(icon.setZoomLevel(minZoom), labeled.setZoomLevel(17))
             layer.addLabel(LabelOptions.from(place.id, LatLng.from(place.latitude, place.longitude))
-                .setStyles(styles).setTexts(LabelTextBuilder().setTexts(if (selected) place.name else place.code ?: place.name))
+                .setStyles(styles).setTexts(LabelTextBuilder().setTexts(if (selected) place.localizedName(language) else place.code ?: place.localizedName(language)))
                 .setClickable(true).setTag(place.id).setRank(if (selected) 200L else 100L))
         }
-        layer.addLabel(LabelOptions.from("campus-origin", LatLng.from(viewport.origin.latitude, viewport.origin.longitude))
+        if (viewport.showOrigin) layer.addLabel(LabelOptions.from("campus-origin", LatLng.from(viewport.origin.latitude, viewport.origin.longitude))
             .setStyles(LabelStyles.from(LabelStyle.from(markerCache.getOrPut("origin") { originMarker(density.density, primary) }).setAnchorPoint(0.5f, 0.5f)))
             .setClickable(false).setRank(300L))
     }
@@ -170,19 +201,30 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
                 .setStyles(RouteLineStyle.from(5f * density.density, primary, 2f * density.density, normal))))
         }
     }
-    LaunchedEffect(map, viewport.satellite) { map?.changeMapType(if (viewport.satellite) MapType.SKYVIEW else MapType.NORMAL) }
+    LaunchedEffect(map, viewport.satellite) {
+        map?.apply {
+            changeMapType(if (viewport.satellite) MapType.SKYVIEW else MapType.NORMAL)
+            setPoiVisible(false)
+        }
+    }
 
     LaunchedEffect(map, viewport.topInset, viewport.bottomInset) {
         val margin = with(density) { 12.dp.roundToPx() }
+        map?.compass?.setPosition(android.view.Gravity.TOP or android.view.Gravity.LEFT,
+            margin.toFloat(), (viewport.topInset + margin).toFloat())
         map?.setSafeArea(margin, viewport.topInset + margin, margin, viewport.bottomInset + margin,
             margin, viewport.bottomInset + margin)
     }
     val walkPoints = viewport.route.takeIf { viewport.walking }
-    LaunchedEffect(map, viewport.selectedPlace, viewport.places, viewport.topInset, viewport.bottomInset, walkPoints) {
+    var previousCamera by remember(map) { mutableStateOf<com.kakao.vectormap.camera.CameraPosition?>(null) }
+    LaunchedEffect(map, viewport.selectedPlace?.id, viewport.places, viewport.topInset, viewport.bottomInset, walkPoints) {
         val readyMap = map ?: return@LaunchedEffect
         delay(200) // Wait for the sheet's new safe area before focusing the place.
         val selected = viewport.selectedPlace
-        val update = if (!walkPoints.isNullOrEmpty()) {
+        if (selected != null && previousCamera == null) previousCamera = readyMap.cameraPosition
+        val restore = previousCamera.takeIf { selected == null }
+        if (restore != null) previousCamera = null
+        val update = if (restore != null) CameraUpdateFactory.newCameraPosition(restore) else if (!walkPoints.isNullOrEmpty()) {
             CameraUpdateFactory.fitMapPoints(walkPoints.map { LatLng.from(it.latitude, it.longitude) }.toTypedArray(),
                 with(density) { 24.dp.roundToPx() }, 18)
         } else if (selected != null) {
@@ -206,11 +248,11 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
         if (map == null) {
             Box(Modifier.fillMaxSize().padding(top = with(density) { viewport.topInset.toDp() },
                 bottom = with(density) { viewport.bottomInset.toDp() }), contentAlignment = Alignment.Center) {
-                Surface(shape = MaterialTheme.shapes.large, shadowElevation = 2.dp) {
-                    Column(Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = CardDefaults.cardColors().containerColor, shadowElevation = 4.dp) {
+                    Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (failed) {
                             Text(stringResource(R.string.campus_map_error), modifier = Modifier.testTag("campus-map-error"))
-                            TextButton(onClick = onRetry) { Text(stringResource(R.string.campus_retry)) }
+                            FilledTonalButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.campus_retry)) }
                         } else {
                             LoadingIndicator(Modifier.size(40.dp))
                             Spacer(Modifier.height(8.dp))
@@ -220,20 +262,25 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
                 }
             }
         }
-        if (map != null) Surface(
+        if (map != null) CampusZoomControls(
+            onZoomIn = { map?.moveCamera(CameraUpdateFactory.zoomIn()) },
+            onZoomOut = { map?.moveCamera(CameraUpdateFactory.zoomOut()) },
             modifier = Modifier.align(Alignment.TopEnd)
                 .padding(top = with(density) { viewport.topInset.toDp() } + 8.dp, end = 12.dp),
-            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp,
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomIn()) }) {
-                    Icon(Icons.Rounded.Add, stringResource(R.string.campus_zoom_in), Modifier.size(20.dp))
-                }
-                HorizontalDivider(Modifier.width(24.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                IconButton(onClick = { map?.moveCamera(CameraUpdateFactory.zoomOut()) }) {
-                    Icon(Icons.Rounded.Remove, stringResource(R.string.campus_zoom_out), Modifier.size(20.dp))
-                }
-            }
+        )
+    }
+}
+
+@Composable
+internal fun CampusZoomControls(onZoomIn: () -> Unit, onZoomOut: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+        FilledTonalIconButton(onClick = onZoomIn, modifier = Modifier.size(48.dp),
+            shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(24.dp, 24.dp, 4.dp, 4.dp))) {
+            Icon(Icons.Rounded.Add, stringResource(R.string.campus_zoom_in), Modifier.size(20.dp))
+        }
+        FilledTonalIconButton(onClick = onZoomOut, modifier = Modifier.size(48.dp),
+            shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(4.dp, 4.dp, 24.dp, 24.dp))) {
+            Icon(Icons.Rounded.Remove, stringResource(R.string.campus_zoom_out), Modifier.size(20.dp))
         }
     }
 }
@@ -251,13 +298,6 @@ private fun originMarker(density: Float, color: Int): Bitmap {
         paint.color = color
         canvas.drawCircle(center, center, 5.75f * density, paint)
     }
-}
-
-private fun markerColor(category: CampusCategory): Int = when (category) {
-    CampusCategory.Cafe, CampusCategory.Cafeteria, CampusCategory.Restaurant -> 0xFF966039.toInt()
-    CampusCategory.OlevStop, CampusCategory.Parking -> 0xFF426F91.toInt()
-    CampusCategory.Hospital, CampusCategory.SportsField -> 0xFF407568.toInt()
-    else -> 0xFF586B78.toInt()
 }
 
 private fun placeMarker(density: Density, glyph: Painter, fill: Int, ink: Int, selected: Boolean): Bitmap {

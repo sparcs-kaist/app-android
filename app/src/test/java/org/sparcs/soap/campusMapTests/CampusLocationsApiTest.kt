@@ -40,6 +40,16 @@ class CampusLocationsApiTest {
         assertNull(child.toPlace(null))
         val full = api.detail(place.id).toPlace(parent)!!
         assertTrue(full.matches("커피"))
-        assertEquals("09:00 – 17:00", full.hoursNote)
+        assertEquals(7, full.hours.size)
+        assertEquals(540, full.hours.first().intervals.single().opens)
+        assertEquals(1020, full.hours.first().intervals.single().closes)
+        val sparse = com.google.gson.Gson().fromJson(
+            """{"id":"child","notes":{"summary":"Coffee shop","floor":"1F","phone_number":42}}""",
+            org.sparcs.soap.app.features.campusMap.LocationDto::class.java
+        ).mergeDetail(full)
+        assertEquals("Coffee shop", sparse.description)
+        assertEquals("1F", sparse.floor)
+        assertNull(sparse.phone)
+        assertEquals(full.hours, sparse.hours)
     }
 }

@@ -36,7 +36,7 @@
     <string name="campus_print">인쇄소</string>
     <string name="campus_satellite">위성 지도</string>
     <string name="campus_standard">일반 지도</string>
-    <string name="campus_recenter">기준 위치로 이동</string>
+    <string name="campus_recenter">내 위치</string>
     <string name="campus_zoom_in">지도 확대</string>
     <string name="campus_zoom_out">지도 축소</string>
     <string name="campus_loading">지도를 불러오는 중이에요</string>
@@ -82,6 +82,9 @@
     <string name="campus_helpful">도움돼요 %1$d</string>
     <string name="campus_departures">OLEV 출발 시간</string>
     <string name="campus_schedule_preview">예시 시간표 · 실시간 도착 정보가 아니에요</string>
+    <string name="campus_bus_due">잠시 후 출발</string>
+    <string name="campus_bus_in_minutes">%1$d분 후 출발</string>
+    <string name="campus_bus_at">%1$s 출발</string>
     <string name="campus_next">다음 출발</string>
     <string name="campus_scheduled">이후 출발</string>
     <string name="campus_no_departures">예정된 운행이 없어요</string>
@@ -95,7 +98,7 @@
     <string name="campus_no_handler">연결할 앱을 찾을 수 없어요</string>
     <string name="campus_sample_notice">메뉴·리뷰·위치·시간은 UI 확인용 예시예요.</string>
     <string-array name="campus_weekdays"><item>월요일</item><item>화요일</item><item>수요일</item><item>목요일</item><item>금요일</item><item>토요일</item><item>일요일</item></string-array>
-    <string name="campus_map_offline">앱에 저장된 캠퍼스 장소를 표시하고 있어요.</string>
+    <string name="campus_map_offline">기기에 저장된 장소를 표시해요</string>
     <string name="campus_walk_attribution">인근 보행로 기준 예상 시간 · © OpenStreetMap 기여자</string>
     <string name="campus_detail_load_error">상세 정보를 불러오지 못했습니다. 장소를 다시 열면 재시도합니다.</string>
     <string name="campus_walk_from">출발 장소 선택</string>
@@ -104,4 +107,36 @@
     <string name="campus_walk_external">카카오맵에서 도보로 보기</string>
     <string name="campus_walk_limit">오늘의 무료 도보 경로 조회 한도에 도달했어요.</string>
     <string name="campus_walk_error">지금은 Buddy에서 도보 경로를 불러올 수 없어요.</string>
+    <string-array name="campus_review_order">
+        <item>최신순</item>
+        <item>추천순</item>
+        <item>별점 높은 순</item>
+        <item>별점 낮은 순</item>
+    </string-array>
+    <string name="campus_take_photo">사진 촬영</string>
+    <string name="campus_camera_unavailable">카메라를 열 수 없어요</string>
+    <string name="campus_review_local">작성한 리뷰는 이 지도를 열어 둔 동안만 저장돼요.</string>
+    <string name="campus_average_rating">평점 %1$.1f점</string>
+    <string name="campus_menu_from">%1$,d원부터</string>
+    <string name="campus_selected_stop">선택한 정류장</string>
+    <string name="campus_bus_on_leg">시간표상 다음 정류장으로 이동 중인 버스</string>
+    <string name="campus_menu_sample">예시 메뉴와 가격이에요</string>
+    <string name="campus_less">접기</string>
+    <string name="campus_full_menu">전체 메뉴</string>
+    <string name="campus_departed">출발함</string>
+    <string name="campus_server_unavailable">서버에서 학교 장소를 불러오지 못했어요.</string>
+    <string name="campus_all_reviews">전체 평점 및 리뷰</string>
+    <string name="campus_place_photos">장소 사진</string>
+    <string name="campus_bundled_details">장소 정보에는 앱에 저장된 예시 설명과 운영시간이 포함될 수 있어요.</string>
+    <string name="campus_summary_hours">운영시간</string>
+    <string name="campus_summary_rating">평점</string>
+    <string name="campus_summary_unrated">평가 전</string>
+    <string name="campus_summary_price">최저 가격</string>
+    <string name="campus_summary_won">%1$,d원</string>
+    <string name="campus_summary_code">건물 코드</string>
+    <string name="campus_summary_stars">★ %1$.1f</string>
+    <plurals name="campus_summary_ratings">
+        <item quantity="one">평가 %1$d건</item>
+        <item quantity="other">평가 %1$d건</item>
+    </plurals>
 </resources>

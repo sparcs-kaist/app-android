@@ -36,7 +36,7 @@
     <string name="campus_print">Print shop</string>
     <string name="campus_satellite">Satellite map</string>
     <string name="campus_standard">Standard map</string>
-    <string name="campus_recenter">Center on reference location</string>
+    <string name="campus_recenter">My location</string>
     <string name="campus_zoom_in">Zoom in</string>
     <string name="campus_zoom_out">Zoom out</string>
     <string name="campus_loading">Loading map</string>
@@ -82,6 +82,9 @@
     <string name="campus_helpful">Helpful (%1$d)</string>
     <string name="campus_departures">OLEV departures</string>
     <string name="campus_schedule_preview">Sample timetable · Scheduled times only</string>
+    <string name="campus_bus_due">Bus due now</string>
+    <string name="campus_bus_in_minutes">Next bus in %1$d min</string>
+    <string name="campus_bus_at">Next bus · %1$s</string>
     <string name="campus_next">Next departure</string>
     <string name="campus_scheduled">Later departure</string>
     <string name="campus_no_departures">No scheduled departures</string>
@@ -103,7 +106,7 @@
         <item>Saturday</item>
         <item>Sunday</item>
     </string-array>
-    <string name="campus_map_offline">Showing saved campus places</string>
+    <string name="campus_map_offline">Showing places saved on this device</string>
     <string name="campus_walk_attribution">Nearby paths · estimated time · © OpenStreetMap contributors</string>
     <string name="campus_detail_load_error">Could not load place details. Reopen the place to retry.</string>
     <string name="campus_walk_from">Choose a starting place</string>
@@ -112,4 +115,36 @@
     <string name="campus_walk_external">Walk with KakaoMap</string>
     <string name="campus_walk_limit">Today’s free walking route limit has been reached.</string>
     <string name="campus_walk_error">Walking directions are currently unavailable in Buddy.</string>
+    <string-array name="campus_review_order">
+        <item>Most recent</item>
+        <item>Most helpful</item>
+        <item>Highest rating</item>
+        <item>Lowest rating</item>
+    </string-array>
+    <string name="campus_take_photo">Take photo</string>
+    <string name="campus_camera_unavailable">Camera unavailable</string>
+    <string name="campus_review_local">Reviews are kept only while this map is open.</string>
+    <string name="campus_average_rating">%1$.1f out of 5</string>
+    <string name="campus_menu_from">From ₩%1$,d</string>
+    <string name="campus_selected_stop">Selected stop</string>
+    <string name="campus_bus_on_leg">Scheduled bus toward the next stop</string>
+    <string name="campus_menu_sample">Sample menu and prices</string>
+    <string name="campus_less">Show less</string>
+    <string name="campus_full_menu">Full menu</string>
+    <string name="campus_departed">Departed</string>
+    <string name="campus_server_unavailable">Campus places could not be loaded from the server.</string>
+    <string name="campus_all_reviews">All ratings and reviews</string>
+    <string name="campus_place_photos">Place photos</string>
+    <string name="campus_bundled_details">Place details may include sample descriptions and schedules bundled with the app.</string>
+    <string name="campus_summary_hours">HOURS</string>
+    <string name="campus_summary_rating">RATING</string>
+    <string name="campus_summary_unrated">Not rated</string>
+    <string name="campus_summary_price">FROM</string>
+    <string name="campus_summary_won">₩%1$,d</string>
+    <string name="campus_summary_code">CODE</string>
+    <string name="campus_summary_stars">★ %1$.1f</string>
+    <plurals name="campus_summary_ratings">
+        <item quantity="one">%1$d RATING</item>
+        <item quantity="other">%1$d RATINGS</item>
+    </plurals>
 </resources>

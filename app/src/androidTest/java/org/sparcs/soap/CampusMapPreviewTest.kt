@@ -32,7 +32,7 @@ class CampusMapPreviewTest {
             screenshot("campus-map-overview")
             compose.onNodeWithTag("campus-map-ready").assertExists()
             compose.onNodeWithTag("campus-place-N11").performClick()
-            compose.onNodeWithTag("campus-detail-name").assertTextEquals("학생식당")
+            compose.onNodeWithTag("campus-detail-name").assertTextEquals(if (context.resources.configuration.locales[0].language == "ko") "학생식당" else "Cafeteria")
             screenshot("campus-map-building")
             compose.onNodeWithContentDescription(context.getString(R.string.campus_detail_expand)).performClick()
             screenshot("campus-map-details")
@@ -41,7 +41,7 @@ class CampusMapPreviewTest {
             compose.waitUntil(30_000) {
                 compose.onAllNodesWithTag("campus-map-ready").fetchSemanticsNodes().isNotEmpty()
             }
-            compose.onNodeWithTag("campus-detail-name").assertTextEquals("학생식당")
+            compose.onNodeWithTag("campus-detail-name").assertTextEquals(if (context.resources.configuration.locales[0].language == "ko") "학생식당" else "Cafeteria")
             screenshot("campus-map-recreated")
             compose.onNodeWithContentDescription(context.getString(R.string.campus_detail_close)).performClick()
             compose.onNodeWithTag("campus-filter-Olev").performClick()

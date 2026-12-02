@@ -1,9 +1,15 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package org.sparcs.soap.app.features.campusMap.detail
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import org.sparcs.soap.app.features.campusMap.components.CampusPlaceIcon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import org.sparcs.soap.app.features.campusMap.components.displayName
 import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.CampusMapViewModel
 import org.sparcs.soap.app.features.campusMap.CampusPlace
@@ -26,29 +33,37 @@ internal fun CampusWalkDialog(end: CampusPlace, model: CampusMapViewModel, actio
     var error by rememberSaveable { mutableIntStateOf(0) }
     val external = error != 0
     val scope = rememberCoroutineScope()
-    AlertDialog(onDismissRequest = close, title = { Text(stringResource(R.string.campus_walk_from)) },
+    AlertDialog(onDismissRequest = close, shape = MaterialTheme.shapes.extraLarge,
+        icon = { Icon(Icons.AutoMirrored.Rounded.DirectionsWalk, null) },
+        title = { Text(stringResource(R.string.campus_walk_from), style = MaterialTheme.typography.headlineSmallEmphasized) },
         text = {
-            Column {
-                OutlinedTextField(value = start?.name ?: query, onValueChange = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = start?.displayName ?: query, onValueChange = {
                     startId = null
                     query = it
                     error = 0
-                }, singleLine = true, enabled = !pending, label = { Text(stringResource(R.string.campus_search)) })
-                if (start == null) LazyColumn(Modifier.heightIn(max = 240.dp)) {
-                    items(model.search(query).filter { it.coordinate != end.coordinate }, key = { it.id }) { place ->
-                        ListItem(headlineContent = { Text(place.name) }, supportingContent = { Text(place.locationCode.orEmpty()) },
-                            modifier = Modifier.clickable { startId = place.id })
+                }, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, singleLine = true, enabled = !pending, label = { Text(stringResource(R.string.campus_search)) })
+                if (start == null) {
+                    val results = model.search(query).filter { it.coordinate != end.coordinate }
+                    LazyColumn(Modifier.heightIn(max = 240.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        itemsIndexed(results, key = { _, place -> place.id }) { index, place ->
+                            ListItem(headlineContent = { Text(place.displayName) },
+                                leadingContent = { CampusPlaceIcon(place) },
+                                supportingContent = place.locationCode?.let { code -> { Text(code) } },
+                                modifier = Modifier.clip(ListItemDefaults.segmentedShapes(index, results.size).shape)
+                                    .clickable { startId = place.id })
+                        }
                     }
                 } else TextButton(onClick = { query = ""; startId = null; error = 0 }, enabled = !pending) {
                     Text(stringResource(R.string.campus_walk_change))
                 }
-                if (pending) LinearProgressIndicator(Modifier.fillMaxWidth())
-                if (error != 0) Text(stringResource(error))
+                if (pending) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+                if (error != 0) Text(stringResource(error), color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
-            TextButton(enabled = start != null && !pending, onClick = {
-                if (start == null || pending) return@TextButton
+            Button(shapes = ButtonDefaults.shapes(), enabled = start != null && !pending, onClick = {
+                if (start == null || pending) return@Button
                 if (external) {
                     actions.directions(start, end)
                     close()

@@ -38,7 +38,14 @@ data class CampusPlace(
     val hoursNote: String? = null,
     val phone: String? = null,
     val floor: String? = null,
+    val priority: Int = 1,
+    val hasSampleDetails: Boolean = false,
+    val descriptionKo: String? = null,
+    val hoursNoteKo: String? = null,
 ) {
+    fun localizedName(language: String): String =
+        if (language == "ko" || nameEn.isBlank()) name else nameEn
+
     val coordinate get() = CampusCoordinate(latitude, longitude)
     val locationCode get() = code ?: buildingCode
     val displayFloor get() = floor?.removePrefix("${locationCode} ")
@@ -77,7 +84,7 @@ enum class CampusFilter(val categories: Set<CampusCategory>) {
 }
 
 @Keep
-data class CampusMenu(val placeId: String, val cafeteria: Boolean, val sections: List<CampusMenuSection>)
+data class CampusMenu(val placeId: String, val cafeteria: Boolean, val sections: List<CampusMenuSection>, val sampleNameEn: String? = null)
 @Keep
 data class CampusMenuSection(val title: String, val serving: String? = null, val items: List<CampusMenuItem>)
 @Keep
@@ -104,6 +111,13 @@ data class CampusOlevStop(val placeId: String, val offset: Int, val path: List<C
 @Keep
 data class CampusOlevTimetable(val departures: List<Int> = emptyList(), val stops: List<CampusOlevStop> = emptyList()) {
     /** Weekday schedule only; demo offsets are not live bus arrival estimates. */
+    fun daySchedule(placeId: String, now: LocalDateTime): List<LocalDateTime> {
+        val stop = stops.firstOrNull { it.placeId == placeId } ?: return emptyList()
+        var day = now.toLocalDate()
+        while (day.dayOfWeek.value > 5) day = day.plusDays(1)
+        return departures.sorted().map { day.atStartOfDay().plusMinutes((it + stop.offset).toLong()) }
+    }
+
     fun upcoming(placeId: String, now: LocalDateTime, limit: Int = 3): List<LocalDateTime> {
         val stop = stops.firstOrNull { it.placeId == placeId } ?: return emptyList()
         return (0L..7L).flatMap { offset ->
@@ -113,18 +127,26 @@ data class CampusOlevTimetable(val departures: List<Int> = emptyList(), val stop
         }.filter { it > now }.take(limit)
     }
 
-    fun busPositions(now: LocalDateTime): List<CampusCoordinate> {
+    private fun activeLegs(now: LocalDateTime): List<Pair<Int, Double>> {
         if (now.dayOfWeek.value > 5 || stops.size < 2) return emptyList()
         val minute = now.hour * 60 + now.minute + now.second / 60.0
         return departures.mapNotNull { departure ->
             val elapsed = minute - departure
             val index = stops.indexOfLast { it.offset <= elapsed }
             if (index < 0 || index >= stops.lastIndex) return@mapNotNull null
+            index to (elapsed - stops[index].offset)
+        }
+    }
+
+    fun occupiedStops(now: LocalDateTime) = activeLegs(now).map { stops[it.first].placeId }.toSet()
+
+    fun busPositions(now: LocalDateTime): List<CampusCoordinate> =
+        activeLegs(now).mapNotNull { (index, minutesOnLeg) ->
             val from = stops[index]
             val duration = stops[index + 1].offset - from.offset
             if (duration <= 0 || from.path.size < 2) return@mapNotNull null
             val lengths = from.path.zipWithNext { a, b -> a.distanceTo(b) }
-            var remaining = lengths.sum() * ((elapsed - from.offset) / duration).coerceIn(0.0, 1.0)
+            var remaining = lengths.sum() * (minutesOnLeg / duration).coerceIn(0.0, 1.0)
             for (i in lengths.indices) {
                 if (remaining <= lengths[i] || i == lengths.lastIndex) {
                     val fraction = if (lengths[i] == 0.0) 0.0 else (remaining / lengths[i]).coerceIn(0.0, 1.0)
@@ -136,7 +158,6 @@ data class CampusOlevTimetable(val departures: List<Int> = emptyList(), val stop
             }
             null
         }
-    }
 }
 
 @Keep
@@ -157,4 +178,6 @@ data class CampusMapViewport(
     val route: List<CampusCoordinate> = emptyList(),
     val buses: List<CampusCoordinate> = emptyList(),
     val walking: Boolean = false,
+    val showOrigin: Boolean = true,
+    val showAllPriorities: Boolean = true,
 )

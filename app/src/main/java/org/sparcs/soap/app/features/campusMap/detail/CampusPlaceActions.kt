@@ -11,7 +11,7 @@ import org.sparcs.soap.R
 import org.sparcs.soap.app.features.campusMap.CampusPlace
 
 internal class CampusPlaceActions(private val context: Context) {
-    private fun link(place: CampusPlace) = "https://map.kakao.com/link/map/${Uri.encode(place.name)},${place.latitude},${place.longitude}"
+    private fun link(place: CampusPlace) = "https://map.kakao.com/link/map/${Uri.encode(place.localizedName(context.resources.configuration.locales[0].language))},${place.latitude},${place.longitude}"
     private fun launch(intent: Intent) {
         try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
             Toast.makeText(context, R.string.campus_no_handler, Toast.LENGTH_SHORT).show()
@@ -21,7 +21,7 @@ internal class CampusPlaceActions(private val context: Context) {
     fun directions(start: CampusPlace, end: CampusPlace) {
         val route = Uri.parse("https://map.kakao.com/link/by/walk").buildUpon()
         for (place in listOf(start, end)) {
-            route.appendEncodedPath("${Uri.encode(place.name)},${place.latitude},${place.longitude}")
+            route.appendEncodedPath("${Uri.encode(place.localizedName(context.resources.configuration.locales[0].language))},${place.latitude},${place.longitude}")
         }
         launch(Intent(Intent.ACTION_VIEW, route.build()))
     }
@@ -30,13 +30,13 @@ internal class CampusPlaceActions(private val context: Context) {
         launch(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
     }
     fun share(place: CampusPlace) = launch(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${place.name}\n${link(place)}")
+        type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${place.localizedName(context.resources.configuration.locales[0].language)}\n${link(place)}")
     }, context.getString(R.string.campus_share)))
     fun copy(place: CampusPlace) {
         context.getSystemService(ClipboardManager::class.java)
-            .setPrimaryClip(ClipData.newPlainText(place.name, "${place.name}\n${link(place)}"))
+            .setPrimaryClip(ClipData.newPlainText(place.localizedName(context.resources.configuration.locales[0].language), "${place.localizedName(context.resources.configuration.locales[0].language)}\n${link(place)}"))
         Toast.makeText(context, R.string.campus_copied, Toast.LENGTH_SHORT).show()
     }
     fun report(place: CampusPlace) = launch(Intent(Intent.ACTION_SENDTO,
-        Uri.parse("mailto:buddy@sparcs.org?subject=${Uri.encode("지도 정보: ${place.name}")}&body=${Uri.encode(link(place))}")))
+        Uri.parse("mailto:buddy@sparcs.org?subject=${Uri.encode("지도 정보: ${place.localizedName(context.resources.configuration.locales[0].language)}")}&body=${Uri.encode(link(place))}")))
 }
