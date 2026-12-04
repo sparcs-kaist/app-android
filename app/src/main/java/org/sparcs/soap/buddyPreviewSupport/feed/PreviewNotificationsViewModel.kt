@@ -19,6 +19,7 @@ class PreviewNotificationsViewModel(
         private set
     override val isRefreshing: Boolean = false
     override val isLoadingMore: Boolean = false
+    override val loadMoreFailed: Boolean = false
     override val hasUnread: Boolean get() = notifications.any { !it.isRead }
     override var alertState: AlertState? = null
     override var isAlertPresented: Boolean = false
@@ -26,6 +27,7 @@ class PreviewNotificationsViewModel(
     override fun load() {}
     override fun refresh() {}
     override fun loadMoreIfNeeded(notification: InboxNotification) {}
+    override fun retryLoadMore() {}
     override fun open(notification: InboxNotification): Destination? {
         markRead(notification)
         return null

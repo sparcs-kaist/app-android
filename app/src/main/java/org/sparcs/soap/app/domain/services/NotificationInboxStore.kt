@@ -74,9 +74,13 @@ class NotificationInboxStore @Inject constructor(
     @Volatile private var isAuthenticated = false
     // Changes whenever you sign in or out, so a count fetched for a session that has ended is dropped.
     @Volatile private var session = 0
-    // Changes whenever notifications are marked read, so a count fetched before that is dropped
-    // rather than bringing back what was just read.
+    // Changes whenever marking notifications read starts or finishes, so a count fetched across
+    // either is dropped: the server may have counted before the read reached it.
     @Volatile private var readGeneration = 0
+    // How many marks are on their way to the server. A count isn't fetched meanwhile, as it could
+    // still include them; it is fetched once they have all arrived.
+    @Volatile private var readsInFlight = 0
+    @Volatile private var refreshAfterReads = false
 
     init {
         scope.launch {
@@ -99,30 +103,57 @@ class NotificationInboxStore @Inject constructor(
 
     override suspend fun refreshNow() {
         if (!isAuthenticated) return
+        if (readsInFlight > 0) {
+            refreshAfterReads = true
+            return
+        }
         val fetchedSession = session
         val fetchedGeneration = readGeneration
-        try {
-            val count = repository.fetchUnreadCount()
-            if (session == fetchedSession && readGeneration == fetchedGeneration) _unreadCount.value = count
+        val count = try {
+            repository.fetchUnreadCount()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Timber.e(e, "[NotificationInboxStore] Failed to fetch unread notifications")
+            return
+        }
+        if (session != fetchedSession) return
+        if (readGeneration == fetchedGeneration) {
+            _unreadCount.value = count
+        } else if (readsInFlight > 0) {
+            refreshAfterReads = true
+        } else {
+            // Something was marked read while this was fetched, and it has reached the server since.
+            refreshNow()
         }
     }
 
     override suspend fun markRead(id: String, wasUnread: Boolean) {
+        readsInFlight += 1
         readGeneration += 1
         if (wasUnread) _unreadCount.update { maxOf(0, it - 1) }
+        var error: Exception? = null
         try {
             repository.markRead(id)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Timber.e(e, "[NotificationInboxStore] Failed to mark a notification read")
-            refreshNow()
-            throw e
+            error = e
+        } finally {
+            readsInFlight -= 1
+            readGeneration += 1
         }
+        // A failed mark leaves the server's count as it was, so the lowered one is replaced with it.
+        if (error != null || refreshAfterReads) {
+            if (readsInFlight == 0) {
+                refreshAfterReads = false
+                refreshNow()
+            } else {
+                refreshAfterReads = true
+            }
+        }
+        error?.let { throw it }
     }
 
     override suspend fun markAllRead() {

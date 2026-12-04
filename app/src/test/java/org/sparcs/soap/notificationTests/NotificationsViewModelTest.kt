@@ -1,5 +1,6 @@
 package org.sparcs.soap.notificationTests
 
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,9 +27,12 @@ class NotificationsViewModelTest {
     private class FakeRepository : NotificationInboxRepositoryProtocol {
         val pages = mutableListOf<Result<InboxNotificationPage>>()
         val requestedCursors = mutableListOf<String?>()
+        var gate: CompletableDeferred<Unit>? = null
         override suspend fun fetchNotifications(cursor: String?, limit: Int): InboxNotificationPage {
             requestedCursors += cursor
-            return pages.removeAt(0).getOrThrow()
+            val page = pages.removeAt(0)
+            gate?.await()
+            return page.getOrThrow()
         }
         override suspend fun fetchUnreadCount(): Int = 0
         override suspend fun markRead(id: String) {}
@@ -86,6 +90,7 @@ class NotificationsViewModelTest {
 
     @Test fun `opening an unread notification marks it read and returns where it leads`() {
         repository.pages += Result.success(InboxNotificationPage(listOf(notification("1")), null))
+        store.unreadCount.value = 1
         val viewModel = viewModel()
         viewModel.load()
 
@@ -95,7 +100,7 @@ class NotificationsViewModelTest {
         assertEquals(Destination.FeedPost("post-1", null), destination)
         assertFalse(viewModel.hasUnread)
         assertEquals(listOf("1" to true), store.markedRead)
-        assertEquals(1, store.unreadCount.value)
+        assertEquals(0, store.unreadCount.value)
     }
 
     @Test fun `a failed mark-read shows the notification unread again`() {
@@ -123,6 +128,59 @@ class NotificationsViewModelTest {
         viewModel.markAllRead()
         assertFalse(viewModel.hasUnread)
         assertEquals(0, store.unreadCount.value)
+    }
+
+    @Test fun `Mark All as Read is on while the badge counts unread ones not loaded yet`() {
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("2", isRead = true)), "2"))
+        store.unreadCount.value = 1
+        val viewModel = viewModel()
+        viewModel.load()
+
+        assertTrue(viewModel.hasUnread)
+    }
+
+    @Test fun `a refresh fetched before a notification was read keeps it read`() {
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("2"), notification("1")), null))
+        val viewModel = viewModel()
+        viewModel.load()
+
+        repository.gate = CompletableDeferred()
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("2"), notification("1")), null))
+        viewModel.refresh()
+        viewModel.markRead(viewModel.notifications.first { it.id == "1" })
+        repository.gate!!.complete(Unit)
+
+        assertEquals(listOf(false, true), viewModel.notifications.map { it.isRead })
+    }
+
+    @Test fun `a page fetched before Mark All as Read shows read`() {
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("2")), "2"))
+        val viewModel = viewModel()
+        viewModel.load()
+
+        repository.gate = CompletableDeferred()
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("1")), null))
+        viewModel.loadMoreIfNeeded(viewModel.notifications.last())
+        viewModel.markAllRead()
+        repository.gate!!.complete(Unit)
+
+        assertTrue(viewModel.notifications.all { it.isRead })
+    }
+
+    @Test fun `a page that failed to load can be tried again`() {
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("2")), "2"))
+        repository.pages += Result.failure(Exception("offline"))
+        repository.pages += Result.success(InboxNotificationPage(listOf(notification("1")), null))
+        val viewModel = viewModel()
+        viewModel.load()
+
+        viewModel.loadMoreIfNeeded(viewModel.notifications.last())
+        assertTrue(viewModel.loadMoreFailed)
+
+        viewModel.retryLoadMore()
+        assertFalse(viewModel.loadMoreFailed)
+        assertEquals(listOf(null, "2", "2"), repository.requestedCursors)
+        assertEquals(listOf("2", "1"), viewModel.notifications.map { it.id })
     }
 
     @Test fun `notifications are grouped by day, newest first`() {

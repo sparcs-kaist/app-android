@@ -25,6 +25,8 @@ interface NotificationsViewModelProtocol {
     val notifications: List<InboxNotification>
     val isRefreshing: Boolean
     val isLoadingMore: Boolean
+    /** Whether the last attempt to load the next page failed, so it can be tried again. */
+    val loadMoreFailed: Boolean
     val hasUnread: Boolean
     var alertState: AlertState?
     var isAlertPresented: Boolean
@@ -33,6 +35,8 @@ interface NotificationsViewModelProtocol {
     fun refresh()
     /** Loads the next page once [notification], the last one shown, appears. */
     fun loadMoreIfNeeded(notification: InboxNotification)
+    /** Loads the page that failed to load. */
+    fun retryLoadMore()
     /** Marks [notification] read and returns where it leads, without waiting for the server. */
     fun open(notification: InboxNotification): InboxNotification.Destination?
     fun markRead(notification: InboxNotification)
@@ -60,15 +64,33 @@ class NotificationsViewModel @Inject constructor(
         private set
     override var isLoadingMore: Boolean by mutableStateOf(false)
         private set
+    override var loadMoreFailed: Boolean by mutableStateOf(false)
+        private set
     override var alertState: AlertState? by mutableStateOf(null)
     override var isAlertPresented: Boolean by mutableStateOf(false)
 
-    override val hasUnread: Boolean get() = notifications.any { !it.isRead }
+    // The badge's count covers pages not loaded yet, so it counts too.
+    private var unreadCount by mutableStateOf(0)
+    override val hasUnread: Boolean get() = unreadCount > 0 || notifications.any { !it.isRead }
 
     private var nextCursor: String? = null
     // Changes whenever the list is loaded afresh, so a page fetched for the list it replaced is
     // dropped rather than appended to the new one.
     private var listGeneration = 0
+    // Notifications marked read here. A page fetched before the server took that in still has them
+    // unread, so they are shown read whatever a page says. Nothing becomes unread again.
+    private val readHere = mutableSetOf<String>()
+    // Goes up whenever every notification is marked read, so a page fetched before is shown read.
+    private var allReadGeneration = 0
+
+    init {
+        viewModelScope.launch { store.unreadCount.collect { unreadCount = it } }
+    }
+
+    private fun List<InboxNotification>.withReadsHere(fetchedAllReadGeneration: Int): List<InboxNotification> {
+        val allRead = fetchedAllReadGeneration != allReadGeneration
+        return map { if (!it.isRead && (allRead || it.id in readHere)) it.copy(isRead = true) else it }
+    }
 
     override fun load() {
         if (state is ViewState.Error) state = ViewState.Loading
@@ -86,11 +108,13 @@ class NotificationsViewModel @Inject constructor(
     private suspend fun fetchFirstPage() {
         listGeneration += 1
         val generation = listGeneration
+        val fetchedAllReadGeneration = allReadGeneration
         try {
             val page = repository.fetchNotifications(cursor = null, limit = PAGE_SIZE)
             if (generation != listGeneration) return
-            notifications = page.items
+            notifications = page.items.withReadsHere(fetchedAllReadGeneration)
             nextCursor = page.nextCursor
+            loadMoreFailed = false
             state = ViewState.Loaded
         } catch (e: CancellationException) {
             throw e
@@ -110,22 +134,34 @@ class NotificationsViewModel @Inject constructor(
 
     override fun loadMoreIfNeeded(notification: InboxNotification) {
         val cursor = nextCursor ?: return
-        if (notification.id != notifications.lastOrNull()?.id || isLoadingMore) return
+        if (notification.id != notifications.lastOrNull()?.id) return
+        loadMore(cursor)
+    }
+
+    override fun retryLoadMore() {
+        loadMore(nextCursor ?: return)
+    }
+
+    private fun loadMore(cursor: String) {
+        if (isLoadingMore) return
         isLoadingMore = true
+        loadMoreFailed = false
         val generation = listGeneration
+        val fetchedAllReadGeneration = allReadGeneration
         viewModelScope.launch {
             try {
                 val page = repository.fetchNotifications(cursor = cursor, limit = PAGE_SIZE)
                 // Refreshed in the meantime: this page belongs to the list that was replaced.
                 if (generation != listGeneration) return@launch
                 val shown = notifications.map { it.id }.toSet()
-                notifications = notifications + page.items.filterNot { it.id in shown }
+                notifications = notifications + page.items.filterNot { it.id in shown }.withReadsHere(fetchedAllReadGeneration)
                 nextCursor = page.nextCursor
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (generation != listGeneration) return@launch
                 Timber.e(e, "[NotificationsViewModel] Failed to load more notifications")
+                loadMoreFailed = true
                 alertState = e.toAlertState(R.string.inbox_error_load_more)
                 isAlertPresented = true
             } finally {
@@ -143,6 +179,7 @@ class NotificationsViewModel @Inject constructor(
     override fun markRead(notification: InboxNotification) {
         if (notification.isRead || notifications.firstOrNull { it.id == notification.id }?.isRead != false) return
         setRead(notification.id, true)
+        readHere += notification.id
         viewModelScope.launch {
             try {
                 store.markRead(notification.id, wasUnread = true)
@@ -150,6 +187,7 @@ class NotificationsViewModel @Inject constructor(
                 throw e
             } catch (_: Exception) {
                 // The server still counts it, so the list shows it unread again, matching the badge.
+                readHere -= notification.id
                 setRead(notification.id, false)
             }
         }
@@ -159,6 +197,7 @@ class NotificationsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 store.markAllRead()
+                allReadGeneration += 1
                 notifications = notifications.map { it.copy(isRead = true) }
                 analyticsService.logEvent(NotificationsViewEvent.MarkedAllRead)
             } catch (e: CancellationException) {
