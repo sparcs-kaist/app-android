@@ -39,11 +39,11 @@ internal fun CampusOlevArrivals(place: CampusPlace, timetable: CampusOlevTimetab
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("campus-olev-arrivals")) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             CampusDetailHeading(stringResource(R.string.campus_departures))
-            if (timetable.departures.isNotEmpty()) Text(stringResource(R.string.campus_schedule_preview), style = MaterialTheme.typography.bodySmall)
-            if (arrivals.isEmpty()) Text(stringResource(R.string.campus_no_departures))
+            if (timetable.departures.isNotEmpty()) Text(stringResource(R.string.campus_schedule_preview), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodySmall)
+            if (arrivals.isEmpty()) Text(stringResource(R.string.campus_no_departures), Modifier.padding(horizontal = 8.dp))
             arrivals.firstOrNull()?.let {
                 Text(it.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
-                    style = MaterialTheme.typography.labelMedium)
+                    modifier = Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.labelMedium)
             }
         }
         LazyRow(
@@ -83,7 +83,7 @@ internal fun CampusOlevStops(selectedId: String, model: CampusMapViewModel, now:
     val stops = timetable.stops.mapNotNull { model.place(it.placeId) }
     val inTransit = timetable.occupiedStops(now)
     if (stops.none { it.id == selectedId }) return
-    CampusDetailSection(stringResource(R.string.campus_stops)) {
+    CampusDetailSection(stringResource(R.string.campus_stops), contained = false) {
         Column {
             stops.forEachIndexed { index, stop ->
                 val selected = stop.id == selectedId

@@ -44,11 +44,12 @@ internal fun CampusReviews(place: CampusPlace, model: CampusMapViewModel) {
     var editing by rememberSaveable(place.id) { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CampusDetailHeading(stringResource(R.string.campus_reviews))
-        if (reviews.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (reviews.isNotEmpty()) Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.Star, null, tint = MaterialTheme.colorScheme.primary)
             Text(String.format(Locale.getDefault(), "%.1f", reviews.map { it.rating }.average()), style = MaterialTheme.typography.headlineMediumEmphasized)
             Text(stringResource(R.string.campus_review_count, reviews.size), style = MaterialTheme.typography.bodySmall)
-        } else Text(stringResource(R.string.campus_review_empty), style = MaterialTheme.typography.bodyMedium)
+        } else Text(stringResource(R.string.campus_review_empty), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
         if (acceptsReviews) CampusRatingPicker(mine?.rating ?: 0) { value ->
             model.saveReview(place.id, value, mine?.text.orEmpty(), mine?.photos.orEmpty())
         }
@@ -243,7 +244,7 @@ private fun CampusReviewList(reviews: List<CampusReview>, onUpvote: (String) -> 
     }
     sorted.filter { it.text.isNotBlank() || it.photos.isNotEmpty() }.take(limit).forEach { review ->
         Card(Modifier.fillMaxWidth().testTag("campus-review-${review.id}"), shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = CardDefaults.cardColors().containerColor)) {
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(review.author, style = MaterialTheme.typography.titleSmall)

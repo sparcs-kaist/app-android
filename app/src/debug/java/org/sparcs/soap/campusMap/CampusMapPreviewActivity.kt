@@ -30,7 +30,7 @@ class CampusMapPreviewActivity : ComponentActivity() {
         })[CampusMapViewModel::class.java]
         setContent {
             Theme {
-                CampusMapScreen(model, onClose = { finish() })
+                CampusMapScreen(model)
             }
         }
     }

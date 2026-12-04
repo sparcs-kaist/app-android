@@ -266,7 +266,8 @@ private fun CampusMapInstance(viewport: CampusMapViewport, modifier: Modifier, o
             onZoomIn = { map?.moveCamera(CameraUpdateFactory.zoomIn()) },
             onZoomOut = { map?.moveCamera(CameraUpdateFactory.zoomOut()) },
             modifier = Modifier.align(Alignment.TopEnd)
-                .padding(top = with(density) { viewport.topInset.toDp() } + 8.dp, end = 12.dp),
+                // Below the layers button the screen places at this corner.
+                .padding(top = with(density) { viewport.topInset.toDp() } + 64.dp, end = 12.dp),
         )
     }
 }

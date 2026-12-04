@@ -139,4 +139,6 @@
         <item quantity="one">평가 %1$d건</item>
         <item quantity="other">평가 %1$d건</item>
     </plurals>
+    <string name="campus_walk_estimate">%1$s · %2$d분</string>
+    <string name="campus_details">상세 정보</string>
 </resources>

@@ -26,8 +26,9 @@ internal fun CampusMenuSection(menu: CampusMenu) {
         mutableIntStateOf(menu.sections.indexOfFirst { it.title == meal }.coerceAtLeast(0))
     }
     var expanded by rememberSaveable(menu.placeId) { mutableStateOf(false) }
-    CampusDetailSection(stringResource(if (menu.cafeteria) R.string.campus_today_menu else R.string.campus_menu)) {
-        Text(stringResource(R.string.campus_menu_sample), style = MaterialTheme.typography.bodySmall)
+    CampusDetailSection(stringResource(if (menu.cafeteria) R.string.campus_today_menu else R.string.campus_menu), contained = false) {
+        Text(stringResource(R.string.campus_menu_sample), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 8.dp))
         if (menu.cafeteria && menu.sections.size > 1) Row(
             Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -55,7 +56,8 @@ internal fun CampusMenuSection(menu: CampusMenu) {
             }
         }
         sections.forEach { section ->
-            if (!menu.cafeteria || menu.sections.size == 1) Text(section.title, style = MaterialTheme.typography.titleSmall)
+            if (!menu.cafeteria || menu.sections.size == 1) Text(section.title, style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = 8.dp))
             section.serving?.let { Text(it, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp)) }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 section.items.forEachIndexed { index, item ->

@@ -147,4 +147,6 @@
         <item quantity="one">%1$d RATING</item>
         <item quantity="other">%1$d RATINGS</item>
     </plurals>
+    <string name="campus_walk_estimate">%1$s · %2$d min</string>
+    <string name="campus_details">Details</string>
 </resources>

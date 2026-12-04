@@ -3,9 +3,10 @@
 package org.sparcs.soap.app.features.campusMap
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,6 +18,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,7 +33,6 @@ import java.time.ZoneId
 @Composable
 fun CampusMapScreen(
     model: CampusMapViewModel,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onRefreshPlaces: (() -> Unit)? = null,
     refreshingPlaces: Boolean = false,
@@ -57,8 +59,12 @@ fun CampusMapScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val sheetState = rememberStandardBottomSheetState(initialValue = SheetValue.PartiallyExpanded, skipHiddenState = true)
+    val sheetState = rememberStandardBottomSheetState(initialValue = SheetValue.PartiallyExpanded, skipHiddenState = false)
     val scaffoldState = rememberBottomSheetScaffoldState(sheetState)
+    // Swiping the sheet all the way down closes the place, the same as its close button.
+    LaunchedEffect(sheetState) {
+        snapshotFlow { sheetState.currentValue }.collect { if (it == SheetValue.Hidden) selectedId = null }
+    }
     val detailError = stringResource(R.string.campus_detail_load_error)
     LaunchedEffect(model, selected?.id) {
         val id = selected?.id ?: return@LaunchedEffect
@@ -127,53 +133,40 @@ fun CampusMapScreen(
                         route = walk?.second?.points ?: if (showsRoute) model.data.timetable.stops.flatMap { it.path } else emptyList(),
                         buses = if (walk == null && showsRoute) model.data.timetable.busPositions(now) else emptyList(),
                         walking = walk != null))
-                    Column(Modifier.align(Alignment.TopCenter).onSizeChanged { topInset = it.height }.statusBarsPadding()) {
-                        HorizontalFloatingToolbar(
-                            expanded = true,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                                toolbarContainerColor = CardDefaults.cardColors().containerColor),
+                    Column(Modifier.align(Alignment.TopCenter).onSizeChanged { topInset = it.height }.statusBarsPadding(),
+                        // The same gap below the search bar as between two chips.
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // The map is a top-level tab, so its app bar is just a search bar: no way back to offer.
+                        Surface(
+                            onClick = { searching = true },
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).widthIn(max = 560.dp).fillMaxWidth()
+                                .height(SearchBarDefaults.InputFieldHeight),
+                            shape = SearchBarDefaults.inputFieldShape,
+                            color = campusFloatingColor,
+                            shadowElevation = 3.dp,
                         ) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.campus_close))
-                                }
-                                TextButton(
-                                    onClick = { searching = true },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                                    contentPadding = PaddingValues(horizontal = 8.dp),
-                                ) {
-                                    Icon(Icons.Rounded.Search, stringResource(R.string.campus_search), Modifier.size(20.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Column {
-                                        Text(stringResource(R.string.campus_search), style = MaterialTheme.typography.labelLarge)
-                                        if (model.data.isPreview) {
-                                            Text(stringResource(R.string.campus_preview), style = MaterialTheme.typography.labelSmall)
-                                        }
+                            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Search, stringResource(R.string.campus_search), tint = MaterialTheme.colorScheme.onSurface)
+                                Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                                    // The icon carries the label for accessibility; reading it twice helps nobody.
+                                    Text(stringResource(R.string.campus_search), Modifier.clearAndSetSemantics {},
+                                        style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    if (model.data.isPreview) {
+                                        Text(stringResource(R.string.campus_preview), style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                                     }
-                                }
-                                FilledTonalIconToggleButton(checked = satellite, onCheckedChange = { satellite = it }, shapes = IconButtonDefaults.toggleableShapes()) {
-                                    Icon(if (satellite) Icons.Rounded.Map else Icons.Rounded.SatelliteAlt,
-                                        stringResource(if (satellite) R.string.campus_standard else R.string.campus_satellite))
-                                }
-                                FilledTonalIconButton(shapes = IconButtonDefaults.shapes(), onClick = {
-                                    selectedId = null
-                                    waitingForLocation = model.deviceLocation == null && requestLocation != null
-                                    requestLocation?.invoke()
-                                    resetRequest++
-                                }) {
-                                    Icon(Icons.Rounded.MyLocation, stringResource(R.string.campus_recenter))
                                 }
                             }
                         }
                         if (onRefreshPlaces != null) {
                             Surface(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                                shape = MaterialTheme.shapes.medium,
-                                color = CardDefaults.cardColors().containerColor,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                shape = MaterialTheme.shapes.large,
+                                color = campusFloatingColor,
+                                shadowElevation = 3.dp,
                             ) {
-                                Row(Modifier.padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Rounded.CloudOff, null, Modifier.size(18.dp))
                                     Text(stringResource(R.string.campus_map_offline), Modifier.weight(1f).padding(horizontal = 8.dp),
                                         style = MaterialTheme.typography.bodySmall)
@@ -185,21 +178,53 @@ fun CampusMapScreen(
                         }
                         CampusFilters(filter) { filterName = it?.name; selectedId = null }
                         if (showsRoute && walk == null && model.data.timetable.departures.isNotEmpty()) {
-                            Surface(Modifier.padding(start = 12.dp), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.tertiaryContainer) {
+                            Surface(Modifier.padding(start = 16.dp), shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.tertiaryContainer) {
                                 Text(stringResource(R.string.campus_schedule_preview), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                     style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
-                    if (selected == null) {
-                        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().onSizeChanged { carouselInset = it.height }) {
+                    // Map layers sit above the zoom buttons the map itself draws on this edge.
+                    FilledTonalIconToggleButton(
+                        checked = satellite,
+                        onCheckedChange = { satellite = it },
+                        shapes = IconButtonDefaults.toggleableShapes(),
+                        modifier = Modifier.align(Alignment.TopEnd)
+                            .padding(top = with(density) { topInset.toDp() } + 8.dp, end = 12.dp).size(48.dp),
+                    ) {
+                        Icon(Icons.Rounded.Layers, stringResource(if (satellite) R.string.campus_standard else R.string.campus_satellite))
+                    }
+                    // My location is the map's one floating action, riding just above whatever covers the bottom.
+                    val fabInset by animateDpAsState(with(density) { bottomInset.toDp() },
+                        MaterialTheme.motionScheme.defaultSpatialSpec(), label = "campus-fab-inset")
+                    FloatingActionButton(
+                        onClick = {
+                            selectedId = null
+                            waitingForLocation = model.deviceLocation == null && requestLocation != null
+                            requestLocation?.invoke()
+                            resetRequest++
+                        },
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = fabInset + 8.dp)
+                            // A phone's sheet already measures from the screen's edge; everything else stops at the navigation bar.
+                            .then(if (!wide && selected != null) Modifier else Modifier.navigationBarsPadding()),
+                    ) {
+                        Icon(Icons.Rounded.MyLocation, stringResource(R.string.campus_recenter))
+                    }
+                    androidx.compose.animation.AnimatedVisibility(selected == null, Modifier.align(Alignment.BottomCenter),
+                        enter = slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { it } + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                        exit = slideOutVertically(MaterialTheme.motionScheme.fastSpatialSpec()) { it } + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) {
+                        Box(Modifier.navigationBarsPadding().onSizeChanged { carouselInset = it.height }) {
                             CampusPlaceCarousel(cards, model, now, select)
                         }
                     }
                 }
             }
         }
-        if (searching) CampusSearch(model, query, onQueryChange = { query = it }, now = now,
-            onSelect = select, onClose = closeSearch)
+        AnimatedVisibility(searching,
+            enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                slideInVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) { -it / 16 },
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())) {
+            CampusSearch(model, query, onQueryChange = { query = it }, now = now, onSelect = select, onClose = closeSearch)
+        }
     }
 }

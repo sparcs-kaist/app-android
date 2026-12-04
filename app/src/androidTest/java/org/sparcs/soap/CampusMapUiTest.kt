@@ -20,7 +20,6 @@ class CampusMapUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
     private lateinit var model: CampusMapViewModel
     private lateinit var viewport: CampusMapViewport
-    private var closed = false
 
     private fun showScreen(modifier: Modifier = Modifier) {
         model = CampusMapViewModel(compose.activity.assets.open("campus-map.json").bufferedReader().use {
@@ -29,7 +28,7 @@ class CampusMapUiTest {
         compose.activityRule.scenario.onActivity { activity ->
             activity.setContent {
                 Theme {
-                    CampusMapScreen(model, modifier = modifier, onClose = { closed = true }, mapContent = {
+                    CampusMapScreen(model, modifier = modifier, mapContent = {
                         viewport = it
                         Box(Modifier.fillMaxSize())
                     })
@@ -75,8 +74,7 @@ class CampusMapUiTest {
         compose.onNodeWithText(compose.activity.getString(R.string.campus_clear)).performClick()
         compose.onNode(hasTestTag("campus-place-N11") and hasAnyAncestor(hasTestTag("campus-search-overlay"))).assertExists()
         compose.onNodeWithContentDescription(compose.activity.getString(R.string.campus_search_close)).performClick()
-        compose.onNodeWithContentDescription(compose.activity.getString(R.string.campus_close)).performClick()
-        compose.runOnIdle { assertTrue(closed) }
+        compose.onNodeWithTag("campus-search-overlay").assertDoesNotExist()
     }
 
     @Test fun departureCardsScrollAcrossTheFullStopPanel() {

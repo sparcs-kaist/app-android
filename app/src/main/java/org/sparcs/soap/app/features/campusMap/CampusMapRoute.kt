@@ -185,7 +185,7 @@ internal fun CampusMapRoute(onClose: () -> Unit) {
         }
         return
     }
-    CampusMapScreen(model = model, onClose = onClose,
+    CampusMapScreen(model = model,
         onRefreshPlaces = if (locations.offline) locations::refresh else null,
         refreshingPlaces = locations.loading, requestLocation = rememberCampusLocationRequest(model))
 }
