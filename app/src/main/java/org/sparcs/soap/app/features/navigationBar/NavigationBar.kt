@@ -1,5 +1,7 @@
 package org.sparcs.soap.app.features.navigationBar
 
+import org.sparcs.soap.app.features.notifications.NotificationsView
+import org.sparcs.soap.app.features.notifications.NotificationsViewModel
 import org.sparcs.soap.app.features.navigationBar.components.UnreadCountBadge
 import androidx.compose.material3.BadgedBox
 import android.content.Intent
@@ -144,6 +146,7 @@ enum class Channel(@param:StringRes val title: Int) {
     Start(title = R.string.start),
     FeedPost(title = R.string.feed_post_view),
     FeedPostCompose(title = R.string.feed_post_compose_view),
+    Notifications(title = R.string.inbox_title),
 
     //OTL
     TimeTable(title = R.string.timetable),
@@ -360,6 +363,11 @@ fun MainTabBar(
                             postViewModel = activePost[feedPostSelection.value.postID],
                             selection = feedPostSelection,
                         )
+                    }
+
+                    composable(route = Channel.Notifications.name) { backStackEntry ->
+                        val viewModel: NotificationsViewModel = hiltViewModel(backStackEntry)
+                        NotificationsView(navController = navController, viewModel = viewModel)
                     }
 
                     composable(

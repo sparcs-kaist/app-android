@@ -918,4 +918,28 @@
         <item quantity="one">%d unread chat</item>
         <item quantity="other">%d unread chats</item>
     </plurals>
+
+    <!-- Notifications list on the Feed tab -->
+    <string name="inbox_title">Notifications</string>
+    <string name="inbox_mark_all_read">Mark All as Read</string>
+    <string name="inbox_mark_read">Mark as Read</string>
+    <string name="inbox_empty">No Notifications</string>
+    <string name="inbox_empty_description">Comments and replies on your Feed and Ara posts appear here.</string>
+    <string name="inbox_today">Today</string>
+    <string name="inbox_yesterday">Yesterday</string>
+    <string name="inbox_this_week">This Week</string>
+    <string name="inbox_earlier">Earlier</string>
+    <string name="inbox_comment_from">Comment from %1$s</string>
+    <string name="inbox_reply_from">Reply from %1$s</string>
+    <string name="inbox_anonymous_comment">Anonymous comment</string>
+    <string name="inbox_anonymous_reply">Anonymous reply</string>
+    <string name="inbox_notification">Notification</string>
+    <string name="inbox_unread">Unread</string>
+    <string name="inbox_error_load">Unable to load notifications.</string>
+    <string name="inbox_error_load_more">Unable to load more notifications.</string>
+    <string name="inbox_error_mark_read">Unable to mark notifications as read.</string>
+    <plurals name="inbox_unread_count">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
 </resources>

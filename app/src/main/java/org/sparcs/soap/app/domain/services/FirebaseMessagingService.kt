@@ -41,6 +41,9 @@ class FCMService : FirebaseMessagingService() {
     @Inject
     lateinit var taxiUnreadStore: Provider<TaxiUnreadStore>
 
+    @Inject
+    lateinit var notificationInboxStore: Provider<NotificationInboxStoreProtocol>
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNewToken(token: String) {
@@ -73,10 +76,23 @@ class FCMService : FirebaseMessagingService() {
                 TaxiNotifications.show(this, remoteMessage.data, content)
                 return
             }
+            if (isInboxPush(remoteMessage.data)) {
+                // A new entry in the Feed tab's list. In the background, the count is fetched when
+                // Buddy comes back.
+                val isForeground = ProcessLifecycleOwner.get().lifecycle.currentState
+                    .isAtLeast(Lifecycle.State.STARTED)
+                if (isForeground) notificationInboxStore.get().refresh()
+            }
             showNotification(content, remoteMessage)
         } catch (e: Exception) {
             Timber.e(e, "Message processing failed")
         }
+    }
+
+    /** Comments and replies on your Feed and Ara posts, which Buddy's backend also keeps in a list. */
+    private fun isInboxPush(data: Map<String, String>): Boolean {
+        val category = data["category"] ?: return false
+        return category.startsWith("feed_") || category.startsWith("ara_")
     }
 
     private fun showNotification(content: NotificationContent, message: RemoteMessage) {
@@ -117,6 +133,10 @@ class FCMService : FirebaseMessagingService() {
 
             val largeIcon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
 
+            // Notifications for one post are grouped, as on iOS.
+            val group = message.data["post_id"]?.let { "feed-post-$it" }
+                ?: message.data["article_id"]?.let { "ara-post-$it" }
+
             val notification = NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_buddy_notification)
                 .setLargeIcon(largeIcon)
@@ -127,6 +147,7 @@ class FCMService : FirebaseMessagingService() {
                 .setContentIntent(pendingIntent)
                 .setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .apply { group?.let(::setGroup) }
                 .build()
 
             notificationManager.notify(notificationID, notification)

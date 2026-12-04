@@ -35,6 +35,10 @@ sealed class DeepLink {
             if (data["category"]?.startsWith("taxi_") == true) {
                 data["room_id"]?.takeIf { it.isNotBlank() }?.let { return TaxiChat(it) }
             }
+            // Comments and replies on your Ara posts, sent through Buddy's backend
+            if (data["category"]?.startsWith("ara_") == true) {
+                data["article_id"]?.toIntOrNull()?.let { return AraPost(it) }
+            }
             val link = data["url"] ?: data["deep_link"]
             link?.let { fromUri(it.toUri()) }?.let { return it }
             val postID = (data["post_id"] ?: data["postId"])?.takeIf { it.isNotBlank() } ?: return null
@@ -45,7 +49,7 @@ sealed class DeepLink {
         fun fromIntent(intent: Intent): DeepLink? {
             fromUri(intent.data)?.let { return it }
             val extras = intent.extras ?: return null
-            val data = listOf("category", "room_id", "url", "deep_link", "post_id", "postId", "comment_id", "commentId")
+            val data = listOf("category", "room_id", "url", "deep_link", "post_id", "postId", "comment_id", "commentId", "article_id")
                 .mapNotNull { key -> extras.getString(key)?.let { key to it } }
                 .toMap()
             return fromNotificationData(data)

@@ -146,10 +146,17 @@ fun NotificationSettingsView(
                             }
                         }
 
+                        item { SettingsSectionHeader(stringResource(R.string.ara)) }
+                        item {
+                            SettingsGroup {
+                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA_COMMENT, R.string.notification_settings_feed_comments) }
+                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA_REPLY, R.string.notification_settings_feed_replies) }
+                            }
+                        }
+
                         item { SettingsSectionHeader(stringResource(R.string.notification_settings_other_services)) }
                         item {
                             SettingsGroup {
-                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA, R.string.ara) }
                                 row { PreferenceSwitch(viewModel, NotificationCategory.TIMETABLE, R.string.timetable) }
                             }
                         }
