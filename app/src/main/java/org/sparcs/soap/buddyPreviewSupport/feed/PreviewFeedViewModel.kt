@@ -10,7 +10,9 @@ import org.sparcs.soap.app.features.feed.FeedViewModelProtocol
 class PreviewFeedViewModel(
     initialState: FeedViewModel.ViewState = FeedViewModel.ViewState.Loaded(emptyList()),
     override var posts: List<FeedPost> = emptyList(),
+    unreadNotificationCount: Int = 0,
 ) : FeedViewModelProtocol {
+    override val unreadNotificationCount: StateFlow<Int> = MutableStateFlow(unreadNotificationCount)
     override var state: StateFlow<FeedViewModel.ViewState> = MutableStateFlow(initialState)
     override var alertState: AlertState? = null
     override var isAlertPresented: Boolean = false
@@ -23,6 +25,7 @@ class PreviewFeedViewModel(
     override fun downVote(postId: String) {}
 
     override fun openSettingsTapped() {}
+    override fun openNotificationsTapped() {}
     override fun refreshFeed() {}
     override fun writeFeedButtonTapped() {}
 }

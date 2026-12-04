@@ -17,6 +17,7 @@ import org.sparcs.soap.app.domain.helpers.AlertState
 import org.sparcs.soap.app.domain.models.feed.FeedPost
 import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
 import org.sparcs.soap.app.domain.services.CrashlyticsServiceProtocol
+import org.sparcs.soap.app.domain.services.NotificationInboxStoreProtocol
 import org.sparcs.soap.app.domain.usecases.feed.FeedPostUseCaseProtocol
 import org.sparcs.soap.app.features.feed.event.FeedPostRowEvent
 import org.sparcs.soap.app.features.feed.event.FeedViewEvent
@@ -30,6 +31,8 @@ interface FeedViewModelProtocol {
     val alertState: AlertState?
     var isAlertPresented: Boolean
     var isLoadingMore: Boolean
+    /** Notifications in the list behind the ••• menu that you haven't read. */
+    val unreadNotificationCount: StateFlow<Int>
 
     fun fetchInitialData()
     suspend fun loadNextPage()
@@ -39,6 +42,7 @@ interface FeedViewModelProtocol {
     fun refreshFeed()
 
     fun openSettingsTapped()
+    fun openNotificationsTapped()
     fun writeFeedButtonTapped()
 }
 
@@ -47,7 +51,10 @@ class FeedViewModel @Inject constructor(
     private val feedPostUseCase: FeedPostUseCaseProtocol,
     private val crashlyticsService: CrashlyticsServiceProtocol,
     private val analyticsService: AnalyticsServiceProtocol,
+    notificationInboxStore: NotificationInboxStoreProtocol,
 ) : ViewModel(), FeedViewModelProtocol {
+
+    override val unreadNotificationCount: StateFlow<Int> = notificationInboxStore.unreadCount
 
     sealed interface ViewState {
         data object Loading : ViewState
@@ -201,6 +208,10 @@ class FeedViewModel @Inject constructor(
 
     override fun openSettingsTapped() {
         analyticsService.logEvent(FeedViewEvent.OpenSettingsButtonTapped)
+    }
+
+    override fun openNotificationsTapped() {
+        analyticsService.logEvent(FeedViewEvent.OpenNotificationsButtonTapped)
     }
 
     override fun refreshFeed() {

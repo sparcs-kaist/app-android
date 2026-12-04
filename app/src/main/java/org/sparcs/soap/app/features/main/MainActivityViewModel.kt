@@ -19,6 +19,7 @@ import org.sparcs.soap.app.shared.extensions.isUpdateRequired
 import timber.log.Timber
 import javax.inject.Inject
 import org.sparcs.soap.app.domain.services.TaxiUnreadStoreProtocol
+import org.sparcs.soap.app.domain.services.NotificationInboxStoreProtocol
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
@@ -27,7 +28,23 @@ class MainViewModel @Inject constructor(
     private val userUseCase: UserUseCaseProtocol,
     private val taxiLocationUseCase: TaxiLocationUseCaseProtocol,
     taxiUnreadStore: TaxiUnreadStoreProtocol,
+    private val notificationInboxStore: NotificationInboxStoreProtocol,
 ) : ViewModel() {
+
+    /**
+     * Marks the Feed or Ara notification you opened read in the Feed tab's list. It may have been
+     * read there already, so the count is fetched again rather than lowered.
+     */
+    fun markNotificationRead(inboxId: String) {
+        viewModelScope.launch {
+            try {
+                notificationInboxStore.markRead(inboxId, wasUnread = false)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+            }
+            notificationInboxStore.refreshNow()
+        }
+    }
 
     /** Unread Taxi chats, for the Taxi tab's badge. */
     val taxiUnreadCount: StateFlow<Int> = taxiUnreadStore.totalCount

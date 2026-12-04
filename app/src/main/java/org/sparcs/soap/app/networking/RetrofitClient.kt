@@ -159,6 +159,11 @@ import org.sparcs.soap.app.domain.usecases.translation.PostTranslationUseCasePro
 import org.sparcs.soap.app.networking.retrofitAPI.AppVersionApi
 import org.sparcs.soap.app.networking.retrofitAPI.AuthApi
 import org.sparcs.soap.app.networking.retrofitAPI.FCMApi
+import org.sparcs.soap.app.networking.retrofitAPI.NotificationInboxApi
+import org.sparcs.soap.app.domain.repositories.NotificationInboxRepository
+import org.sparcs.soap.app.domain.repositories.NotificationInboxRepositoryProtocol
+import org.sparcs.soap.app.domain.services.NotificationInboxStore
+import org.sparcs.soap.app.domain.services.NotificationInboxStoreProtocol
 import org.sparcs.soap.app.networking.retrofitAPI.TimetableThemeApi
 import org.sparcs.soap.app.networking.retrofitAPI.ara.AraBoardApi
 import org.sparcs.soap.app.networking.retrofitAPI.ara.AraCommentApi
@@ -522,6 +527,12 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideNotificationInboxApi(@Named("FeedBackend") retrofit: Retrofit): NotificationInboxApi {
+        return retrofit.create(NotificationInboxApi::class.java)
+    }
+
+    @Provides
+    @Singleton
     fun provideFeedProfileApi(@Named("FeedBackend") retrofit: Retrofit): FeedProfileApi {
         return retrofit.create(FeedProfileApi::class.java)
     }
@@ -687,6 +698,12 @@ abstract class RepositoryModule {
     abstract fun bindFCMRepository(
         impl: FCMRepository,
     ): FCMRepositoryProtocol
+
+    @Binds
+    @Singleton
+    abstract fun bindNotificationInboxRepository(
+        impl: NotificationInboxRepository,
+    ): NotificationInboxRepositoryProtocol
 
     @Binds
     @Singleton
@@ -919,6 +936,9 @@ object ServiceModule {
 
     @Provides
     fun provideTaxiUnreadStoreProtocol(impl: TaxiUnreadStore): TaxiUnreadStoreProtocol = impl
+
+    @Provides
+    fun provideNotificationInboxStoreProtocol(impl: NotificationInboxStore): NotificationInboxStoreProtocol = impl
 
     @Provides
     fun provideTaxiNotificationCleaner(impl: SystemTaxiNotificationCleaner): TaxiNotificationCleaner = impl

@@ -13,7 +13,12 @@ enum class NotificationCategory(val rawValue: String) {
 
     /** Updates on your Taxi rides, such as riders joining, settlement and departure reminders. */
     TAXI_EVENT("taxi_event"),
-    ARA("ara"),
+
+    /** Comments on your Ara posts. */
+    ARA_COMMENT("ara_comment"),
+
+    /** Replies to your Ara comments. */
+    ARA_REPLY("ara_reply"),
     TIMETABLE("timetable");
 
     companion object {

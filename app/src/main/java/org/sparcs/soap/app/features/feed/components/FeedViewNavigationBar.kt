@@ -1,13 +1,22 @@
 package org.sparcs.soap.app.features.feed.components
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import org.sparcs.soap.R
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import org.sparcs.soap.app.features.feed.FeedViewModelProtocol
@@ -23,11 +32,29 @@ fun FeedViewNavigationBar(
     navController: NavController,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    TopAppBar(
-        // Bold, as on every tab's root screen.
-        title = { Text(text = stringResource(Channel.Start.title), fontWeight = FontWeight.Bold) },
-        actions = {
+    CenterAlignedTopAppBar(
+        // The logo stands in for the title, which still names the screen for TalkBack.
+        title = {
+            val title = stringResource(Channel.Start.title)
+            Image(
+                painter = painterResource(R.drawable.ic_buddy_icon),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(32.dp)
+                    .semantics {
+                        contentDescription = title
+                        heading()
+                    }
+            )
+        },
+        navigationIcon = {
+            val unreadCount by viewModel.unreadNotificationCount.collectAsState()
             FeedViewDropDownMenu(
+                unreadNotificationCount = unreadCount,
+                onClickNotifications = {
+                    viewModel.openNotificationsTapped()
+                    navController.navigate(Channel.Notifications.name)
+                },
                 onClickSettings = {
                     viewModel.openSettingsTapped()
                     navController.navigate(Channel.Settings.name)

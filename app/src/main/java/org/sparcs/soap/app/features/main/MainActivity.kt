@@ -238,6 +238,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleNotificationOrDeepLink(intent: Intent) {
+        intent.extras?.getString("inbox_id")?.takeIf { it.isNotBlank() }?.let { inboxId ->
+            viewModel.markNotificationRead(inboxId)
+            // Only once, not again when the activity is recreated with the same intent.
+            intent.removeExtra("inbox_id")
+        }
         val deepLink = DeepLink.fromIntent(intent) ?: return
         val authed = viewModel.isAuthenticated.value ?: false
         deepLinkViewModel.handleDeepLink(deepLink, authed)

@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.sparcs.soap.app.domain.services.MockNotificationInboxStore
 import org.sparcs.soap.app.features.feed.FeedViewModel
 import org.sparcs.soap.buddyTestSupport.error.TestError
 import org.sparcs.soap.buddyTestSupport.helper.FeedTestFixtures
@@ -19,7 +20,8 @@ class FeedViewModelTests : FeedTestBase() {
         viewModel = FeedViewModel(
             feedPostUseCase = mockFeedPostUseCase,
             analyticsService = mockAnalyticsService,
-            crashlyticsService = mockCrashlyticsService
+            crashlyticsService = mockCrashlyticsService,
+            notificationInboxStore = MockNotificationInboxStore(),
         )
     }
 
