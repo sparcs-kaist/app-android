@@ -142,13 +142,9 @@
             android:name="com.kakao.vectormap.${kakaoMapKey}"
             android:value="KAKAO_MAP_KEY"/>
         <activity
-            android:name="org.sparcs.soap.app.features.main.MainActivity"
-            android:enableOnBackInvokedCallback="true"
-            android:launchMode="singleTop"
+            android:name="org.sparcs.soap.app.features.signIn.AuthRedirectActivity"
             android:exported="true"
-            android:theme="@style/Theme.Soap"
-            android:windowSoftInputMode="adjustNothing">
-
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -156,8 +152,15 @@
                 <data
                     android:scheme="sparcsapp"
                     android:host="callback" />
-
             </intent-filter>
+        </activity>
+        <activity
+            android:name="org.sparcs.soap.app.features.main.MainActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:launchMode="singleTop"
+            android:exported="true"
+            android:theme="@style/Theme.Soap"
+            android:windowSoftInputMode="adjustNothing">
 
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />

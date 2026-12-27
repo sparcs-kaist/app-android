@@ -1,6 +1,5 @@
 package org.sparcs.soap.app.domain.services
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.core.net.toUri
@@ -26,6 +25,11 @@ import java.util.Base64
 import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+
+/** An activity that can show the sign-in page in an in-app Auth Tab. */
+interface AuthTabHost {
+    fun launchAuthTab(url: Uri)
+}
 
 interface AuthenticationServiceProtocol {
 
@@ -100,12 +104,10 @@ class AuthenticationService @Inject constructor(
             try {
                 activity.lifecycle.addObserver(observer)
 
-                val intent = Intent(Intent.ACTION_VIEW, authURL.toUri())
-                activity.startActivity(intent)
-
                 AuthenticationCallbackHandler.setCallback { uri ->
                     if (!continuation.isActive) return@setCallback
                     isAuthProcessing = true
+                    activity.lifecycle.removeObserver(observer)
 
                     val session = uri.getQueryParameter("session")
                     val returnedState = uri.getQueryParameter("state")
@@ -139,7 +141,11 @@ class AuthenticationService @Inject constructor(
                     activity.lifecycle.removeObserver(observer)
                 }
 
-            } catch (_: Exception) {
+                (activity as AuthTabHost).launchAuthTab(authURL.toUri())
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to open the sign-in page")
+                AuthenticationCallbackHandler.clearCallback()
+                activity.lifecycle.removeObserver(observer)
                 if (continuation.isActive) {
                     continuation.resumeWithException(AuthenticationServiceError.Unknown())
                 }
