@@ -1,0 +1,7 @@
+{
+  "uniqueId": "io.channel:exoplayer-ui",
+  "name": "ExoPlayer UI (Channel Talk patch)",
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

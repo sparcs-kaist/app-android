@@ -55,6 +55,7 @@ import org.sparcs.soap.app.features.course.CourseView
 import org.sparcs.soap.app.features.course.CourseViewModel
 import org.sparcs.soap.app.features.courseCompose.CourseComposeView
 import org.sparcs.soap.app.features.credit.CreditView
+import org.sparcs.soap.app.features.settings.OpenSourceLicensesView
 import org.sparcs.soap.app.features.feed.ActiveFeedPostViewModel
 import org.sparcs.soap.app.features.feed.FeedPostRoute
 import org.sparcs.soap.app.features.feed.FeedView
@@ -187,6 +188,7 @@ enum class Channel(@param:StringRes val title: Int) {
     SignOut(title = R.string.sign_out),
     Settings(title = R.string.settings),
     NotificationSettings(title = R.string.notifications_title),
+    OpenSourceLicenses(title = R.string.open_source_licenses),
     CreditView(title = R.string.acknowledgements),
     FeedSettings(title = R.string.feed_settings),
     TimetableSettings(title = R.string.timetable),
@@ -906,13 +908,13 @@ fun MainTabBar(
                     composable(
                         route = Channel.Settings.name,
                     ) { backStackEntry ->
-                        val viewModel: SettingsViewModel = hiltViewModel(backStackEntry)
-                        SettingsView(
                         val settingsEntry = remember(backStackEntry) {
                             navController.getBackStackEntry("SettingsGraph")
                         }
                         // Start fetching preferences while the settings menu is visible.
                         hiltViewModel<NotificationSettingsViewModel>(settingsEntry)
+                        val viewModel: SettingsViewModel = hiltViewModel(backStackEntry)
+                        SettingsView(
                             navController = navController,
                             settingsViewModel = viewModel
                         )
@@ -936,12 +938,16 @@ fun MainTabBar(
                     composable(
                         route = Channel.NotificationSettings.name,
                     ) { backStackEntry ->
-                        val viewModel: NotificationSettingsViewModel =
-                            hiltViewModel(settingsEntry)
                         val settingsEntry = remember(backStackEntry) {
                             navController.getBackStackEntry("SettingsGraph")
                         }
+                        val viewModel: NotificationSettingsViewModel =
+                            hiltViewModel(settingsEntry)
                         NotificationSettingsView(navController, viewModel)
+                    }
+
+                    composable(Channel.OpenSourceLicenses.name) {
+                        OpenSourceLicensesView { navController.popBackStack() }
                     }
 
                     composable(

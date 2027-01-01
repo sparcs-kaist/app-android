@@ -1,0 +1,7 @@
+{
+  "uniqueId": "io.channel:glide-okhttp3-integrations",
+  "name": "Glide OkHttp Integration (Channel Talk patch)",
+  "licenses": [
+    "Glide-4.12.0"
+  ]
+}

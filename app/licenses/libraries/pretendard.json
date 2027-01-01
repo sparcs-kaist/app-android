@@ -1,0 +1,13 @@
+{
+  "uniqueId": "orioncactus:pretendard",
+  "name": "Pretendard",
+  "developers": [
+    {
+      "name": "Kil Hyung-jin"
+    }
+  ],
+  "website": "https://github.com/orioncactus/pretendard",
+  "licenses": [
+    "OFL-1.1"
+  ]
+}

@@ -260,6 +260,11 @@ fun SettingsView(
                                 color = SettingsIconColor.Support,
                             ) { navController.navigate(Channel.CreditView.name) }
                         }
+                        row {
+                            NavigationItem(stringResource(R.string.open_source_licenses), Icons.Outlined.Description) {
+                                navController.navigate(Channel.OpenSourceLicenses.name)
+                            }
+                        }
                         row { VersionItem() }
                     }
                 }
