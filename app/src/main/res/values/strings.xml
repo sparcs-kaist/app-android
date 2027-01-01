@@ -918,4 +918,9 @@
         <item quantity="one">%d unread chat</item>
         <item quantity="other">%d unread chats</item>
     </plurals>
+    <string name="debug_settings">Debug settings</string>
+    <string name="debug_expanded">Expanded</string>
+    <string name="debug_collapsed">Collapsed</string>
+    <string name="debug_force_crash">Force crash</string>
+    <string name="debug_invoke_exception">Invoke exception</string>
 </resources>

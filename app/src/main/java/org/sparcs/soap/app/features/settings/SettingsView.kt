@@ -8,6 +8,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -27,6 +30,8 @@ import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -54,14 +59,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -89,7 +99,7 @@ import org.sparcs.soap.app.shared.extensions.hideTopBarOnScroll
 import org.sparcs.soap.app.shared.extensions.onlyBottom
 import org.sparcs.soap.app.shared.extensions.plus
 import org.sparcs.soap.app.shared.extensions.toggle
-import org.sparcs.soap.app.shared.extensions.topAppBarScrollBehavior
+import androidx.compose.material3.TopAppBarDefaults
 import org.sparcs.soap.app.shared.extensions.withoutBottom
 import org.sparcs.soap.app.shared.tips.LocalTipStore
 import org.sparcs.soap.app.shared.tips.TipStore
@@ -111,13 +121,14 @@ fun SettingsView(
     var isCrashlyticsEnabled by remember {
         mutableStateOf(if (!isPreview) FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled else false)
     }
+    var debugExpanded by rememberSaveable { mutableStateOf(false) }
     var showSignOutDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isCrashlyticsEnabled) {
         FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = isCrashlyticsEnabled
     }
 
-    val topBarScrollBehavior = topAppBarScrollBehavior()
+    val topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
         topBar = {
@@ -125,6 +136,7 @@ fun SettingsView(
                 title = stringResource(R.string.settings),
                 onDismiss = { navController.popBackStack() },
                 scrollBehavior = topBarScrollBehavior,
+                flexible = true,
                 containerColor = MaterialTheme.colorScheme.surface
             )
         },
@@ -149,13 +161,14 @@ fun SettingsView(
                 item { SettingsSectionHeader(stringResource(R.string.widget_miscellaneous)) }
                 item {
                     SettingsGroup {
-                        row { LanguageItem(context) }
                         row {
                             NavigationItem(
                                 text = stringResource(R.string.notifications_title),
-                                icon = Icons.Outlined.Notifications
+                                icon = Icons.Outlined.Notifications,
+                                color = SettingsIconColor.Notifications,
                             ) { navController.navigate(Channel.NotificationSettings.name) }
                         }
+                        row { LanguageItem(context) }
                         row { ThemeSwitcherItem(settingsViewModel) }
                         row {
                             SendCrashReportsItem(isCrashlyticsEnabled) {
@@ -163,18 +176,12 @@ fun SettingsView(
                                 isCrashlyticsEnabled = it
                             }
                         }
-                        row {
-                            NavigationItem(
-                                text = stringResource(R.string.chat_with_us),
-                                icon = Icons.Outlined.Feedback
-                            ) { activity?.let { ChannelManager.showMessenger(it) } }
-                        }
                     }
                 }
 
                 serviceSection(R.string.feed) {
                     row {
-                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person) {
+                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person, SettingsIconColor.Timeline) {
                             navController.navigate(Channel.FeedSettings.name)
                         }
                     }
@@ -182,12 +189,12 @@ fun SettingsView(
 
                 serviceSection(R.string.otl) {
                     row {
-                        NavigationItem(stringResource(R.string.settings), Icons.Outlined.Tune) {
+                        NavigationItem(stringResource(R.string.settings), Icons.Outlined.Tune, SettingsIconColor.Otl) {
                             navController.navigate(Channel.TimetableSettings.name)
                         }
                     }
                     row {
-                        NavigationItem(stringResource(R.string.timetable_theme), Icons.Outlined.Palette) {
+                        NavigationItem(stringResource(R.string.timetable_theme), Icons.Outlined.Palette, SettingsIconColor.Otl) {
                             navController.navigate(Channel.TimetableThemeSettings.name)
                         }
                     }
@@ -195,17 +202,17 @@ fun SettingsView(
 
                 serviceSection(R.string.ara) {
                     row {
-                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person) {
+                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person, SettingsIconColor.Ara) {
                             navController.navigate(Channel.AraSettings.name)
                         }
                     }
                     row {
-                        NavigationItem(stringResource(R.string.board_sections), Icons.Outlined.ViewAgenda) {
+                        NavigationItem(stringResource(R.string.board_sections), Icons.Outlined.ViewAgenda, SettingsIconColor.Ara) {
                             navController.navigate(Channel.BoardSectionsSettings.name)
                         }
                     }
                     row {
-                        NavigationItem(stringResource(R.string.blocked_users), Icons.Outlined.Block) {
+                        NavigationItem(stringResource(R.string.blocked_users), Icons.Outlined.Block, SettingsIconColor.Ara) {
                             navController.navigate(Channel.BlockedUsersSettings.name)
                         }
                     }
@@ -213,8 +220,20 @@ fun SettingsView(
 
                 serviceSection(R.string.taxi) {
                     row {
-                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person) {
+                        NavigationItem(stringResource(R.string.profile), Icons.Outlined.Person, SettingsIconColor.Taxi) {
                             navController.navigate(Channel.TaxiSettings.name)
+                        }
+                    }
+                }
+
+                item {
+                    SettingsGroup(Modifier.padding(top = 24.dp)) {
+                        row {
+                            NavigationItem(
+                                text = stringResource(R.string.chat_with_us),
+                                icon = Icons.Outlined.Feedback,
+                                color = SettingsIconColor.Support,
+                            ) { activity?.let { ChannelManager.showMessenger(it) } }
                         }
                     }
                 }
@@ -225,7 +244,7 @@ fun SettingsView(
                         row {
                             NavigationItem(
                                 text = stringResource(R.string.privacy_policy),
-                                icon = Icons.Outlined.Policy
+                                icon = Icons.Outlined.Policy, color = SettingsIconColor.PrivacyAndAccounts
                             ) { context.startActivity(Intent(Intent.ACTION_VIEW, Constants.PRIVACY_POLICY_URL.toUri())) }
                         }
                         row {
@@ -237,10 +256,46 @@ fun SettingsView(
                         row {
                             NavigationItem(
                                 text = stringResource(R.string.acknowledgements),
-                                icon = Icons.Outlined.VolunteerActivism
+                                icon = Icons.Outlined.VolunteerActivism,
+                                color = SettingsIconColor.Support,
                             ) { navController.navigate(Channel.CreditView.name) }
                         }
                         row { VersionItem() }
+                    }
+                }
+
+                if (BuildConfig.DEBUG) {
+                    item {
+                        val expandedState = stringResource(if (debugExpanded) R.string.debug_expanded else R.string.debug_collapsed)
+                        SettingsGroup(Modifier.padding(top = 24.dp)) {
+                            row {
+                                SettingsNavigationItem(
+                                    text = stringResource(R.string.debug_settings),
+                                    leadingContent = { SettingsIcon(Icons.Outlined.BugReport, SettingsIconColor.System) },
+                                    trailingContent = {
+                                        Icon(if (debugExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null)
+                                    },
+                                    modifier = Modifier.semantics { stateDescription = expandedState },
+                                    onClick = { debugExpanded = !debugExpanded },
+                                )
+                            }
+                            if (debugExpanded) {
+                                row {
+                                    NavigationItem(stringResource(R.string.debug_force_crash), Icons.Outlined.BugReport) {
+                                        error("DEBUG: User forced a crash")
+                                    }
+                                }
+                                row {
+                                    NavigationItem(stringResource(R.string.debug_invoke_exception), Icons.Outlined.BugReport) {
+                                        settingsViewModel.handleException(Exception("Test exception from debug"))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (debugExpanded) {
+                        item { LocalTipStore.current?.let { TipsDebugSection(it) } }
+                        item { BoardsDebugSection() }
                     }
                 }
 
@@ -248,26 +303,6 @@ fun SettingsView(
                     SettingsGroup(Modifier.padding(top = 24.dp)) {
                         row { SignOutItem { showSignOutDialog = true } }
                     }
-                }
-
-                if (BuildConfig.DEBUG) {
-                    item { SettingsSectionHeader("Debug Menu") }
-                    item {
-                        SettingsGroup {
-                            row {
-                                NavigationItem(text = "Force Crash", icon = Icons.Outlined.BugReport) {
-                                    error("DEBUG: User forced a crash")
-                                }
-                            }
-                            row {
-                                NavigationItem(text = "Invoke Exception", icon = Icons.Outlined.BugReport) {
-                                    settingsViewModel.handleException(Exception("Test exception from debug"))
-                                }
-                            }
-                        }
-                    }
-                    item { LocalTipStore.current?.let { TipsDebugSection(it) } }
-                    item { BoardsDebugSection() }
                 }
             }
         }
@@ -314,7 +349,7 @@ private fun BoardsDebugSection() {
                 SettingsNavigationItem(
                     text = stringResource(R.string.debug_reset_new_post_dots),
                     supportingText = stringResource(R.string.debug_reset_new_post_dots_footer),
-                    leadingContent = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
+                    leadingContent = { SettingsIcon(Icons.Outlined.RestartAlt, SettingsIconColor.System) },
                     onClick = {
                         seenPostsStore.reset()
                         showsResetAlert = true
@@ -381,16 +416,48 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     else -> null
 }
 
+// Android 17 expressive Settings hue families, with tone 60 for white symbols in light mode.
+private enum class SettingsIconColor(val light: Color, val dark: Color) {
+    General(Color(0xFF4E8FF8), Color(0xFFA1C9FF)),
+    System(Color(0xFF919191), Color(0xFFC7C7C7)),
+    Notifications(Color(0xFFF94AAB), Color(0xFFFFAEE4)),
+    Display(Color(0xFFE86E00), Color(0xFFFFB683)),
+    PrivacyAndAccounts(Color(0xFF009EBB), Color(0xFF60D5F3)),
+    Support(Color(0xFFAD72FF), Color(0xFFD9BAFD)),
+    Timeline(Color(0xFFF15B8D), Color(0xFFFFA5C3)),
+    Otl(Color(0xFFAF3556), Color(0xFFEF8EAC)),
+    Ara(Color(0xFFED3A3A), Color(0xFFFFA093)),
+    Taxi(Color(0xFF9147A1), Color(0xFFDDA1EF)),
+}
+
+@Composable
+private fun SettingsIcon(icon: ImageVector, color: SettingsIconColor) {
+    val darkSurface = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val background = if (darkSurface) color.dark else color.light
+    Box(
+        modifier = Modifier.size(40.dp).background(background, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = if (darkSurface) Color(0xFF101318) else Color.White,
+        )
+    }
+}
+
 @Composable
 private fun NavigationItem(
     text: String,
     icon: ImageVector,
+    color: SettingsIconColor = SettingsIconColor.General,
     onClick: () -> Unit,
 ) {
     SettingsNavigationItem(
         text = text,
         onClick = onClick,
-        leadingContent = { Icon(icon, contentDescription = null) }
+        leadingContent = { SettingsIcon(icon, color) }
     )
 }
 
@@ -432,7 +499,7 @@ private fun LanguageItem(context: Context) {
     SettingsNavigationItem(
         text = stringResource(R.string.change_language),
         supportingText = languageDisplayName,
-        leadingContent = { Icon(Icons.Outlined.Language, contentDescription = null) },
+        leadingContent = { SettingsIcon(Icons.Outlined.Language, SettingsIconColor.System) },
         onClick = onClick
     )
 }
@@ -446,7 +513,7 @@ private fun SendCrashReportsItem(
         text = stringResource(R.string.send_crash_reports),
         checked = isCrashlyticsEnabled,
         onCheckedChange = onCheckedChange,
-        leadingContent = { Icon(Icons.Outlined.Lightbulb, contentDescription = null) }
+        leadingContent = { SettingsIcon(Icons.Outlined.Lightbulb, SettingsIconColor.PrivacyAndAccounts) }
     )
 }
 
@@ -454,7 +521,7 @@ private fun SendCrashReportsItem(
 private fun SignOutItem(onClick: () -> Unit) {
     SettingsNavigationItem(
         text = stringResource(R.string.sign_out),
-        leadingContent = { Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null) },
+        leadingContent = { SettingsIcon(Icons.AutoMirrored.Outlined.Logout, SettingsIconColor.PrivacyAndAccounts) },
         destructive = true,
         onClick = onClick
     )
@@ -476,7 +543,7 @@ private fun ThemeSwitcherItem(
     SettingsNavigationItem(
         text = stringResource(R.string.widget_dark_mode),
         supportingText = options.first { it.second }.third,
-        leadingContent = { Icon(Icons.Outlined.DarkMode, contentDescription = null) },
+        leadingContent = { SettingsIcon(Icons.Outlined.DarkMode, SettingsIconColor.Display) },
         onClick = { showDialog = true }
     )
 
@@ -530,7 +597,7 @@ private fun VersionItem() {
     RowElementView(
         title = stringResource(R.string.app_version),
         content = versionName,
-        leadingContent = { Icon(Icons.Outlined.Info, contentDescription = null) }
+        leadingContent = { SettingsIcon(Icons.Outlined.Info, SettingsIconColor.System) }
     )
 }
 
