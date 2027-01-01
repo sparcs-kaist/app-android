@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import org.sparcs.soap.R
 import org.sparcs.soap.app.domain.helpers.NotificationCategory
 import org.sparcs.soap.app.domain.usecases.MockFCMUseCase
 import org.sparcs.soap.app.features.settings.components.SettingsGroup
+import org.sparcs.soap.app.features.settings.components.SettingsNavigationItem
 import org.sparcs.soap.app.features.settings.components.SettingsSectionHeader
 import org.sparcs.soap.app.features.settings.components.SettingsSwitchItem
 import org.sparcs.soap.app.features.settings.components.SettingsViewNavigationBar
@@ -95,15 +95,11 @@ fun NotificationSettingsView(
             contentAlignment = Alignment.TopCenter
         ) {
             when (val current = state) {
-                is NotificationSettingsViewModel.ViewState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                }
-
                 is NotificationSettingsViewModel.ViewState.Error -> {
                     ErrorView(error = current.error, onRetry = viewModel::load)
                 }
 
-                is NotificationSettingsViewModel.ViewState.Loaded -> {
+                NotificationSettingsViewModel.ViewState.Loading, NotificationSettingsViewModel.ViewState.Loaded -> {
                     LazyColumn(
                         modifier = Modifier
                             .fillMaxSize()
@@ -146,10 +142,16 @@ fun NotificationSettingsView(
                             }
                         }
 
-                        item { SettingsSectionHeader(stringResource(R.string.notification_settings_other_services)) }
+                        item { SettingsSectionHeader(stringResource(R.string.ara)) }
                         item {
                             SettingsGroup {
-                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA, R.string.ara) }
+                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA_COMMENT, R.string.notification_settings_feed_comments) }
+                                row { PreferenceSwitch(viewModel, NotificationCategory.ARA_REPLY, R.string.notification_settings_feed_replies) }
+                            }
+                        }
+
+                        item {
+                            SettingsGroup(Modifier.padding(top = 24.dp)) {
                                 row { PreferenceSwitch(viewModel, NotificationCategory.TIMETABLE, R.string.timetable) }
                             }
                         }
@@ -213,6 +215,17 @@ private fun PreferenceSwitch(
     titleResId: Int,
     supportingText: String? = null,
 ) {
+    val state by viewModel.state.collectAsState()
+    if (state == NotificationSettingsViewModel.ViewState.Loading) {
+        SettingsNavigationItem(
+            text = stringResource(titleResId),
+            supportingText = supportingText,
+            enabled = false,
+            onClick = {},
+        )
+        return
+    }
+
     SettingsSwitchItem(
         text = stringResource(titleResId),
         checked = viewModel.preferences[category] ?: true,

@@ -908,6 +908,11 @@ fun MainTabBar(
                     ) { backStackEntry ->
                         val viewModel: SettingsViewModel = hiltViewModel(backStackEntry)
                         SettingsView(
+                        val settingsEntry = remember(backStackEntry) {
+                            navController.getBackStackEntry("SettingsGraph")
+                        }
+                        // Start fetching preferences while the settings menu is visible.
+                        hiltViewModel<NotificationSettingsViewModel>(settingsEntry)
                             navController = navController,
                             settingsViewModel = viewModel
                         )
@@ -932,7 +937,10 @@ fun MainTabBar(
                         route = Channel.NotificationSettings.name,
                     ) { backStackEntry ->
                         val viewModel: NotificationSettingsViewModel =
-                            hiltViewModel(backStackEntry)
+                            hiltViewModel(settingsEntry)
+                        val settingsEntry = remember(backStackEntry) {
+                            navController.getBackStackEntry("SettingsGraph")
+                        }
                         NotificationSettingsView(navController, viewModel)
                     }
 

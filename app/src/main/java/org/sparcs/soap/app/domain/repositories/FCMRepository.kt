@@ -63,9 +63,15 @@ class FCMRepository @Inject constructor(
         if (!response.isSuccessful || body == null) {
             throw Exception("Failed to load notification preferences: ${response.code()}")
         }
-        return body.preferences.mapNotNull { preference ->
+        val preferences = body.preferences.mapNotNull { preference ->
             NotificationCategory.fromRawValue(preference.category)?.let { it to preference.isEnabled }
-        }.toMap()
+        }.toMap().toMutableMap()
+        // Older registrations may still have one preference for all Ara notifications.
+        body.preferences.firstOrNull { it.category == "ara" }?.let { legacy ->
+            preferences.putIfAbsent(NotificationCategory.ARA_COMMENT, legacy.isEnabled)
+            preferences.putIfAbsent(NotificationCategory.ARA_REPLY, legacy.isEnabled)
+        }
+        return preferences
     }
 
     override suspend fun setNotificationPreference(
