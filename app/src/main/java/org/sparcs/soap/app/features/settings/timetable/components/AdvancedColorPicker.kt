@@ -3,8 +3,8 @@ package org.sparcs.soap.app.features.settings.timetable.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,12 +54,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
@@ -70,6 +74,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import android.graphics.Color as AndroidColor
 
+private fun Color.toHsv(): FloatArray =
+    FloatArray(3).also { AndroidColor.colorToHSV(toArgb(), it) }
+
 @Composable
 fun AdvancedColorPicker(
     initialHex: String,
@@ -78,18 +85,28 @@ fun AdvancedColorPicker(
     onRemove: (() -> Unit)? = null,
 ) {
     var hex by rememberSaveable { mutableStateOf(initialHex.uppercase()) }
-    val color = remember(hex) {
-        try {
-            Color("#$hex".toColorInt())
-        } catch (_: Exception) {
-            Color.Black
-        }
+    var hsv by rememberSaveable {
+        val initialColor = initialHex.toIntOrNull(16)?.let { Color(it or 0xFF000000.toInt()) } ?: Color.Black
+        mutableStateOf(initialColor.toHsv())
+    }
+    val color = Color.hsv(hsv[0], hsv[1], hsv[2])
+
+    fun selectRgb(newColor: Color) {
+        val next = newColor.toHsv()
+        if (next[1] == 0f) next[0] = hsv[0]
+        if (next[2] == 0f) next[1] = hsv[1]
+        hsv = next
+        hex = newColor.toHex()
+    }
+
+    fun selectHsv(hue: Float, saturation: Float, brightness: Float) {
+        hsv = floatArrayOf(hue, saturation, brightness)
+        hex = Color.hsv(hue, saturation, brightness).toHex()
     }
 
     // Grid, spectrum or sliders, as SwiftUI's picker offers; the sliders read HSB or RGB.
     var mode by rememberSaveable { mutableIntStateOf(0) }
     var sliderModel by rememberSaveable { mutableIntStateOf(0) }
-    val onColorChange: (Color) -> Unit = { newColor -> hex = newColor.toHex() }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -106,6 +123,7 @@ fun AdvancedColorPicker(
                     Modifier
                         .fillMaxWidth()
                         .height(60.dp)
+                        .testTag("selectedColorPreview")
                         .clip(MaterialTheme.shapes.large)
                         .background(color)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
@@ -122,15 +140,15 @@ fun AdvancedColorPicker(
                 )
 
                 when (mode) {
-                    0 -> ColorGrid(selected = color, onSelect = onColorChange)
-                    1 -> HsvPickerComponent(color = color, onColorChange = onColorChange)
+                    0 -> ColorGrid(selected = color, onSelect = ::selectRgb)
+                    1 -> HsvPickerComponent(hsv[0], hsv[1], hsv[2], ::selectHsv)
                     else -> {
                         ConnectedChoiceGroup(
                             labels = listOf(stringResource(R.string.theme_color_hsb), stringResource(R.string.theme_color_rgb)),
                             selected = sliderModel,
                             onSelect = { sliderModel = it },
                         )
-                        if (sliderModel == 0) HsbSliders(color, onColorChange) else RgbSliders(color, onColorChange)
+                        if (sliderModel == 0) HsbSliders(hsv[0], hsv[1], hsv[2], ::selectHsv) else RgbSliders(color, ::selectRgb)
                     }
                 }
 
@@ -139,7 +157,8 @@ fun AdvancedColorPicker(
                     onValueChange = { input ->
                         val cleaned = input.removePrefix("#").take(6).uppercase()
                         if (cleaned.matches(Regex("[0-9A-F]{0,6}"))) {
-                            hex = cleaned
+                            if (cleaned.length == 6) selectRgb(Color("#$cleaned".toColorInt()))
+                            else hex = cleaned
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -182,41 +201,51 @@ fun AdvancedColorPicker(
 }
 
 @Composable
-fun HsvPickerComponent(
-    color: Color,
-    onColorChange: (Color) -> Unit,
-) {
-    val hsv = remember(color) {
-        val hsv = FloatArray(3)
-        AndroidColor.colorToHSV(color.toArgb(), hsv)
-        hsv
+private fun Modifier.colorPickerInput(
+    ringWidth: Dp? = null,
+    onPosition: (Offset, IntSize) -> Unit,
+): Modifier {
+    val currentOnPosition by rememberUpdatedState(onPosition)
+    return pointerInput(ringWidth) {
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            if (ringWidth != null) {
+                val radius = minOf(size.width, size.height) / 2f
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val distance = (down.position - center).getDistance()
+                if (distance !in (radius - ringWidth.toPx())..radius) return@awaitEachGesture
+            }
+            down.consume()
+            currentOnPosition(down.position, size)
+            do {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                if (change.position != change.previousPosition) {
+                    currentOnPosition(change.position, size)
+                }
+                change.consume()
+            } while (change.pressed)
+        }
     }
-    val hue = hsv[0]
-    val saturation = hsv[1]
-    val value = hsv[2]
+}
 
+@Composable
+private fun HsvPickerComponent(
+    hue: Float,
+    saturation: Float,
+    value: Float,
+    onHsvChange: (Float, Float, Float) -> Unit,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.size(220.dp)) {
 
-            Canvas(modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                detectDragGestures { change, _ ->
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val pos = change.position - center
-                    var angle = Math.toDegrees(atan2(pos.y.toDouble(), pos.x.toDouble())).toFloat()
-                    if (angle < 0) angle += 360f
-                    onColorChange(Color(AndroidColor.HSVToColor(floatArrayOf(angle, saturation, value))))
-                }
-            }.pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    val center = Offset(size.width / 2f, size.height / 2f)
-                    val pos = offset - center
-                    var angle = Math.toDegrees(atan2(pos.y.toDouble(), pos.x.toDouble())).toFloat()
-                    if (angle < 0) angle += 360f
-                    onColorChange(Color(AndroidColor.HSVToColor(floatArrayOf(angle, saturation, value))))
-                }
+            val ringWidth = 24.dp
+            Canvas(modifier = Modifier.fillMaxSize().testTag("hueRing").colorPickerInput(ringWidth) { offset, bounds ->
+                val pos = offset - Offset(bounds.width / 2f, bounds.height / 2f)
+                val angle = Math.toDegrees(atan2(pos.y.toDouble(), pos.x.toDouble())).toFloat()
+                onHsvChange((angle + 360f) % 360f, saturation, value)
             }) {
                 val radius = size.minDimension / 2
-                val thickness = 24.dp.toPx()
+                val thickness = ringWidth.toPx()
                 drawCircle(
                     brush = Brush.sweepGradient(
                         colors = List(360) { Color.hsv(it.toFloat(), 1f, 1f) }
@@ -240,19 +269,10 @@ fun HsvPickerComponent(
                     .size(110.dp)
                     .align(Alignment.Center)
                     .clip(RoundedCornerShape(4.dp))
-                    .pointerInput(Unit) {
-                        detectDragGestures { change, _ ->
-                            val s = (change.position.x / size.width).coerceIn(0f, 1f)
-                            val v = (1f - change.position.y / size.height).coerceIn(0f, 1f)
-                            onColorChange(Color(AndroidColor.HSVToColor(floatArrayOf(hue, s, v))))
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures { offset ->
-                            val s = (offset.x / size.width).coerceIn(0f, 1f)
-                            val v = (1f - offset.y / size.height).coerceIn(0f, 1f)
-                            onColorChange(Color(AndroidColor.HSVToColor(floatArrayOf(hue, s, v))))
-                        }
+                    .colorPickerInput { offset, bounds ->
+                        val newSaturation = (offset.x / bounds.width).coerceIn(0f, 1f)
+                        val brightness = (1f - offset.y / bounds.height).coerceIn(0f, 1f)
+                        onHsvChange(hue, newSaturation, brightness)
                     }
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
@@ -284,22 +304,18 @@ fun HsvPickerComponent(
 }
 
 @Composable
-fun HsbSliders(color: Color, onColorChange: (Color) -> Unit) {
-    val hsv = remember(color) {
-        val hsv = FloatArray(3)
-        AndroidColor.colorToHSV(color.toArgb(), hsv)
-        hsv
-    }
-    val hue = hsv[0]
-    val saturation = hsv[1]
-    val value = hsv[2]
-
+private fun HsbSliders(
+    hue: Float,
+    saturation: Float,
+    value: Float,
+    onHsvChange: (Float, Float, Float) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ColorSliderWithButtons(
             value = hue,
             range = 0f..360f,
             unit = stringResource(R.string.theme_unit_degrees),
-            onValueChange = { onColorChange(Color.hsv(it, saturation, value)) },
+            onValueChange = { onHsvChange(it, saturation, value) },
             backgroundBrush = Brush.horizontalGradient(
                 colors = List(360) { Color.hsv(it.toFloat(), 1f, 1f) }
             )
@@ -308,7 +324,7 @@ fun HsbSliders(color: Color, onColorChange: (Color) -> Unit) {
             value = saturation * 100f,
             range = 0f..100f,
             unit = stringResource(R.string.theme_unit_percent),
-            onValueChange = { onColorChange(Color.hsv(hue, it / 100f, value)) },
+            onValueChange = { onHsvChange(hue, it / 100f, value) },
             backgroundBrush = Brush.horizontalGradient(
                 colors = listOf(Color.hsv(hue, 0f, value), Color.hsv(hue, 1f, value))
             )
@@ -317,7 +333,7 @@ fun HsbSliders(color: Color, onColorChange: (Color) -> Unit) {
             value = value * 100f,
             range = 0f..100f,
             unit = stringResource(R.string.theme_unit_percent),
-            onValueChange = { onColorChange(Color.hsv(hue, saturation, it / 100f)) },
+            onValueChange = { onHsvChange(hue, saturation, it / 100f) },
             backgroundBrush = Brush.horizontalGradient(
                 colors = listOf(Color.Black, Color.hsv(hue, saturation, 1f))
             )
@@ -476,7 +492,7 @@ fun AdvancedColorPickerPreview() {
 fun HsbSlidersPreview() {
     Theme {
         Column(Modifier.padding(16.dp).width(300.dp)) {
-            HsbSliders(color = Color.Red) {}
+            HsbSliders(0f, 1f, 1f) { _, _, _ -> }
         }
     }
 }
