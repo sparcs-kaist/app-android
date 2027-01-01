@@ -861,4 +861,11 @@
     <plurals name="taxi_unread_count">
         <item quantity="other">읽지 않은 채팅 %d개</item>
     </plurals>
+    <string name="open_source_licenses">오픈소스 라이선스</string>
+    <string name="license_metadata_unavailable">배포자가 이 라이브러리의 메타데이터에 라이선스 정보를 포함하지 않았습니다.</string>
+    <string name="debug_settings">디버그 설정</string>
+    <string name="debug_expanded">펼침</string>
+    <string name="debug_collapsed">접힘</string>
+    <string name="debug_force_crash">강제 종료</string>
+    <string name="debug_invoke_exception">예외 발생</string>
 </resources>

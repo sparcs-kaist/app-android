@@ -1,0 +1,7 @@
+{
+  "uniqueId": "io.channel:glide-gifdecoder",
+  "name": "Glide GIF Decoder (Channel Talk patch)",
+  "licenses": [
+    "Glide-4.12.0"
+  ]
+}
