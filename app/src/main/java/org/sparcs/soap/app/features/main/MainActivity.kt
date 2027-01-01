@@ -3,6 +3,7 @@ package org.sparcs.soap.app.features.main
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.browser.auth.AuthTabIntent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -65,6 +67,7 @@ import org.sparcs.soap.app.domain.enums.DeepLink
 import org.sparcs.soap.app.domain.helpers.Constants
 import org.sparcs.soap.app.domain.helpers.PopupManager
 import org.sparcs.soap.app.domain.services.AnalyticsServiceProtocol
+import org.sparcs.soap.app.domain.services.AuthTabHost
 import org.sparcs.soap.app.domain.services.AuthenticationCallbackHandler
 import org.sparcs.soap.app.features.navigationBar.MainTabBar
 import org.sparcs.soap.app.features.navigationBar.MainTabBarViewModel
@@ -81,7 +84,7 @@ val LocalAnalytics = staticCompositionLocalOf<AnalyticsServiceProtocol> {
 }
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), AuthTabHost {
 
     private val viewModel: MainViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
@@ -104,6 +107,19 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result: ActivityResult -> helper.onActivityResult(result.resultCode) }
 
+    // Registered here rather than per sign-in so the result survives activity recreation.
+    // Dismissal is not handled here: browsers without Auth Tab support report a cancel even when
+    // the redirect arrives through AuthRedirectActivity. AuthenticationService detects it on resume.
+    private val authTabLauncher = AuthTabIntent.registerActivityResultLauncher(this) { result ->
+        if (result.resultCode == AuthTabIntent.RESULT_OK) {
+            result.resultUri?.let(AuthenticationCallbackHandler::handleUri)
+        }
+    }
+
+    override fun launchAuthTab(url: Uri) {
+        AuthTabIntent.Builder().build().launch(authTabLauncher, url, AUTH_REDIRECT_SCHEME)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -114,9 +130,6 @@ class MainActivity : ComponentActivity() {
 
         handleWidgetLaunch(intent)
 
-        intent?.data?.let { uri ->
-            AuthenticationCallbackHandler.handleUri(uri)
-        }
         if (savedInstanceState == null) handleNotificationOrDeepLink(intent)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -214,9 +227,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleWidgetLaunch(intent)
-        intent.data?.let { uri ->
-            AuthenticationCallbackHandler.handleUri(uri)
-        }
         handleNotificationOrDeepLink(intent)
     }
 
@@ -302,4 +312,5 @@ fun NoticeDialog(
     }
 }
 
+private const val AUTH_REDIRECT_SCHEME = "sparcsapp"
 private const val EXTRA_FROM_WIDGET = "extra_from_widget"
